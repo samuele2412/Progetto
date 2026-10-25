@@ -11,7 +11,9 @@ import { track } from '@/lib/track';
  * page — a button added from the page builder counts too.
  *
  * A click is an intention, not a contact: the request counted as received is
- * the one the form reports as saved (`form-submit-success`).
+ * the one the form reports as saved (`form-submit-success`). A form that
+ * opts in with `data-track` (the short start of the request on the home page,
+ * which opens the full form) counts as the same intention when submitted.
  */
 export function ConversionTracking({ quotePaths }: { quotePaths: string[] }) {
   useEffect(() => {
@@ -37,8 +39,21 @@ export function ConversionTracking({ quotePaths }: { quotePaths: string[] }) {
         page: window.location.pathname,
       });
     };
+    const onSubmit = (event: SubmitEvent) => {
+      const form = event.target as HTMLFormElement | null;
+      const kind = form?.dataset?.track;
+      if (!form || !kind) return;
+      track(`${kind}-click`, {
+        location: form.dataset.trackLocation ?? 'other',
+        page: window.location.pathname,
+      });
+    };
     document.addEventListener('click', onClick, { capture: true });
-    return () => document.removeEventListener('click', onClick, { capture: true });
+    document.addEventListener('submit', onSubmit, { capture: true });
+    return () => {
+      document.removeEventListener('click', onClick, { capture: true });
+      document.removeEventListener('submit', onSubmit, { capture: true });
+    };
   }, [quotePaths]);
 
   return null;

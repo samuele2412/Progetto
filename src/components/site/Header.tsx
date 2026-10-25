@@ -14,10 +14,12 @@ export type NavLink = { label: string; href: string };
 export type HeaderProps = {
   locale: Locale;
   brandName: string;
+  /**
+   * Four pages, no more: the service, the drinks, who he is, the questions.
+   * The party pages are reached from the home's occasions and the footer; a
+   * dropdown of six of them here was the first thing that scattered a visit.
+   */
   links: NavLink[];
-  /** Grouped under "Eventi" — the hand-written SEO landing pages. */
-  eventLinks: NavLink[];
-  eventsLabel: string;
   ctaLabel: string;
   ctaHref: string;
   homeHref: string;
@@ -30,12 +32,10 @@ export type HeaderProps = {
 
 export function Header(props: HeaderProps) {
   const [open, setOpen] = useState(false);
-  const [eventsOpen, setEventsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const eventsButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -47,7 +47,6 @@ export function Header(props: HeaderProps) {
   // Close the drawer on navigation and lock the body while it is open.
   useEffect(() => {
     setOpen(false);
-    setEventsOpen(false);
   }, [pathname]);
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
@@ -56,24 +55,19 @@ export function Header(props: HeaderProps) {
     };
   }, [open]);
 
-  // Escape closes whatever is open and puts focus back on the control that
-  // opened it: without that the focus fell to <body> and a keyboard user had
-  // to start the page over from the top.
+  // Escape closes the menu and puts focus back on the button that opened it:
+  // without that the focus fell to <body> and a keyboard user had to start
+  // the page over from the top.
   useEffect(() => {
+    if (!open) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
-      if (open) {
-        setOpen(false);
-        toggleRef.current?.focus();
-      }
-      if (eventsOpen) {
-        setEventsOpen(false);
-        eventsButtonRef.current?.focus();
-      }
+      setOpen(false);
+      toggleRef.current?.focus();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, eventsOpen]);
+  }, [open]);
 
   // While the drawer covers the screen, the page behind it must not take
   // focus: tabbing past the last menu link used to land on links nobody could
@@ -92,16 +86,16 @@ export function Header(props: HeaderProps) {
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   // On the home page the header floats over the hero photograph until the
-  // visitor scrolls or opens a menu: transparent, with the light type the
-  // photograph needs (.on-image). Anything open turns it back into the bar.
-  const overImage = pathname === props.homeHref && !scrolled && !open && !eventsOpen;
+  // visitor scrolls or opens the menu: transparent, with the light type the
+  // photograph needs (.on-image). The open menu turns it back into the bar.
+  const overImage = pathname === props.homeHref && !scrolled && !open;
 
   return (
     <header
       ref={headerRef}
       className={cn(
         'fixed inset-x-0 top-0 z-50 transition-all duration-300',
-        scrolled || open || eventsOpen
+        scrolled || open
           ? 'border-b border-[var(--hairline)] bg-paper'
           : 'border-b border-transparent',
         overImage && 'on-image',
@@ -143,64 +137,6 @@ export function Header(props: HeaderProps) {
             </Link>
           ))}
 
-          {props.eventLinks.length > 0 && (
-            /* Hover opens it on a mouse; a click toggles it. Hover alone left
-               the menu unreachable on a tablet in landscape, which is wide
-               enough to get the desktop navigation but has no pointer. */
-            <div
-              className="relative"
-              onMouseEnter={() => setEventsOpen(true)}
-              onMouseLeave={() => setEventsOpen(false)}
-              // Tabbing out of the list closes it, so it never stays open
-              // behind the next control.
-              onBlur={(event) => {
-                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setEventsOpen(false);
-              }}
-            >
-              <button
-                ref={eventsButtonRef}
-                type="button"
-                className="flex min-h-11 items-center gap-1 text-sm text-ink-2 transition-colors hover:text-ink"
-                aria-haspopup="true"
-                aria-expanded={eventsOpen}
-                onClick={() => setEventsOpen((open) => !open)}
-              >
-                {props.eventsLabel}
-                <svg
-                  viewBox="0 0 12 12"
-                  className={cn('h-3 w-3 transition-transform', eventsOpen && 'rotate-180')}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  aria-hidden
-                >
-                  <path d="M2.5 4.5 6 8l3.5-3.5" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </button>
-              <div
-                className={cn(
-                  // Opened by state only: it used to open on focus as well,
-                  // which meant Escape could not close it while the button
-                  // still had focus.
-                  'absolute left-1/2 top-full w-72 -translate-x-1/2 pt-4 transition-all duration-200',
-                  eventsOpen ? 'visible opacity-100' : 'invisible opacity-0',
-                )}
-              >
-                <ul className="card overflow-hidden p-2 shadow-[var(--shadow-lift)]">
-                  {props.eventLinks.map((link) => (
-                    <li key={link.href}>
-                      <Link
-                        href={link.href}
-                        className="flex min-h-11 items-center rounded-[var(--radius-sm)] px-3 text-sm text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink"
-                      >
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          )}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -211,11 +147,15 @@ export function Header(props: HeaderProps) {
             toLight={props.themeLabels.toLight}
             toDark={props.themeLabels.toDark}
           />
-          {/* Discreet on purpose: an outline, not the filled button. The page
-              under it has its own, larger call to action on every screen. */}
+          {/* An outline over the opening photograph, where the hero's own
+              button is the one to press; the filled button once the page is
+              being read, so the request is always one click away. */}
           <Link
             href={props.ctaHref}
-            className="btn btn-ghost hidden !min-h-11 !px-5 !py-2.5 text-sm lg:inline-flex"
+            className={cn(
+              'btn hidden !min-h-11 !px-5 !py-2.5 text-sm lg:inline-flex',
+              overImage ? 'btn-ghost' : 'btn-primary',
+            )}
             data-track="quote"
             data-track-location="header"
           >
@@ -278,28 +218,9 @@ export function Header(props: HeaderProps) {
             ))}
           </ul>
 
-          {props.eventLinks.length > 0 && (
-            <div className="menu-item mt-8" style={{ '--i': props.links.length } as CSSProperties}>
-              <p className="eyebrow">{props.eventsLabel}</p>
-              <ul className="mt-2 grid grid-cols-2 gap-x-6">
-                {props.eventLinks.map((link) => (
-                  <li key={link.href}>
-                    <Link
-                      href={link.href}
-                      aria-current={isCurrent(link.href) ? 'page' : undefined}
-                      className="flex min-h-11 items-center text-[0.9375rem] text-ink-2 transition-colors hover:text-ink aria-[current=page]:text-accent"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
           <div
             className="menu-item mt-auto flex flex-col gap-5 pt-10"
-            style={{ '--i': props.links.length + 1 } as CSSProperties}
+            style={{ '--i': props.links.length } as CSSProperties}
           >
             <LanguageSwitcher locale={props.locale} slugPairs={props.slugPairs} />
             <Link href={props.ctaHref} className="btn btn-primary w-full" data-track="quote" data-track-location="menu">

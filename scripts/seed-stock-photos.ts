@@ -72,7 +72,10 @@ async function main() {
   for (const r of records) {
     const publicPath = `${PUBLIC_PREFIX}/${r.name}.webp`;
     pathOf.set(r.name, publicPath);
-    const note = `Openverse · ${r.source.provider} · ${r.source.license.toUpperCase()}`;
+    // Where the file came from and under which licence, as the media library
+    // shows it: "rawpixel · CC0-1.0", "unsplash · Unsplash License".
+    const license = r.source.license === 'unsplash' ? 'Unsplash License' : r.source.license.toUpperCase();
+    const note = `${r.source.provider} · ${license}`;
     await db
       .insert(mediaAssets)
       .values({

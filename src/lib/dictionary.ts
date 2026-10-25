@@ -12,12 +12,17 @@ export const dictionary = {
   nav: {
     packages: { it: 'Il servizio', en: 'The service' },
     cocktails: { it: 'Cocktail', en: 'Cocktails' },
-    events: { it: 'Eventi', en: 'Events' },
+    // The eyebrow of the party pages: the home calls them occasions too.
+    events: { it: 'Occasioni', en: 'Occasions' },
     about: { it: 'Chi sono', en: 'About me' },
     gallery: { it: 'Galleria', en: 'Gallery' },
     journal: { it: 'Journal', en: 'Journal' },
     partners: { it: 'Collaboriamo', en: 'Partners' },
     faq: { it: 'Domande frequenti', en: 'FAQ' },
+    /** The same page, in the header, where four short words fit on one line. */
+    faqShort: { it: 'FAQ', en: 'FAQ' },
+    /** On the home, before the party pages that have no picture of their own. */
+    otherOccasions: { it: 'Altre occasioni:', en: 'Other occasions:' },
     menu: { it: 'Apri il menu', en: 'Open menu' },
     close: { it: 'Chiudi il menu', en: 'Close menu' },
     quickActions: { it: 'Azioni rapide', en: 'Quick actions' },
@@ -27,8 +32,11 @@ export const dictionary = {
     toDarkTheme: { it: 'Passa al tema scuro', en: 'Switch to the dark theme' },
   },
   cta: {
-    quote: { it: 'Chiedimi un preventivo', en: 'Ask me for a quote' },
-    quoteLong: { it: 'Chiedimi un preventivo', en: 'Ask me for a quote' },
+    // One name for the one action, everywhere: short where space is short
+    // (header, phone bar, footer), with «gratuito» where the button leads a
+    // section. The form's own submit button says what it does: «Invia».
+    quote: { it: 'Richiedi un preventivo', en: 'Request a quote' },
+    quoteLong: { it: 'Richiedi un preventivo gratuito', en: 'Request a free quote' },
     availability: { it: 'Verifica la disponibilità', en: 'Check availability' },
     whatsapp: { it: 'WhatsApp', en: 'WhatsApp' },
     whatsappLong: { it: 'Scrivimi su WhatsApp', en: 'Message me on WhatsApp' },
@@ -37,13 +45,15 @@ export const dictionary = {
     seePackages: { it: 'Come funziona', en: 'How it works' },
     seeCocktails: { it: 'Vedi la carta', en: 'See the list' },
     seeGallery: { it: 'Vedi la galleria', en: 'See the gallery' },
+    allQuestions: { it: 'Tutte le domande', en: 'All the questions' },
     readMore: { it: 'Continua a leggere', en: 'Read more' },
     back: { it: 'Torna indietro', en: 'Go back' },
     backHome: { it: 'Torna alla home', en: 'Back to home' },
   },
   footer: {
     explore: { it: 'Esplora', en: 'Explore' },
-    events: { it: 'Eventi', en: 'Events' },
+    // The same word as the home's section of party pages.
+    events: { it: 'Occasioni', en: 'Occasions' },
     contact: { it: 'Contatti', en: 'Contact' },
     follow: { it: 'Seguimi', en: 'Follow me' },
     rights: { it: 'Tutti i diritti riservati', en: 'All rights reserved' },
@@ -129,6 +139,24 @@ export const dictionary = {
     consentLink: { it: 'informativa privacy', en: 'privacy notice' },
     summary: { it: 'Riepilogo', en: 'Summary' },
   },
+  /**
+   * The short start of the request at the foot of the home page: the first
+   * four answers of the form, carried into it, where the rest is asked.
+   */
+  quickStart: {
+    legend: { it: 'Inizia da qui', en: 'Start here' },
+    eventType: { it: 'Che festa è?', en: 'What kind of party?' },
+    date: { it: 'Quando?', en: 'When?' },
+    area: { it: 'Dove?', en: 'Where?' },
+    guests: { it: 'Quanti ospiti?', en: 'How many guests?' },
+    choose: { it: 'Scegli', en: 'Choose' },
+    // What happens on the other side of the button: the form, with these
+    // answers already chosen, then a name and a number.
+    note: {
+      it: 'Nel modulo ritrovi queste risposte: aggiungi nome e numero, e ti rispondo io. Il preventivo è gratuito e non impegna.',
+      en: 'The form opens with these answers: add your name and number, and I reply myself. The quote is free and commits you to nothing.',
+    },
+  },
   errors: {
     name_short: { it: 'Serve almeno un nome.', en: 'I need at least a name.' },
     name_long: { it: 'Nome troppo lungo.', en: 'That name is too long.' },
@@ -172,8 +200,6 @@ export const dictionary = {
   },
   misc: {
     reference: { it: 'Riferimento', en: 'Reference' },
-    // The scroll cue at the foot of the home opening.
-    scroll: { it: 'Scorri', en: 'Scroll' },
     published: { it: 'Pubblicato il', en: 'Published on' },
     readingTime: { it: 'min di lettura', en: 'min read' },
     notFoundTitle: { it: 'Pagina non trovata', en: 'Page not found' },
@@ -256,6 +282,7 @@ export function d(locale: Locale) {
     packages: resolve(dictionary.packages),
     cocktails: resolve(dictionary.cocktails),
     form: resolve(dictionary.form),
+    quickStart: resolve(dictionary.quickStart),
     errors: resolve(dictionary.errors),
     misc: resolve(dictionary.misc),
     promises: resolve(dictionary.promises),

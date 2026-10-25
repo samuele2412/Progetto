@@ -4,7 +4,8 @@ import { t, type Locale } from '@/lib/i18n';
 /**
  * Native `<details>` rather than a JS accordion: it is keyboard-accessible and
  * searchable in-page for free, works without hydration, and Google can read the
- * answers whether or not they are open.
+ * answers whether or not they are open. `.faq-item` (globals.css) eases the
+ * answer open where the browser can animate to `auto`.
  */
 export function FaqList({
   faqs,
@@ -27,7 +28,7 @@ export function FaqList({
   return (
     <div className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline-strong)]">
       {faqs.map((faq) => (
-        <details key={faq.id} className="group py-5">
+        <details key={faq.id} className="faq-item group py-5">
           <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-6 text-left">
             <Heading className="font-[family-name:var(--font-display)] text-[1.4rem] leading-snug text-ink transition-colors group-hover:text-accent-strong md:text-[1.6rem]">
               {t(faq.question, locale)}

@@ -540,26 +540,6 @@
     }
   },
   {
-    "name": "servizio-bottiglie",
-    "slot": "home",
-    "file": "public/images/stock/servizio-bottiglie.webp",
-    "bytes": 109490,
-    "w": 1000,
-    "h": 700,
-    "alt_it": "Parete di bottiglie illuminata dietro al bancone",
-    "alt_en": "Backlit wall of bottles behind the bar",
-    "source": {
-      "provider": "rawpixel",
-      "title": "Just portion legendary Bourbon Bar",
-      "creator": "Carol M Highsmith",
-      "creator_url": "",
-      "license": "cc0-1.0",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
-      "landing": "https://www.rawpixel.com/image/8054207/photo-image-person-wood-public-domain",
-      "original": "https://images.rawpixel.com/editor_1024/cHJpdmF0ZS9sci9pbWFnZXMvd2Vic2l0ZS8yMDIyLTA5L2xvYzIwMjA3MjIyNjYtaW1hZ2UuanBn.jpg"
-    }
-  },
-  {
     "name": "atmosfera-sour",
     "slot": "home",
     "file": "public/images/stock/atmosfera-sour.webp",
@@ -597,6 +577,66 @@
       "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
       "landing": "https://www.rawpixel.com/image/6036261",
       "original": "https://images.rawpixel.com/editor_1024/czNmcy1wcml2YXRlL3Jhd3BpeGVsX2ltYWdlcy93ZWJzaXRlX2NvbnRlbnQvbHIvZnJpY2VfY29ja3RhaWxfZ2xhc3NfZHJpbmtfMC1pbWFnZS1reWJkaDB0ci5qcGc.jpg"
+    }
+  },
+  {
+    "name": "occasione-festa",
+    "slot": "home",
+    "file": "public/images/stock/occasione-festa.webp",
+    "bytes": 106186,
+    "w": 1600,
+    "h": 1065,
+    "alt_it": "Mani che brindano con cocktail diversi, tra coppe e bicchieri bassi",
+    "alt_en": "Hands toasting with different cocktails, coupes and short glasses",
+    "source": {
+      "provider": "unsplash",
+      "title": "Let's drink together!",
+      "creator": "Egor Myznik",
+      "creator_url": "https://unsplash.com/@vonshnauzer",
+      "license": "unsplash",
+      "license_url": "https://unsplash.com/license",
+      "landing": "https://unsplash.com/photos/fkush-9MdEI",
+      "original": "https://images.unsplash.com/photo-1725268093455-061ff2ed6c08"
+    }
+  },
+  {
+    "name": "occasione-matrimonio",
+    "slot": "home",
+    "file": "public/images/stock/occasione-matrimonio.webp",
+    "bytes": 139542,
+    "w": 1600,
+    "h": 1067,
+    "alt_it": "Brindisi con le flûte intorno a una sposa con il bouquet",
+    "alt_en": "A toast with flutes around a bride holding her bouquet",
+    "source": {
+      "provider": "unsplash",
+      "title": "Group of people cheering with champagne",
+      "creator": "engin akyurt",
+      "creator_url": "https://unsplash.com/@enginakyurt",
+      "license": "unsplash",
+      "license_url": "https://unsplash.com/license",
+      "landing": "https://unsplash.com/photos/3IN8pjVpDw0",
+      "original": "https://images.unsplash.com/photo-1624634564754-e45be6d06159"
+    }
+  },
+  {
+    "name": "occasione-aziendale",
+    "slot": "home",
+    "file": "public/images/stock/occasione-aziendale.webp",
+    "bytes": 99584,
+    "w": 1600,
+    "h": 1067,
+    "alt_it": "Brindisi tra un cocktail ambrato e un calice di vino rosso",
+    "alt_en": "A toast between an amber cocktail and a glass of red wine",
+    "source": {
+      "provider": "unsplash",
+      "title": "A couple of people holding glasses of wine",
+      "creator": "Doğu Tuncer",
+      "creator_url": "https://unsplash.com/@tuncerdogu",
+      "license": "unsplash",
+      "license_url": "https://unsplash.com/license",
+      "landing": "https://unsplash.com/photos/sTZaB-YFCUk",
+      "original": "https://images.unsplash.com/photo-1681219916741-730fea6c3588"
     }
   }
 ]

@@ -10,31 +10,33 @@ export const settingsGroupMeta: Record<string, { title: string; description: str
   },
   social: { title: 'Social', description: 'Link ai profili. Lascia vuoto per nascondere il link.' },
   hero: {
-    title: 'Home · 1. Apertura',
-    description: 'La prima schermata: chi sei, cosa fai, dove. Un pulsante, un link al servizio e una nota breve.',
+    title: 'Home · Apertura',
+    description:
+      'La prima schermata: cosa fai e dove, il titolo, una frase, il pulsante per il preventivo, il link alla sezione del servizio e due fatti in fondo.',
   },
   service: {
-    title: 'Home · 2. Il servizio (e la pagina del servizio)',
+    title: 'Home · I. Il servizio (e la pagina del servizio)',
     description:
-      'La sezione 2 della home, con le sue tre colonne, e la pagina del servizio (/pacchetti): cosa porti, cosa serve a chi ti chiama, prezzo e passaggi.',
-  },
-  intro: {
-    title: 'Home · 3. Chi sono, in breve',
-    description: 'Tre o quattro righe di fatti. La foto è quella della sezione «Chi sono»; sotto compare la tua formazione.',
+      'La sezione I della home (titolo, frase e tre punti) e la pagina del servizio (/pacchetti): cosa porti, cosa serve a chi ti chiama, prezzo e passaggi. I passaggi compaiono anche nel contatto in fondo alla home.',
   },
   method: {
-    title: 'Home · 4. Il tuo modo di lavorare',
-    description: 'La frase che ti distingue, con le tue parole. Accanto compaiono i primi tre cocktail «in evidenza».',
+    title: 'Home · III. La carta',
+    description:
+      'La frase che ti distingue, con le tue parole, e il link alla carta. Sotto compaiono i primi tre cocktail «in evidenza»; le tre foto sono in «Home · Fotografie».',
+  },
+  intro: {
+    title: 'Home · IV. Chi sono, in breve',
+    description: 'Tre o quattro righe di fatti. La foto è quella della sezione «Chi sono»; sotto compare la tua formazione.',
   },
   homePhotos: {
     title: 'Home · Fotografie',
     description:
-      'Le foto delle tre colonne del servizio e della sezione atmosfera. Sono temporanee: carica le tue in Media, copia il percorso e incollalo qui, aggiornando la descrizione di cosa si vede.',
+      'Le due foto del servizio, le tre delle occasioni (nell’ordine: feste private, matrimoni, eventi aziendali) e le tre della carta. Sono temporanee: carica le tue in Media, copia il percorso e incollalo qui, aggiornando la descrizione di cosa si vede.',
   },
   home: {
-    title: 'Home · 5–6 e titoli delle pagine',
+    title: 'Home · II. Le occasioni, V. Domande e titoli delle pagine',
     description:
-      'I passaggi «Come funziona» della home, i titoli di cocktail, galleria (che in home introduce la sezione atmosfera) e domande frequenti, e il blocco di contatto in fondo a ogni pagina.',
+      'Le tre occasioni della home (ognuna apre la sua pagina: feste private, matrimoni, eventi aziendali, in quest’ordine), i titoli di cocktail, galleria e domande frequenti (in home compaiono le prime cinque domande generali) e il blocco di contatto in fondo a ogni pagina.',
   },
   about: {
     title: 'Chi sono',
@@ -68,8 +70,8 @@ export const settingsFieldLabels: Record<string, string> = {
   title: 'Titolo',
   subtitle: 'Sottotitolo',
   primaryCta: 'Pulsante principale',
-  secondaryCta: 'Link accanto al pulsante (porta alla pagina del servizio)',
-  note: 'Nota in fondo alla prima schermata',
+  secondaryCta: 'Link accanto al pulsante (porta alla sezione del servizio, più in basso)',
+  note: 'Nota',
   imagePath: 'Immagine',
   imageAlt: 'Descrizione della foto (cosa si vede: aggiornala se cambi la foto)',
   videoPath: 'Video (facoltativo)',
@@ -78,21 +80,23 @@ export const settingsFieldLabels: Record<string, string> = {
   homeTitle: 'Titolo in home',
   homeBody: 'Testo in home',
   homeLinkLabel: 'Testo del link in home',
-  homeItems: 'Le tre colonne in home (Titolo | Testo, una per riga; la foto di ognuna è in «Home · Fotografie»)',
-  service1: 'Foto della colonna 1 del servizio',
-  service1Alt: 'Cosa si vede nella foto della colonna 1',
-  service2: 'Foto della colonna 2 del servizio',
-  service2Alt: 'Cosa si vede nella foto della colonna 2',
-  service3: 'Foto della colonna 3 del servizio',
-  service3Alt: 'Cosa si vede nella foto della colonna 3',
-  mood1: 'Atmosfera — foto 1 (la più grande)',
-  mood1Alt: 'Atmosfera — cosa si vede nella foto 1',
-  mood2: 'Atmosfera — foto 2',
-  mood2Alt: 'Atmosfera — cosa si vede nella foto 2',
-  mood3: 'Atmosfera — foto 3',
-  mood3Alt: 'Atmosfera — cosa si vede nella foto 3',
-  mood4: 'Atmosfera — foto 4',
-  mood4Alt: 'Atmosfera — cosa si vede nella foto 4',
+  homeItems: 'I tre punti in home (Titolo | Testo, uno per riga)',
+  service1: 'Servizio — foto grande',
+  service1Alt: 'Servizio — cosa si vede nella foto grande',
+  service2: 'Servizio — foto piccola (sovrapposta alla grande, su schermi larghi)',
+  service2Alt: 'Servizio — cosa si vede nella foto piccola',
+  occasion1: 'Occasioni — foto delle feste private',
+  occasion1Alt: 'Occasioni — cosa si vede nella foto delle feste private',
+  occasion2: 'Occasioni — foto dei matrimoni',
+  occasion2Alt: 'Occasioni — cosa si vede nella foto dei matrimoni',
+  occasion3: 'Occasioni — foto degli eventi aziendali',
+  occasion3Alt: 'Occasioni — cosa si vede nella foto degli eventi aziendali',
+  mood1: 'La carta — foto 1 (la più grande)',
+  mood1Alt: 'La carta — cosa si vede nella foto 1',
+  mood2: 'La carta — foto 2',
+  mood2Alt: 'La carta — cosa si vede nella foto 2',
+  mood3: 'La carta — foto 3',
+  mood3Alt: 'La carta — cosa si vede nella foto 3',
   pageTitle: 'Titolo della pagina',
   pageIntro: 'Introduzione della pagina',
   bringTitle: 'Titolo — cosa porti',
@@ -103,15 +107,17 @@ export const settingsFieldLabels: Record<string, string> = {
   drinksBody: 'Testo — i drink',
   priceTitle: 'Titolo — il prezzo',
   priceBody: 'Testo — il prezzo',
-  stepsEyebrow: 'Sopratitolo — come funziona',
   stepsTitle: 'Titolo — come si procede',
   steps: 'Passaggi (Titolo | Testo, uno per riga)',
+  occasionsEyebrow: 'Sopratitolo — occasioni',
+  occasionsTitle: 'Titolo — occasioni',
+  occasions: 'Le tre occasioni (Titolo | Testo, una per riga: feste private, matrimoni, eventi aziendali)',
   cocktailsTitle: 'Titolo — cocktail',
   cocktailsIntro: 'Introduzione — cocktail',
   galleryTitle: 'Titolo — galleria',
   galleryIntro: 'Introduzione — galleria',
-  faqTitle: 'Titolo — FAQ',
-  faqIntro: 'Introduzione — FAQ',
+  faqTitle: 'Sopratitolo — domande frequenti',
+  faqIntro: 'Titolo — domande frequenti',
   finalCtaTitle: 'Titolo — contatto finale',
   finalCtaBody: 'Testo — contatto finale',
   finalCtaNote: 'Nota sotto i pulsanti — contatto finale',
@@ -143,8 +149,22 @@ export const settingsFieldLabels: Record<string, string> = {
   cookieBody: 'Testo cookie policy (vuoto = testo predefinito)',
 };
 
-export function labelForSettingsField(key: string): string {
-  return settingsFieldLabels[key] ?? key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase());
+/**
+ * The same key can mean different things in two groups: «facts» is the
+ * training list in «Chi sono» and the two lines at the foot of the opening.
+ * A `group.key` entry wins over the plain one.
+ */
+const groupFieldLabels: Record<string, string> = {
+  'hero.facts': 'Fatti in fondo alla prima schermata (uno per riga, brevi e veri)',
+  'home.cocktailsTitle': 'Titolo — cocktail (in home è il sopratitolo della sezione III)',
+};
+
+export function labelForSettingsField(key: string, group?: string): string {
+  return (
+    (group ? groupFieldLabels[`${group}.${key}`] : undefined) ??
+    settingsFieldLabels[key] ??
+    key.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())
+  );
 }
 
 /** Fields that deserve a tall editor rather than a single line. */

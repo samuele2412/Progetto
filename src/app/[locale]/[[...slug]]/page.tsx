@@ -303,6 +303,9 @@ export default async function Page({
           locale={locale}
           initialEventType={first(query.evento) ?? first(query.event)}
           initialPackage={first(query.pacchetto) ?? first(query.package)}
+          initialDate={first(query.data) ?? first(query.date)}
+          initialArea={first(query.zona) ?? first(query.area)}
+          initialGuests={first(query.ospiti) ?? first(query.guests)}
           isPartner={first(query.partner) === '1'}
         />
       );

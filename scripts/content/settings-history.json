@@ -1,0 +1,159 @@
+{
+  "brand": {
+    "descriptor": [
+      {
+        "it": "Bartender per feste private · Roma",
+        "en": "Private party bartender · Rome"
+      }
+    ],
+    "claim": [
+      {
+        "it": "Tu pensa alla festa, ai drink penso io.",
+        "en": "You plan the party, I’ll handle the drinks."
+      }
+    ]
+  },
+  "hero": {
+    "eyebrow": [
+      {
+        "it": "Bartender per feste private · Roma e provincia",
+        "en": "Private party bartender · Rome and province"
+      }
+    ],
+    "title": [
+      {
+        "it": "Sono Samuele. Vengo a fare da bere alla tua festa.",
+        "en": "I’m Samuele. I’ll make the drinks at your party."
+      },
+      {
+        "it": "Ai cocktail penso io. Tu goditi la festa.",
+        "en": "I’ll take care of the cocktails. You enjoy the party."
+      },
+      {
+        "it": "La tua casa. I tuoi ospiti. Il mio bancone.",
+        "en": "Your home. Your guests. My bar."
+      }
+    ],
+    "subtitle": [
+      {
+        "it": "Porto io attrezzatura, ghiaccio e bottiglie. Tu pensi agli ospiti.",
+        "en": "I bring the kit, the ice and the bottles. You look after your guests."
+      },
+      {
+        "it": "Sono Samuele. Porto io attrezzatura, ghiaccio e bottiglie e preparo i drink sul posto.",
+        "en": "I’m Samuele. I bring the kit, the ice and the bottles, and make the drinks on the spot."
+      },
+      {
+        "it": "Porto l’arte della miscelazione ai tuoi eventi privati, con cocktail preparati sul momento e un servizio pensato intorno a te.",
+        "en": "I bring the art of mixology to your private events, with cocktails made on the spot and a service designed around you."
+      },
+      {
+        "it": "Cocktail preparati al momento, un servizio bar su misura e tutta la libertà di goderti la tua festa.",
+        "en": "Cocktails made on the spot, a bar service built around you, and all the freedom to enjoy your own party."
+      }
+    ],
+    "primaryCta": [
+      {
+        "it": "Chiedimi un preventivo",
+        "en": "Ask me for a quote"
+      },
+      {
+        "it": "Parliamo della tua festa",
+        "en": "Let’s talk about your party"
+      }
+    ],
+    "secondaryCta": [
+      {
+        "it": "Scopri il servizio",
+        "en": "Explore the service"
+      }
+    ]
+  },
+  "service": {
+    "homeTitle": [
+      {
+        "it": "Dal compleanno in casa al matrimonio.",
+        "en": "From a birthday at home to a wedding."
+      }
+    ],
+    "homeBody": [
+      {
+        "it": "Lavoro su un tavolo o un piano che trovo sul posto, e dalla prima domanda all’ultimo drink parli con me.",
+        "en": "I work at a table or a counter I find on site, and from your first question to the last drink, you deal with me."
+      }
+    ],
+    "homeItems": [
+      {
+        "it": [
+          {
+            "title": "Preparati al momento",
+            "body": "Ogni drink lo preparo sul posto, partendo da cosa piace a te e ai tuoi ospiti."
+          },
+          {
+            "title": "Attrezzatura e ghiaccio",
+            "body": "Porto shaker e attrezzi da bar, e il ghiaccio con frigo o borse frigo per tenerlo. A te serve solo un tavolo o un piano dove lavorare."
+          },
+          {
+            "title": "Bottiglie e bicchieri",
+            "body": "Le bottiglie le compro io. I bicchieri, monouso, li porto io."
+          }
+        ],
+        "en": [
+          {
+            "title": "Made on the spot",
+            "body": "I make every drink on site, starting from what you and your guests like."
+          },
+          {
+            "title": "Kit and ice",
+            "body": "I bring a shaker and the bar tools, and the ice with a fridge or cool bags to keep it. All you need is a table or a counter for me to work at."
+          },
+          {
+            "title": "Bottles and cups",
+            "body": "I buy the bottles. The cups, disposable ones, I bring myself."
+          }
+        ]
+      }
+    ]
+  },
+  "requestForm": {
+    "intro": [
+      {
+        "it": "Poche domande veloci. Ti rispondo io, con una proposta pensata per la tua festa.",
+        "en": "A few quick questions. I’ll reply myself, with a proposal made for your party."
+      }
+    ]
+  },
+  "seo": {
+    "defaultDescription": [
+      {
+        "it": "Sono Samuele, bartender da quando avevo 16 anni. Vengo alla tua festa a Roma e provincia con attrezzatura, ghiaccio e bottiglie. Preventivo gratuito.",
+        "en": "I’m Samuele, a bartender since I was 16. I come to your party in Rome with the kit, the ice and the bottles. Free, no-obligation quote."
+      }
+    ]
+  },
+  "legal": {
+    "lastUpdated": [
+      "2026-01-01"
+    ]
+  },
+  "homePhotos": {
+    "mood2": [
+      "/images/stock/galleria-ghiaccio-fiamma.webp"
+    ],
+    "mood2Alt": [
+      {
+        "it": "Bicchiere e ghiaccio illuminati da una fiamma su fondo nero",
+        "en": "Glass and ice lit by a flame against a black background"
+      }
+    ],
+    "mood3": [
+      "/images/stock/evento-diciottesimo.webp"
+    ],
+    "mood3Alt": [
+      {
+        "it": "Cocktail ambrato in un bicchiere lavorato davanti alle luci del bar",
+        "en": "Amber cocktail in a textured glass against bar lights"
+      }
+    ]
+  }
+}

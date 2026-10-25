@@ -242,7 +242,7 @@ export const collections: Record<string, CollectionDef> = {
       { name: 'key', label: 'Chiave interna', type: 'text', required: true, half: true },
       positionField,
       activeField,
-      { name: 'inNavigation', label: 'Mostra nel menu “Eventi”', type: 'boolean' },
+      { name: 'inNavigation', label: 'Collegata dal sito (occasioni della home e footer)', type: 'boolean' },
       { name: 'slugIt', label: 'Slug italiano', type: 'text', required: true, half: true },
       { name: 'slugEn', label: 'Slug inglese', type: 'text', required: true, half: true },
       { name: 'heroTitle', label: 'Titolo (H1)', type: 'localized', required: true },

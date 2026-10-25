@@ -83,7 +83,7 @@ export function Media({
               <path d="M3 5h18l-8 9v5l-2 1v-6z" strokeLinejoin="round" />
             </svg>
           )}
-          <p className="text-[0.7rem] uppercase tracking-[0.18em] text-ink-3">
+          <p className="text-xs tracking-[0.06em] text-ink-3">
             {placeholderLabel ?? 'Foto in arrivo'}
           </p>
           {process.env.NODE_ENV !== 'production' && src ? (

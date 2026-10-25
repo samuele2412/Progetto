@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Media, mediaExists } from '@/components/Media';
-import { cn, keepSeparators, typeset } from '@/lib/utils';
+import { cn, keepParts, typeset } from '@/lib/utils';
 
 /**
  * The opening of every inner page: type on paper, then — only when the file
@@ -37,7 +37,7 @@ export function PageHero({
         <div className="max-w-4xl">
           {eyebrow && (
             <p className="eyebrow eyebrow-ruled hero-in" style={{ '--d': '0.05s' } as CSSProperties}>
-              {keepSeparators(eyebrow)}
+              {keepParts(eyebrow)}
             </p>
           )}
           <h1 className={cn('display-1 hero-rise', eyebrow && 'mt-6')} style={{ '--d': '0.05s' } as CSSProperties}>

@@ -51,28 +51,31 @@ export type SiteSettings = {
     title: L;
     subtitle: L;
     primaryCta: L;
-    /** The quieter way on, next to the button: to the service page. */
+    /** The quieter way on, next to the button: down to the service section. */
     secondaryCta: L;
-    /** One short line at the foot of the opening, e.g. that the quote is free. */
-    note: L;
+    /**
+     * Two or three short facts at the foot of the opening, one per line: why
+     * a stranger can trust him with the party, before reading anything else.
+     */
+    facts: LL;
     imagePath: string;
     /** Optional short muted loop behind the hero. Leave empty to use the image. */
     videoPath: string;
   };
-  /** Home, section 3: who he is, in three lines. The photo is the one in `about`. */
+  /** Home, «Chi sono»: who he is, in three lines. The photo is the one in `about`. */
   intro: {
     eyebrow: L;
     title: L;
     body: L;
     linkLabel: L;
   };
-  /** Home, section 2, and the service page (/pacchetti). */
+  /** Home, «Il servizio», and the service page (/pacchetti). */
   service: {
     homeEyebrow: L;
     homeTitle: L;
     homeBody: L;
     homeLinkLabel: L;
-    /** The three columns under the home section, each with its photograph (homePhotos). */
+    /** The three numbered points of the home section: what having him at the party means. */
     homeItems: LPairs;
     pageTitle: L;
     pageIntro: L;
@@ -87,19 +90,19 @@ export type SiteSettings = {
     stepsTitle: L;
     steps: LPairs;
   };
-  /** Home, section 4: the one thing that is his. */
+  /** Home, «La carta»: the one thing that is his, set over the drinks. */
   method: {
-    eyebrow: L;
     title: L;
     body: L;
     linkLabel: L;
   };
-  /** Titles shared by pages, the home's own steps, and the closing call to action. */
+  /** Titles shared by pages, the home's occasions, and the closing call to action. */
   home: {
-    /** Home, section 6: how a party gets booked, told from the guest's side. */
-    stepsEyebrow: L;
-    stepsTitle: L;
-    steps: LPairs;
+    /** Home, «Le occasioni»: the three kinds of party, each with its page. */
+    occasionsEyebrow: L;
+    occasionsTitle: L;
+    /** In this order: private parties, weddings, corporate events (their pages are matched by position). */
+    occasions: LPairs;
     cocktailsTitle: L;
     cocktailsIntro: L;
     galleryTitle: L;
@@ -112,25 +115,27 @@ export type SiteSettings = {
     finalCtaNote: L;
   };
   /**
-   * The home page's photographs other than the opening and the portrait: one
-   * per column of the service section, and the four of the atmosphere
-   * section. Paths into the media library, each with what it shows.
+   * The home page's photographs other than the opening and the portrait: the
+   * two of the service section, one per occasion, and the three beside the
+   * drinks. Paths into the media library, each with what it shows.
    */
   homePhotos: {
     service1: string;
     service1Alt: L;
     service2: string;
     service2Alt: L;
-    service3: string;
-    service3Alt: L;
+    occasion1: string;
+    occasion1Alt: L;
+    occasion2: string;
+    occasion2Alt: L;
+    occasion3: string;
+    occasion3Alt: L;
     mood1: string;
     mood1Alt: L;
     mood2: string;
     mood2Alt: L;
     mood3: string;
     mood3Alt: L;
-    mood4: string;
-    mood4Alt: L;
   };
   about: {
     eyebrow: L;
@@ -183,13 +188,16 @@ export type SiteSettings = {
 export const defaultSettings: SiteSettings = {
   brand: {
     name: 'Cordiale',
+    // The same words as the home's opening line, everywhere they appear
+    // (footer, the inner pages' eyebrow, the manifest).
     descriptor: {
-      it: 'Bartender per feste private · Roma',
-      en: 'Private party bartender · Rome',
+      it: 'Bartender privato · Roma e provincia',
+      en: 'Private bartender · Rome and province',
     },
+    // The opening's headline, signed again at the foot of every page.
     claim: {
-      it: 'Tu pensa alla festa, ai drink penso io.',
-      en: 'You plan the party, I’ll handle the drinks.',
+      it: 'Il cocktail bar, a casa tua.',
+      en: 'The cocktail bar, at your place.',
     },
     legalName: 'LEGAL_NAME_HERE',
     vatNumber: 'VAT_NUMBER_HERE',
@@ -226,32 +234,38 @@ export const defaultSettings: SiteSettings = {
       it: 'Bartender privato · Roma e provincia',
       en: 'Private bartender · Rome and province',
     },
+    // What it is, in five words: a visitor knows what is offered before
+    // reading anything else. The eyebrow says who and where.
     title: {
-      it: 'La tua casa. I tuoi ospiti. Il mio bancone.',
-      en: 'Your home. Your guests. My bar.',
+      it: 'Il cocktail bar, a casa tua.',
+      en: 'The cocktail bar, at your place.',
     },
-    // The eyebrow says what and where; the sections under the opening say
-    // what the service covers and who he is.
     subtitle: {
-      it: 'Cocktail preparati al momento, un servizio bar su misura e tutta la libertà di goderti la tua festa.',
-      en: 'Cocktails made on the spot, a bar service built around you, and all the freedom to enjoy your own party.',
+      it: 'Cocktail su misura, preparati sul momento. Arrivo con quello che serve per fare da bere, compro io le bottiglie e preparo i drink pensando a te e ai tuoi ospiti.',
+      en: 'Made-to-measure cocktails, mixed on the spot. I arrive with what it takes to make the drinks, buy the bottles myself and mix with you and your guests in mind.',
     },
-    primaryCta: { it: 'Parliamo della tua festa', en: 'Let’s talk about your party' },
-    secondaryCta: { it: 'Scopri il servizio', en: 'Explore the service' },
-    note: { it: 'Preventivo gratuito e senza impegno', en: 'Free quote, no obligation' },
+    primaryCta: { it: 'Richiedi un preventivo gratuito', en: 'Request a free quote' },
+    secondaryCta: { it: 'Scopri il servizio', en: 'See how it works' },
+    // Two lines that read as one: the first is said in full lower down, as
+    // the title of «Chi sono», so here it stays short.
+    facts: {
+      it: ['Bartender da quando avevo 16 anni', 'Oggi anche sulle navi da crociera'],
+      en: ['A bartender since I was 16', 'Today on cruise ships too'],
+    },
     imagePath: '/images/hero/hero-main.jpg',
     videoPath: '',
   },
 
   service: {
     homeEyebrow: { it: 'Il servizio', en: 'The service' },
+    // Why a private bartender, before what he brings.
     homeTitle: {
-      it: 'Dal compleanno in casa al matrimonio.',
-      en: 'From a birthday at home to a wedding.',
+      it: 'Tu pensi agli ospiti. Al cocktail bar penso io.',
+      en: 'You look after your guests. I’ll look after the bar.',
     },
     homeBody: {
-      it: 'Lavoro su un tavolo o un piano che trovo sul posto, e dalla prima domanda all’ultimo drink parli con me.',
-      en: 'I work at a table or a counter I find on site, and from your first question to the last drink, you deal with me.',
+      it: 'Non devi fare la spesa, calcolare le quantità o passare la serata a versare: dal primo all’ultimo drink, ci penso io.',
+      en: 'No shopping, no working out quantities, no evening spent pouring: from the first drink to the last, I take care of it.',
     },
     homeLinkLabel: { it: 'Come funziona il servizio', en: 'How the service works' },
     // Only what the "Cosa porto io" list below already states: nothing here
@@ -260,29 +274,29 @@ export const defaultSettings: SiteSettings = {
       it: [
         {
           title: 'Preparati al momento',
-          body: 'Ogni drink lo preparo sul posto, partendo da cosa piace a te e ai tuoi ospiti.',
+          body: 'Ogni drink lo preparo sul posto, mentre la festa va avanti.',
         },
         {
-          title: 'Attrezzatura e ghiaccio',
-          body: 'Porto shaker e attrezzi da bar, e il ghiaccio con frigo o borse frigo per tenerlo. A te serve solo un tavolo o un piano dove lavorare.',
+          title: 'Scelti sui tuoi gusti',
+          body: 'Mi dici cosa piace a te e ai tuoi ospiti, e da lì scegliamo insieme cosa preparare.',
         },
         {
-          title: 'Bottiglie e bicchieri',
-          body: 'Le bottiglie le compro io. I bicchieri, monouso, li porto io.',
+          title: 'Il resto lo porto io',
+          body: 'Attrezzi, ghiaccio e bicchieri monouso; le bottiglie le compro io. A te serve solo un tavolo o un piano dove lavorare.',
         },
       ],
       en: [
         {
           title: 'Made on the spot',
-          body: 'I make every drink on site, starting from what you and your guests like.',
+          body: 'I make every drink on site, while the party goes on.',
         },
         {
-          title: 'Kit and ice',
-          body: 'I bring a shaker and the bar tools, and the ice with a fridge or cool bags to keep it. All you need is a table or a counter for me to work at.',
+          title: 'Chosen around your tastes',
+          body: 'You tell me what you and your guests like, and we choose what to make from there.',
         },
         {
-          title: 'Bottles and cups',
-          body: 'I buy the bottles. The cups, disposable ones, I bring myself.',
+          title: 'I bring the rest',
+          body: 'The tools, the ice and disposable cups; the bottles I buy myself. All you need is a table or a counter for me to work at.',
         },
       ],
     },
@@ -350,7 +364,6 @@ export const defaultSettings: SiteSettings = {
   },
 
   method: {
-    eyebrow: { it: 'Il mio modo di lavorare', en: 'How I work' },
     title: {
       it: 'Dimmi cosa bevi di solito. Ti preparo qualcosa di simile, ma più interessante.',
       en: 'Tell me what you usually drink. I’ll make you something similar, but more interesting.',
@@ -363,38 +376,39 @@ export const defaultSettings: SiteSettings = {
   },
 
   home: {
-    stepsEyebrow: { it: 'Come funziona', en: 'How it works' },
-    stepsTitle: {
-      it: 'Dal primo messaggio alla festa.',
-      en: 'From your first message to the party.',
+    occasionsEyebrow: { it: 'Le occasioni', en: 'Occasions' },
+    occasionsTitle: {
+      it: 'Dal compleanno in casa al matrimonio.',
+      en: 'From a birthday at home to a wedding.',
     },
-    steps: {
+    // The opening line of each party's own page, so the two never disagree.
+    occasions: {
       it: [
         {
-          title: 'Raccontami la tua festa',
-          body: 'Dal modulo: data, zona, quante persone e che tipo di serata.',
+          title: 'Feste private e compleanni',
+          body: 'Compleanni, cene, serate in casa o in terrazza: ai drink penso io, tu stai con i tuoi ospiti.',
         },
         {
-          title: 'Definiamo insieme il servizio',
-          body: 'Ti rispondo io, con una proposta pensata per la tua festa. La data si fissa solo quando ti convince.',
+          title: 'Matrimoni e occasioni speciali',
+          body: 'Per l’aperitivo o per il dopocena, d’accordo con chi organizza la giornata.',
         },
         {
-          title: 'Tu accogli gli ospiti, io penso al bar',
-          body: 'Arrivo con attrezzatura, ghiaccio e bottiglie e preparo i drink sul posto. Tu pensi solo alla tua festa.',
+          title: 'Eventi aziendali',
+          body: 'Inaugurazioni, cene di Natale, serate di squadra: drink preparati al momento e un solo referente.',
         },
       ],
       en: [
         {
-          title: 'Tell me about your party',
-          body: 'Through the form: date, area, how many people and what kind of night.',
+          title: 'Private parties and birthdays',
+          body: 'Birthdays, dinners, nights at home or on a terrace: I take care of the drinks, you stay with your guests.',
         },
         {
-          title: 'We shape the service together',
-          body: 'I reply myself, with a proposal made for your party. The date is fixed only once it works for you.',
+          title: 'Weddings and special occasions',
+          body: 'For the drinks reception or after dinner, agreed with whoever runs the day.',
         },
         {
-          title: 'You welcome your guests, I run the bar',
-          body: 'I arrive with the kit, the ice and the bottles and make the drinks on site. You just enjoy your party.',
+          title: 'Corporate events',
+          body: 'Openings, Christmas dinners, team nights: drinks made on the spot, and one person to deal with.',
         },
       ],
     },
@@ -441,30 +455,35 @@ export const defaultSettings: SiteSettings = {
       it: 'Strainer e shaker accanto a un cocktail con ghiaccio, bottiglie sfocate sullo sfondo',
       en: 'A strainer and a shaker beside a cocktail on ice, bottles blurred behind',
     },
-    service3: '/images/stock/servizio-bottiglie.webp',
-    service3Alt: {
-      it: 'Parete di bottiglie illuminata dietro al bancone',
-      en: 'Backlit wall of bottles behind the bar',
+    occasion1: '/images/stock/occasione-festa.webp',
+    occasion1Alt: {
+      it: 'Mani che brindano con cocktail diversi, tra coppe e bicchieri bassi',
+      en: 'Hands toasting with different cocktails, coupes and short glasses',
+    },
+    occasion2: '/images/stock/occasione-matrimonio.webp',
+    occasion2Alt: {
+      it: 'Brindisi con le flûte intorno a una sposa con il bouquet',
+      en: 'A toast with flutes around a bride holding her bouquet',
+    },
+    occasion3: '/images/stock/occasione-aziendale.webp',
+    occasion3Alt: {
+      it: 'Brindisi tra un cocktail ambrato e un calice di vino rosso',
+      en: 'A toast between an amber cocktail and a glass of red wine',
     },
     mood1: '/images/stock/atmosfera-sour.webp',
     mood1Alt: {
       it: 'Whisky sour in coppa con una fetta d’arancia essiccata, sul bancone di legno',
       en: 'A whisky sour in a coupe with a dried orange slice, on a wooden bar',
     },
-    mood2: '/images/stock/galleria-ghiaccio-fiamma.webp',
+    mood2: '/images/stock/atmosfera-coppa.webp',
     mood2Alt: {
-      it: 'Bicchiere e ghiaccio illuminati da una fiamma su fondo nero',
-      en: 'Glass and ice lit by a flame against a black background',
-    },
-    mood3: '/images/stock/evento-diciottesimo.webp',
-    mood3Alt: {
-      it: 'Cocktail ambrato in un bicchiere lavorato davanti alle luci del bar',
-      en: 'Amber cocktail in a textured glass against bar lights',
-    },
-    mood4: '/images/stock/atmosfera-coppa.webp',
-    mood4Alt: {
       it: 'Una mano posa una coppa di cristallo sul bancone, tra luci calde sfocate',
       en: 'A hand setting a crystal coupe down on the bar, warm lights blurred behind',
+    },
+    mood3: '/images/stock/galleria-ghiaccio-fiamma.webp',
+    mood3Alt: {
+      it: 'Bicchiere e ghiaccio illuminati da una fiamma su fondo nero',
+      en: 'Glass and ice lit by a flame against a black background',
     },
   },
 
@@ -546,8 +565,8 @@ export const defaultSettings: SiteSettings = {
     },
     titleTemplate: { it: '%s | Cordiale Roma', en: '%s | Cordiale Rome' },
     defaultDescription: {
-      it: 'Sono Samuele, bartender da quando avevo 16 anni. Vengo alla tua festa a Roma e provincia con attrezzatura, ghiaccio e bottiglie. Preventivo gratuito.',
-      en: 'I’m Samuele, a bartender since I was 16. I come to your party in Rome with the kit, the ice and the bottles. Free, no-obligation quote.',
+      it: 'Cocktail bar a domicilio a Roma e provincia: sono Samuele, bartender da quando avevo 16 anni. Porto attrezzatura, ghiaccio e bottiglie. Preventivo gratuito.',
+      en: 'A cocktail bar at your party in Rome: I’m Samuele, a bartender since I was 16. I bring the kit, the ice and the bottles. Free, no-obligation quote.',
     },
     ogImagePath: '/images/og/og-default.jpg',
     focusKeywords: {

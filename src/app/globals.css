@@ -94,8 +94,11 @@
 /* ==========================================================================
    Design tokens — see docs/04-design-system.md.
 
-   Warm ivory and charcoal, with champagne gold kept for details: rules,
-   numbers, links, focus. Two themes — the bar at night (dark, the default)
+   Warm ivory and deep charcoal, champagne kept for details (rules, numbers,
+   links, focus) and espresso brown for what is touched: the palette of the
+   brief — #151411 carbone, #F3EEE4 avorio, #C8B58F champagne desaturato,
+   #49382C espresso, #777168 grigio caldo — with each value checked against
+   the surfaces it sits on. Two themes — the bar at night (dark, the default)
    and the same page by day (light) — plus dark bands (`.tone-night`) that
    give the page its rhythm in either theme. The visitor switches with the sun
    and moon in the header; the choice is a first-party cookie the server
@@ -105,8 +108,10 @@
    is used, so a theme is a set of values here, not a search and replace
    through the components. Every text colour clears WCAG AA on `paper` and
    `paper-2` in both themes (the figures are next to each value). `brass` is
-   the champagne gold at full strength: on ivory it is decoration only (2.4:1),
-   so text that has to read as gold uses `accent`, the same hue darkened.
+   the champagne at full strength: on ivory it is decoration only (1.7:1), so
+   text that has to read as gold uses `accent`, the same hue darkened. The
+   brief's warm grey (#777168) is 4.2:1 on ivory, under the 4.5 small text
+   needs: `ink-3` is the same grey a step darker.
    `cream` and `night` never change: they are for copy over a darkened
    photograph, which is dark whatever the theme. The admin panel keeps its own
    tool palette (.admin-shell).
@@ -114,28 +119,29 @@
 
 @theme {
   /* Surfaces */
-  --color-paper: #f5f0e6;     /* avorio caldo — the page */
-  --color-paper-2: #ede6d8;   /* alternate bands, panels */
-  --color-paper-3: #ded3c0;   /* beige tenue — fills, never under small text */
-  --color-field: #fbf8f2;     /* inputs and raised surfaces */
+  --color-paper: #f3eee4;     /* avorio caldo — the page */
+  --color-paper-2: #ebe4d7;   /* alternate bands, panels */
+  --color-paper-3: #ddd2bf;   /* beige tenue — fills, never under small text */
+  --color-field: #faf7f1;     /* inputs and raised surfaces */
 
   /* Text — contrast on paper / paper-2 */
-  --color-ink: #171612;       /* nero carbone: headings, primary button — 15.9 / 14.6 */
-  --color-ink-2: #3a362f;     /* body text — 10.6 / 9.7 */
-  --color-ink-3: #6b6458;     /* grigio caldo, darkened for small text — 5.2 / 4.7 */
+  --color-ink: #151411;       /* nero carbone: headings, primary button — 15.9 / 14.6 */
+  --color-ink-2: #3b342c;     /* body text, a warm brown-black — 10.6 / 9.7 */
+  --color-ink-3: #69625a;     /* grigio caldo, darkened for small text — 5.2 / 4.8 */
 
-  /* Accent: oro champagne. `accent` is the hue darkened until it can carry text. */
-  --color-accent: #7a6338;        /* links, eyebrows, focus — 5.0 / 4.6 */
-  --color-accent-strong: #5e4c2a; /* hover and pressed — 7.3 / 6.7 */
-  --color-accent-soft: #f0e9dc;   /* selected states */
-  --color-brass: #b69a68;         /* rules, numbers, ornaments — never small text on ivory */
-  --color-brass-light: #cdb689;
+  /* Accent: champagne. `accent` is the hue darkened until it can carry text;
+     `accent-strong` is the espresso brown, for hover and pressed. */
+  --color-accent: #73603e;        /* links, eyebrows, focus — 5.2 / 4.8 */
+  --color-accent-strong: #49382c; /* marrone espresso: hover and pressed — 9.6 / 8.8 */
+  --color-accent-soft: #efe7d9;   /* selected states */
+  --color-brass: #c8b58f;         /* champagne: rules, numbers, ornaments — never small text on ivory */
+  --color-brass-light: #dccba6;
 
-  --color-danger: #a23b2a;        /* errors only — 5.8 / 5.3 */
+  --color-danger: #a23b2a;        /* errors only — 5.7 / 5.2 */
 
   /* Constant in both themes: copy and shapes over a darkened photograph. */
-  --color-cream: #f5f0e6;
-  --color-night: #100f0c;
+  --color-cream: #f3eee4;
+  --color-night: #0f0e0c;
 
   --font-display: 'Cormorant Garamond', 'Cormorant Garamond Fallback', ui-serif, Georgia, 'Times New Roman', serif;
   --font-sans: 'DM Sans', 'DM Sans Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -145,8 +151,8 @@
   --radius-card: 0.125rem; /* images, cards */
   --radius-panel: 0.25rem; /* large panels */
 
-  --shadow-lift: 0 24px 48px -28px rgb(23 22 18 / 0.35);
-  --shadow-soft: 0 1px 2px rgb(23 22 18 / 0.04), 0 12px 32px -20px rgb(23 22 18 / 0.25);
+  --shadow-lift: 0 24px 48px -28px rgb(21 20 17 / 0.35);
+  --shadow-soft: 0 1px 2px rgb(21 20 17 / 0.04), 0 12px 32px -20px rgb(21 20 17 / 0.25);
 
   --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -173,48 +179,49 @@
        when it is touched. Spelled out per theme rather than as
        var(--color-ink): custom properties inherit computed, and .on-image and
        .tone-night have to be able to re-point them. */
-    --cta: #171612;
-    --cta-hover: #5e4c2a;
-    --cta-text: #f5f0e6;
+    --cta: #151411;
+    --cta-hover: #49382c;
+    --cta-text: #f3eee4;
 
-    --selection: #e3d6bd;
-    --selection-text: #171612;
+    --selection: #e5d9c2;
+    --selection-text: #151411;
   }
 
   /*
-   * The bar at night — carbone, ivory type, gold that can carry text.
-   * Contrast on paper / paper-2:
-   *   ink 15.9 / 14.8 · ink-2 12.2 / 11.4 · ink-3 6.5 / 6.1
-   *   accent 6.7 / 6.3 · danger 7.5 / 7.0
+   * The bar at night — carbone, ivory type, champagne that can carry text.
+   * The alternate band leans to espresso rather than grey, so the rhythm of
+   * the page stays warm. Contrast on paper / paper-2:
+   *   ink 15.9 / 15.1 · ink-2 12.4 / 11.8 · ink-3 6.9 / 6.5
+   *   accent 9.2 / 8.7 · danger 7.6 / 7.2
    */
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --color-paper: #171612;
-    --color-paper-2: #1f1d18;
-    --color-paper-3: #2a2721;
-    --color-field: #1c1a16;
+    --color-paper: #151411;
+    --color-paper-2: #1d1915;
+    --color-paper-3: #29231d;
+    --color-field: #1a1714;
 
-    --color-ink: #f5f0e6;
-    --color-ink-2: #ded3c0;
-    --color-ink-3: #a39a8a;
+    --color-ink: #f3eee4;
+    --color-ink-2: #dcd3c3;
+    --color-ink-3: #a69d8f;
 
-    --color-accent: #b69a68;
-    --color-accent-strong: #cdb689;
-    --color-accent-soft: #2b261d;
-    --color-brass: #b69a68;
+    --color-accent: #c8b58f;
+    --color-accent-strong: #dccba6;
+    --color-accent-soft: #2b241c;
+    --color-brass: #c8b58f;
     --color-danger: #e8907c;
 
     --field-border: color-mix(in srgb, var(--color-ink) 40%, transparent);
 
-    --cta: #f5f0e6;
-    --cta-hover: #cdb689;
-    --cta-text: #171612;
+    --cta: #f3eee4;
+    --cta-hover: #dccba6;
+    --cta-text: #151411;
 
     --shadow-lift: 0 24px 60px -28px rgb(0 0 0 / 0.8);
     --shadow-soft: 0 2px 20px -8px rgb(0 0 0 / 0.6);
 
-    --selection: #b69a68;
-    --selection-text: #171612;
+    --selection: #c8b58f;
+    --selection-text: #151411;
   }
 
   /*
@@ -226,32 +233,32 @@
    */
   .tone-night {
     color-scheme: dark;
-    --color-paper: #171612;
-    --color-paper-2: #1f1d18;
-    --color-paper-3: #2a2721;
-    --color-field: #1c1a16;
-    --color-ink: #f5f0e6;
-    --color-ink-2: #ded3c0;
-    --color-ink-3: #a39a8a;
-    --color-accent: #b69a68;
-    --color-accent-strong: #cdb689;
-    --color-accent-soft: #2b261d;
-    --color-brass: #b69a68;
+    --color-paper: #151411;
+    --color-paper-2: #1d1915;
+    --color-paper-3: #29231d;
+    --color-field: #1a1714;
+    --color-ink: #f3eee4;
+    --color-ink-2: #dcd3c3;
+    --color-ink-3: #a69d8f;
+    --color-accent: #c8b58f;
+    --color-accent-strong: #dccba6;
+    --color-accent-soft: #2b241c;
+    --color-brass: #c8b58f;
     --color-danger: #e8907c;
-    --hairline: rgb(245 240 230 / 0.12);
-    --hairline-strong: rgb(245 240 230 / 0.26);
-    --field-border: rgb(245 240 230 / 0.4);
-    --focus-ring: rgb(182 154 104 / 0.3);
-    --cta: #f5f0e6;
-    --cta-hover: #cdb689;
-    --cta-text: #171612;
+    --hairline: rgb(243 238 228 / 0.12);
+    --hairline-strong: rgb(243 238 228 / 0.26);
+    --field-border: rgb(243 238 228 / 0.4);
+    --focus-ring: rgb(200 181 143 / 0.3);
+    --cta: #f3eee4;
+    --cta-hover: #dccba6;
+    --cta-text: #151411;
     background-color: var(--color-paper);
     color: var(--color-ink-2);
   }
   :root[data-theme='dark'] .tone-night {
-    --color-paper: #100f0c;
-    --color-paper-2: #181612;
-    --color-paper-3: #221f1a;
+    --color-paper: #0f0e0c;
+    --color-paper-2: #171411;
+    --color-paper-3: #211d18;
   }
 
   /*
@@ -262,17 +269,17 @@
    */
   .on-image {
     --color-ink: var(--color-cream);
-    --color-ink-2: rgb(245 240 230 / 0.9);
-    --color-ink-3: rgb(245 240 230 / 0.74);
-    --color-accent: #cdb689;
-    --color-accent-strong: #e3d3b0;
-    --color-brass: #cdb689;
-    --hairline: rgb(245 240 230 / 0.18);
-    --hairline-strong: rgb(245 240 230 / 0.38);
-    --focus-ring: rgb(205 182 137 / 0.35);
+    --color-ink-2: rgb(243 238 228 / 0.9);
+    --color-ink-3: rgb(243 238 228 / 0.74);
+    --color-accent: #dccba6;
+    --color-accent-strong: #ebdfc4;
+    --color-brass: #dccba6;
+    --hairline: rgb(243 238 228 / 0.18);
+    --hairline-strong: rgb(243 238 228 / 0.38);
+    --focus-ring: rgb(220 203 166 / 0.35);
     --cta: var(--color-cream);
-    --cta-hover: #cdb689;
-    --cta-text: #171612;
+    --cta-hover: #dccba6;
+    --cta-text: #151411;
     color: var(--color-ink-2);
   }
 
@@ -374,12 +381,14 @@
   @media (min-width: 768px) { .section-body { margin-top: 4rem; } }
 
   /* --- Type ------------------------------------------------------------- */
+  /* The one place capitals are used: a short label over a section, once per
+     section. 13px and a moderate spacing, so it reads as a word rather than a
+     texture; everything else on the site is set in sentence case. */
   .eyebrow {
     font-family: var(--font-sans);
-    /* 12px: the smallest size used anywhere on the site. */
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    letter-spacing: 0.2em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--color-accent);
   }
@@ -416,14 +425,20 @@
   /* Cormorant has a small x-height (0.39 of the em): the scale runs larger
      than it would with a text serif, so a heading reads at the size its
      place in the page suggests. */
+  /* The low end is set so "Il cocktail bar," holds one line on a 320px
+     phone: the headline breaks where the sentence does, never mid-phrase. */
   .display-hero {
-    font-size: clamp(3.1rem, 1.25rem + 6.6vw, 7.6rem);
+    font-size: clamp(2.5rem, 1.15rem + 6.9vw, 7.6rem);
     line-height: 0.93;
     letter-spacing: -0.02em;
   }
   .display-1 { font-size: clamp(2.9rem, 1.6rem + 4.6vw, 5.6rem); line-height: 0.98; letter-spacing: -0.018em; }
   .display-2 { font-size: clamp(2.35rem, 1.55rem + 3vw, 4.25rem); line-height: 1.02; letter-spacing: -0.014em; }
   .display-3 { font-size: clamp(1.6rem, 1.35rem + 0.9vw, 2.15rem); line-height: 1.1; letter-spacing: -0.008em; }
+  /* A section heading that sits beside its content rather than above it (the
+     quote of «La carta», the questions): a column is narrower than the page,
+     so a step below display-2 keeps it to two or three lines. */
+  .display-aside { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); line-height: 1.08; letter-spacing: -0.01em; }
 
   .lede {
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
@@ -516,11 +531,20 @@
   .btn[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; transform: none; }
   .btn .arrow { display: inline-block; transition: transform 0.35s var(--ease-out-soft); }
   .btn:hover .arrow { transform: translateX(4px); }
+  /* The narrowest phones: «Richiedi un preventivo gratuito» on one line, for
+     the price of the decorative arrow and a little padding. */
+  @media (max-width: 379px) {
+    .btn { padding-inline: 1.25rem; }
+    .btn .arrow { display: none; }
+  }
 
   /* The one solid shape on the page, flat: no shadow, no lift. */
   .btn-primary {
     background: var(--cta);
     color: var(--cta-text);
+    /* The same box as the outlined buttons, so the header's button changes
+       fill, not size, when the page scrolls off the photograph. */
+    border: 1px solid transparent;
   }
   /* By day the hover is a deep bronze under ivory text (7.3:1); by night, in
      the dark bands and over photographs a light gold under charcoal (9.2:1). */
@@ -562,14 +586,6 @@
   }
 
   .hairline { border-top: 1px solid var(--hairline); }
-
-  /* A printed menu card: a rule round the edge and a finer one just inside
-     it. The inner rule is two inset shadows — a band of the page colour, then
-     the hairline — so it needs no extra element. */
-  .menu-card {
-    border: 1px solid var(--hairline-strong);
-    box-shadow: inset 0 0 0 6px var(--color-paper), inset 0 0 0 7px var(--hairline);
-  }
 
   /* Photographs sit in a frame with a hairline drawn over the image, so a
      pale picture on a pale page still has an edge. The frame is the
@@ -857,50 +873,50 @@
     .hero-title .line { padding-left: calc(var(--i, 0) * 0.42em); }
   }
 
-  /* The scroll cue: a jigger's measuring marks with a drop running down them.
-     A link to the next section, so it is also a way down for the keyboard. */
-  .scroll-cue {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.9rem;
-    min-height: 2.75rem;
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--color-ink-3);
-    transition: color 0.25s;
+  /* --- Home sections -------------------------------------------------- */
+  /* The smaller of the two service photographs, laid over the corner of the
+     larger one: a band of the page colour round it, as a print on a print,
+     instead of a shadow. */
+  .stacked-photo { box-shadow: 0 0 0 0.5rem var(--color-paper); }
+
+  /* An occasion is one link: picture, title, line. The arrow moves and the
+     title takes the strong accent, so the whole card answers the pointer. */
+  .occasion h3 { transition: color 0.25s; }
+  .occasion:hover h3 { color: var(--color-accent-strong); }
+  .occasion .arrow { display: inline-block; transition: transform 0.35s var(--ease-out-soft); }
+  .occasion:hover .arrow { transform: translateX(4px); }
+
+  /* The first questions of the request, on the home's closing band. On a
+     phone they sit on the band itself under a rule, with the whole width for
+     the fields and the button; from 640px up, in a panel a shade lighter
+     than the band. */
+  .quick-start {
+    border-top: 1px solid var(--hairline-strong);
+    padding-top: 1.75rem;
   }
-  .scroll-cue:hover { color: var(--color-ink); }
-  .scroll-cue .gauge {
-    position: relative;
-    width: 0.75rem;
-    height: 3.5rem;
-    background:
-      linear-gradient(var(--color-brass), var(--color-brass)) 50% 0 / 1px 100% no-repeat,
-      linear-gradient(var(--color-brass), var(--color-brass)) 0 25% / 100% 1px no-repeat,
-      linear-gradient(var(--color-brass), var(--color-brass)) 25% 50% / 50% 1px no-repeat,
-      linear-gradient(var(--color-brass), var(--color-brass)) 0 75% / 100% 1px no-repeat;
-    opacity: 0.85;
+  @media (min-width: 640px) {
+    .quick-start {
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-card);
+      background: var(--color-paper-2);
+      padding: 2rem;
+    }
+    .quick-start .field { background: var(--color-paper); }
   }
-  .scroll-cue .drop {
-    position: absolute;
-    left: 50%;
-    top: 0;
-    width: 5px;
-    height: 7px;
-    margin-left: -2.5px;
-    border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-    background: var(--color-cream);
-    /* Three drops, then still: a cue, not a loop for the corner of the eye. */
-    animation: cue-drop 2.8s var(--ease-out-soft) 2s 3 both;
+  .quick-start fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+
+  /* --- Questions -------------------------------------------------------- */
+  /* Native <details>: the answer opens with a short ease where the browser
+     can animate to `auto` (interpolate-size), and simply opens elsewhere. The
+     answer is in the page either way, for search and find-in-page. */
+  .faq-item { interpolate-size: allow-keywords; }
+  .faq-item::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size 0.35s var(--ease-out-soft), content-visibility 0.35s allow-discrete;
   }
-  @keyframes cue-drop {
-    0% { transform: translateY(0); opacity: 0; }
-    15% { opacity: 1; }
-    70% { transform: translateY(3rem); opacity: 1; }
-    100% { transform: translateY(3rem); opacity: 0; }
-  }
+  .faq-item[open]::details-content { block-size: auto; }
+  .faq-item summary::-webkit-details-marker { display: none; }
 
   /* --- Theme switch ----------------------------------------------------- */
   /* A sun and a crescent drawn in the same line as the menu icon. The one on
@@ -1047,7 +1063,7 @@
     transition-duration: 0.001ms !important;
     transition-delay: 0s !important;
   }
-  .scroll-cue .drop { display: none; }
+  .faq-item::details-content { transition: none; }
 }
 
 /* ==========================================================================
@@ -1243,7 +1259,7 @@
   border: 1px solid #d6d3d1;
   border-radius: 0.75rem;
   overflow: hidden;
-  background: #0a0908;
+  background: #151411;
   margin-inline: auto;
   transition: max-width 0.25s ease;
 }

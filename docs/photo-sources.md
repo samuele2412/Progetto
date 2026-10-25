@@ -12,11 +12,18 @@ leggibile dalla macchina è in `src/content/stock-photos.json`.
 
 ## Licenza
 
-Tutte e 30 sono **CC0 1.0 Universal** (dedica al pubblico dominio), reperite
-tramite [Openverse](https://openverse.org), il motore di ricerca di contenuti
-aperti della WordPress Foundation. Per le quattro aggiunte con il redesign la
-licenza è stata controllata anche sulla pagina d'origine (wordpress.org/photos
-e rawpixel dichiarano CC0 1.0).
+Sono 32. Ventinove sono **CC0 1.0 Universal** (dedica al pubblico dominio),
+reperite tramite [Openverse](https://openverse.org), il motore di ricerca di
+contenuti aperti della WordPress Foundation. Per le quattro aggiunte con il
+redesign la licenza è stata controllata anche sulla pagina d'origine
+(wordpress.org/photos e rawpixel dichiarano CC0 1.0).
+
+Le tre foto delle **occasioni** (home, «Le occasioni») vengono invece da
+Unsplash, con la [Unsplash License](https://unsplash.com/license): uso
+gratuito anche commerciale, nessuna attribuzione obbligatoria; non si possono
+rivendere così come sono né usarle per un servizio concorrente di Unsplash.
+Sono foto gratuite, non Unsplash+ (a pagamento): per ognuna la pagina d'origine
+dice «Free to use under the Unsplash License».
 
 CC0 significa che l'autore ha rinunciato a ogni diritto d'autore: l'uso
 commerciale è consentito, **non è richiesta alcuna attribuzione** e la modifica
@@ -63,18 +70,28 @@ obbligo da riportare sul sito.
 | `galleria-tavolo-sera.webp` | Galleria | [rawpixel](https://www.rawpixel.com/image/3282419/free-photo-image-restaurant-table-lunch) | CC0-1.0 |
 | `galleria-versata.webp` | Galleria | [stocksnap](https://stocksnap.io/photo/pouring-wine-6JMD0WXXTG) | CC0-1.0 |
 | `hero-bancone.webp` | Hero della home | [wikimedia](https://commons.wikimedia.org/w/index.php?curid=61853786) | CC0-1.0 |
-| `servizio-limone.webp` | Home, «Il servizio», colonna 1 | [wordpress](https://wordpress.org/photos/photo/486a216f78/) | CC0-1.0 |
-| `servizio-attrezzatura.webp` | Home, «Il servizio», colonna 2 | [wikimedia](https://commons.wikimedia.org/w/index.php?curid=71326032) | CC0-1.0 |
-| `servizio-bottiglie.webp` | Home, «Il servizio», colonna 3 | [rawpixel](https://www.rawpixel.com/image/8054207/photo-image-person-wood-public-domain) | CC0-1.0 |
-| `atmosfera-sour.webp` | Home, «Galleria», foto grande | [wordpress](https://wordpress.org/photos/photo/4866536b93/) | CC0-1.0 |
-| `atmosfera-coppa.webp` | Home, «Galleria», foto orizzontale | [rawpixel](https://www.rawpixel.com/image/6036261) | CC0-1.0 |
+| `servizio-limone.webp` | Home, «Il servizio», foto grande | [wordpress](https://wordpress.org/photos/photo/486a216f78/) | CC0-1.0 |
+| `servizio-attrezzatura.webp` | Home, «Il servizio», foto piccola | [wikimedia](https://commons.wikimedia.org/w/index.php?curid=71326032) | CC0-1.0 |
+| `occasione-festa.webp` | Home, «Le occasioni», feste private | [unsplash](https://unsplash.com/photos/fkush-9MdEI) — Egor Myznik | Unsplash License |
+| `occasione-matrimonio.webp` | Home, «Le occasioni», matrimoni | [unsplash](https://unsplash.com/photos/3IN8pjVpDw0) — engin akyurt | Unsplash License |
+| `occasione-aziendale.webp` | Home, «Le occasioni», eventi aziendali | [unsplash](https://unsplash.com/photos/sTZaB-YFCUk) — Doğu Tuncer | Unsplash License |
+| `atmosfera-sour.webp` | Home, «La carta», foto grande | [wordpress](https://wordpress.org/photos/photo/4866536b93/) | CC0-1.0 |
+| `atmosfera-coppa.webp` | Home, «La carta» | [rawpixel](https://www.rawpixel.com/image/6036261) | CC0-1.0 |
 
-La home usa anche, per due foto della galleria, `galleria-ghiaccio-fiamma.webp`
-ed `evento-diciottesimo.webp`, già nell'elenco. La terza colonna del servizio
-usa `servizio-bottiglie.webp`: la stessa parete di bottiglie di
-`evento-aziendale.webp` (che resta alla pagina degli eventi), tagliata sopra
-le vetrine, perché la fascia nera del soffitto si confondeva con lo sfondo
-scuro della pagina e la cornice sembrava cominciare più in basso.
+La home usa anche `galleria-ghiaccio-fiamma.webp`, già nell'elenco, nella
+sezione «La carta».
+
+### Le tre foto delle occasioni
+
+Nessuna delle foto CC0 disponibili mostrava una festa: erano tutte primi piani
+di drink. Per «Le occasioni» servivano tre momenti — un brindisi tra amici, un
+matrimonio, un aperitivo di lavoro — e sono state scelte fra le foto gratuite
+di Unsplash con tre regole: **nessun volto riconoscibile** (si vedono solo
+mani, bicchieri, l'abito della sposa), luce calda, niente marchi leggibili.
+Sono ridotte a 1600 px e passate tutte con la stessa resa di colore (bianco
+più caldo, saturazione −14%, neri appena sollevati, la foto del matrimonio
+abbassata di luce) perché sembrino della stessa serie. Come le altre, sono
+segnate come temporanee e nessun testo le presenta come feste di Samuele.
 
 ### Le quattro foto del redesign
 

@@ -35,13 +35,16 @@ const PUBLIC = path.join(ROOT, 'public');
 const BRAND = 'Cordiale';
 const DESCRIPTOR = 'Bartender privato · Roma e provincia';
 // The hero headline, so a shared link says the same thing the home page does.
-const CLAIM = 'La tua casa. I tuoi ospiti. Il mio bancone.';
-// One sentence per line: balanced wrapping alone broke it as "penso / io.".
-const CLAIM_LINES = CLAIM.split(/(?<=[.!?])\s+/)
+const CLAIM = 'Il cocktail bar, a casa tua.';
+// Broken where the page breaks it: at each sentence, or at the comma of a
+// headline that is one sentence. The last line in italic, as on the page.
+const sentences = CLAIM.split(/(?<=[.!?])\s+/);
+const CLAIM_LINES = (sentences.length > 1 ? sentences : CLAIM.split(/(?<=,)\s+/))
   .map((line, index, lines) => (index === lines.length - 1 && lines.length > 1 ? `<i>${line}</i>` : line))
   .join('<br>');
 
-// Charcoal and champagne, like the site's default theme and its home page:
+// Charcoal, ivory and champagne (#151411, #f3eee4, #c8b58f), the site's own
+// palette, like its default theme and its home page:
 // the photograph under the whole card, darkened on the left where the words
 // are, the last sentence of the claim in italic as on the page — so a shared
 // link looks like the page it opens.
@@ -53,24 +56,24 @@ const card = /* html */ `
   @font-face { font-family: 'Cormorant Garamond'; font-style: italic; src: url('${BASE}/fonts/cormorant-italic-latin.woff2') format('woff2'); font-weight: 300 700; }
   @font-face { font-family: 'DM Sans'; src: url('${BASE}/fonts/dmsans-latin.woff2') format('woff2'); font-weight: 100 1000; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { width: 1200px; height: 630px; overflow: hidden; background: #100f0c; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #151411; }
   .card { position: relative; width: 1200px; height: 630px; }
   .photo { position: absolute; inset: 0; }
   .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; display: block; }
   .veil { position: absolute; inset: 0; background:
-    linear-gradient(100deg, rgba(16,15,12,0.95) 0%, rgba(16,15,12,0.84) 42%, rgba(16,15,12,0.34) 74%, rgba(16,15,12,0.14) 100%),
-    linear-gradient(to top, rgba(16,15,12,0.55) 0%, rgba(16,15,12,0) 45%); }
+    linear-gradient(100deg, rgba(21,20,17,0.95) 0%, rgba(21,20,17,0.84) 42%, rgba(21,20,17,0.34) 74%, rgba(21,20,17,0.14) 100%),
+    linear-gradient(to top, rgba(21,20,17,0.55) 0%, rgba(21,20,17,0) 45%); }
   .copy { position: absolute; top: 0; bottom: 0; left: 0; width: 760px; padding: 64px 72px;
     display: flex; flex-direction: column; justify-content: space-between; }
-  .word { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 500; line-height: 1; color: #f5f0e6; letter-spacing: -0.01em; }
-  .desc { font-family: 'DM Sans', sans-serif; font-size: 15px; letter-spacing: 0.22em;
-    text-transform: uppercase; color: #cdb689; margin-top: 12px; font-weight: 500; }
-  .claim { font-family: 'Cormorant Garamond', serif; font-size: 78px; font-weight: 500; line-height: 0.98; color: #f5f0e6;
+  .word { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 500; line-height: 1; color: #f3eee4; letter-spacing: -0.01em; }
+  .desc { font-family: 'DM Sans', sans-serif; font-size: 16px; letter-spacing: 0.14em;
+    text-transform: uppercase; color: #dccba6; margin-top: 12px; font-weight: 500; }
+  .claim { font-family: 'Cormorant Garamond', serif; font-size: 84px; font-weight: 500; line-height: 0.98; color: #f3eee4;
     letter-spacing: -0.02em; max-width: 640px; }
   .claim i { font-weight: 400; }
-  .rule { width: 64px; height: 1px; background: #b69a68; margin-bottom: 30px; }
-  .foot { font-family: 'DM Sans', sans-serif; font-size: 20px; color: rgba(245,240,230,0.82); }
-  .foot b { color: #cdb689; font-weight: 600; }
+  .rule { width: 64px; height: 1px; background: #c8b58f; margin-bottom: 30px; }
+  .foot { font-family: 'DM Sans', sans-serif; font-size: 20px; color: rgba(243,238,228,0.82); }
+  .foot b { color: #dccba6; font-weight: 600; }
 </style></head>
 <body><div class="card">
   <div class="photo"><img src="${BASE}/images/stock/hero-bancone.webp" alt=""></div>
@@ -78,19 +81,19 @@ const card = /* html */ `
   <div class="copy">
     <div><div class="word">${BRAND}</div><div class="desc">${DESCRIPTOR}</div></div>
     <div><div class="rule"></div><div class="claim">${CLAIM_LINES}</div></div>
-    <div class="foot">Attrezzatura, ghiaccio e bottiglie: <b>li porto io</b></div>
+    <div class="foot">Cocktail su misura, preparati sul momento · <b>preventivo gratuito</b></div>
   </div>
 </div></body></html>`;
 
 const icon = /* html */ `
 <!doctype html><html><head><meta charset="utf-8">
-<style>*{margin:0;padding:0}body{width:180px;height:180px;background:#0a0908}svg{display:block}</style>
+<style>*{margin:0;padding:0}body{width:180px;height:180px;background:#151411}svg{display:block}</style>
 </head><body>
 <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#0a0908"/>
-  <path d="M17 18h30L36 33.5V45h7v3H21v-3h7V33.5z" fill="none" stroke="#c9a46a" stroke-width="3"
+  <rect width="64" height="64" fill="#151411"/>
+  <path d="M17 18h30L36 33.5V45h7v3H21v-3h7V33.5z" fill="none" stroke="#c8b58f" stroke-width="3"
         stroke-linejoin="round" stroke-linecap="round"/>
-  <circle cx="32" cy="25" r="2.6" fill="#c9a46a"/>
+  <circle cx="32" cy="25" r="2.6" fill="#c8b58f"/>
 </svg></body></html>`;
 
 // PLAYWRIGHT_CHROMIUM_PATH lets a machine that already has a browser (CI

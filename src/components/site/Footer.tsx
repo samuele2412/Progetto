@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n';
-import { isPlaceholder, typeset } from '@/lib/utils';
+import { isPlaceholder, keepParts, typeset } from '@/lib/utils';
 
 export type FooterProps = {
   locale: Locale;
@@ -29,9 +29,11 @@ export type FooterProps = {
 const linkClass = 'tap-target link-line text-sm text-ink-2 transition-colors hover:text-ink';
 
 /**
- * The back cover: a dark band in either theme, the wordmark set large as on a
- * menu, then the links. Only contacts and profiles that exist are shown — a
- * placeholder number or an empty profile is simply left out, never invented.
+ * The back cover: a dark band in either theme, the wordmark and the claim,
+ * then three short columns and the legal line. Kept to what someone looks for
+ * at the bottom of a page — where to go, how to ask — rather than a second
+ * home page. Only contacts and profiles that exist are shown: a placeholder
+ * number or an empty profile is simply left out, never invented.
  */
 export function Footer(props: FooterProps) {
   const year = new Date().getFullYear();
@@ -39,9 +41,8 @@ export function Footer(props: FooterProps) {
     { label: 'Instagram', href: props.instagram },
     { label: 'TikTok', href: props.tiktok },
   ].filter((social) => !isPlaceholder(social.href));
-  // "Tu pensa alla festa, ai drink penso io": two halves of one sentence, set
-  // one under the other. Left to the width, the line broke inside the second
-  // half ("ai drink / penso io").
+  // "Il cocktail bar, a casa tua.": two halves of one sentence, set one under
+  // the other. Left to the width, the line broke inside the second half.
   const comma = props.claim.indexOf(', ');
   const claimLines = comma > 0 ? [props.claim.slice(0, comma + 1), props.claim.slice(comma + 2)] : [props.claim];
 
@@ -49,18 +50,17 @@ export function Footer(props: FooterProps) {
     <footer className="tone-night mt-auto border-t border-[var(--hairline)] bg-paper">
       {/* pb-28 on small screens keeps the last rows clear of the fixed
           mobile CTA bar, which otherwise covers the legal links. */}
-      <div className="container-page pb-28 pt-16 md:pb-20 md:pt-24 lg:pb-12">
-        <div className="grid gap-14 lg:grid-cols-12 lg:gap-16">
+      <div className="container-page pb-28 pt-14 md:pb-16 md:pt-20 lg:pb-10">
+        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <p className="font-[family-name:var(--font-display)] text-[clamp(3.6rem,2.2rem+5.6vw,7.25rem)] font-medium leading-[0.86] tracking-[-0.025em] text-ink">
+            <p className="font-[family-name:var(--font-display)] text-[clamp(2.75rem,2rem+3vw,4.25rem)] font-medium leading-[0.9] tracking-[-0.02em] text-ink">
               {props.brandName}
             </p>
-            <p className="mt-6 text-xs uppercase tracking-[0.2em] text-accent">{props.descriptor}</p>
-            <div aria-hidden className="rule-brass mt-8" />
+            <p className="eyebrow mt-4">{keepParts(props.descriptor)}</p>
             {/* Roman, not italic: the footer is on every page, and the italic
                 face would then be downloaded by every landing page for this
                 one line. */}
-            <p className="mt-8 max-w-sm font-[family-name:var(--font-display)] text-[1.7rem] leading-snug text-ink">
+            <p className="mt-7 max-w-sm font-[family-name:var(--font-display)] text-[1.55rem] leading-snug text-ink">
               {claimLines.map((line, index) => (
                 <Fragment key={index}>
                   {index > 0 && ' '}
@@ -73,13 +73,13 @@ export function Footer(props: FooterProps) {
 
           {/* Two link columns side by side on a phone: stacked, the footer was
               a second, longer menu. */}
-          <div className="grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:col-span-7 lg:pt-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:col-span-7 lg:pt-3">
             {props.columns
               .filter((column) => column.links.length > 0)
               .map((column) => (
                 <nav key={column.title} aria-label={column.title}>
                   <p className="eyebrow">{column.title}</p>
-                  <ul className="mt-5 space-y-1">
+                  <ul className="mt-4 space-y-0.5">
                     {column.links.map((link) => (
                       <li key={link.href}>
                         <Link href={link.href} className={linkClass}>
@@ -93,7 +93,7 @@ export function Footer(props: FooterProps) {
 
             <div className="col-span-2 sm:col-span-1">
               <p className="eyebrow">{props.labels.contact}</p>
-              <ul className="mt-5 space-y-1">
+              <ul className="mt-4 space-y-0.5">
                 <li>
                   <Link href={props.quoteHref} className={linkClass} data-track="quote" data-track-location="footer">
                     {props.quoteLabel}
@@ -127,12 +127,12 @@ export function Footer(props: FooterProps) {
                   </li>
                 )}
               </ul>
-              <p className="mt-4 max-w-[16rem] text-xs leading-relaxed text-ink-3">{props.availability}</p>
+              <p className="mt-4 max-w-[16rem] text-[0.8125rem] leading-relaxed text-ink-3">{props.availability}</p>
 
               {socials.length > 0 && (
                 <>
-                  <p className="eyebrow mt-10">{props.labels.follow}</p>
-                  <ul className="mt-5 flex gap-6">
+                  <p className="eyebrow mt-8">{props.labels.follow}</p>
+                  <ul className="mt-4 flex gap-6">
                     {socials.map((social) => (
                       <li key={social.label}>
                         <a href={social.href} target="_blank" rel="noopener noreferrer" className={linkClass}>
@@ -147,7 +147,7 @@ export function Footer(props: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-5 border-t border-[var(--hairline)] pt-6 text-xs text-ink-3 md:mt-24 md:flex-row md:items-center md:justify-between">
+        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--hairline)] pt-6 text-[0.8125rem] text-ink-3 md:mt-16 md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {isPlaceholder(props.legalName) ? props.brandName : props.legalName}
             {isPlaceholder(props.vatNumber) ? '' : ` · P.IVA ${props.vatNumber}`} — {props.labels.rights}

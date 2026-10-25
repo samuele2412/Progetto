@@ -41,7 +41,7 @@ export function PackageCard({
       )}
     >
       {pkg.highlighted && (
-        <span className="absolute -top-3 left-6 rounded-full bg-accent px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-wider text-paper">
+        <span className="absolute -top-3 left-6 rounded-full bg-accent px-3 py-1 text-xs font-medium text-paper">
           {copy.packages.mostRequested}
         </span>
       )}
@@ -61,7 +61,7 @@ export function PackageCard({
             {/* The label sits on its own line: at narrow card widths "a partire
                 da" and "a ospite" both wrap, and the price stops reading as a
                 single number. */}
-            <p className="text-[0.7rem] uppercase tracking-[0.14em] text-ink-3">{copy.packages.from}</p>
+            <p className="text-sm text-ink-3">{copy.packages.from}</p>
             <p className="mt-1 flex items-baseline gap-2">
               <span className="numeral text-5xl leading-none text-accent">
                 {formatEuro(pkg.pricePerGuestFrom, locale)}
@@ -95,7 +95,7 @@ export function PackageCard({
 
       {!compact && excludes.length > 0 && (
         <>
-          <p className="mt-6 text-xs uppercase tracking-wider text-ink-3">{copy.packages.notIncluded}</p>
+          <p className="mt-6 text-sm font-medium text-ink-3">{copy.packages.notIncluded}</p>
           <ul className="mt-2.5 space-y-1.5 text-sm text-ink-3">
             {excludes.map((item, index) => (
               <li key={`${index}-${item}`} className="flex gap-2.5">

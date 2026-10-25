@@ -169,27 +169,34 @@ davanti.
 
 ## 3. La homepage
 
-Dopo il redesign di fine ottobre la home è una piccola rivista in sette parti,
-con un solo pulsante principale («Parliamo della tua festa», poi «Chiedimi un
-preventivo») e WhatsApp quando il numero è impostato. Tutti i testi e tutte le
-foto si cambiano dal pannello.
+Dalla «missione premium» del 25 ottobre la home è un solo ragionamento: in
+pochi secondi si capisce cosa offre Cordiale, per quali feste, perché un
+bartender privato e come chiedere un preventivo, e la richiesta arriva come
+conseguenza naturale della lettura. Un'azione sola, con un nome solo:
+**«Richiedi un preventivo gratuito»** dove il pulsante guida una sezione,
+**«Richiedi un preventivo»** dove lo spazio è poco (intestazione, barra del
+telefono, footer). Mai «Prenota». WhatsApp compare solo quando il numero è
+impostato. Tutti i testi e tutte le foto si cambiano dal pannello.
 
 | # | Sezione | Scopo | Dove si modifica |
 | --- | --- | --- | --- |
-| — | Apertura | In pochi secondi: cosa fa, dove, la promessa; il pulsante e il link al servizio | Testi e contatti → Home · 1. Apertura |
-| I | Il servizio | Cosa porta e come lavora, in tre colonne con foto, e i tipi di festa | Home · 2. Il servizio (campi «in home»); foto in Home · Fotografie |
-| II | Chi sono | Fiducia con i fatti (età, anni dietro al bancone, formazione) | Home · 3. Chi sono, in breve; la formazione e la foto sono quelle di «Chi sono» |
-| III | Il mio modo di lavorare | La frase che lo distingue e tre cocktail della carta | Home · 4 (i cocktail sono i primi tre «in evidenza») |
-| IV | Galleria | Un'idea dell'atmosfera, in quattro foto: nessuna è presentata come una sua serata | Home · 5–6 (titolo e frase della galleria); foto in Home · Fotografie |
-| V | Come funziona | I tre passaggi visti da chi organizza la festa | Home · 5–6 (passaggi «Come funziona») |
-| — | Contatto | Un passo solo verso la richiesta, più i periodi a Roma | Home · 5–6 (contatto finale); Contatti → periodi |
+| — | Apertura | «Il cocktail bar, a casa tua.»: cosa, dove (Roma e provincia), una frase, il pulsante, il link alla sezione del servizio, due fatti in fondo | Testi e contatti → Home · Apertura |
+| I | Il servizio | Perché un bartender privato: «Tu pensi agli ospiti. Al cocktail bar penso io.», tre punti, due foto | Home · I. Il servizio (campi «in home»); foto in Home · Fotografie |
+| II | Le occasioni | Per quali feste: feste private, matrimoni, eventi aziendali, ognuna con foto e link alla sua pagina; le altre in una riga | Home · II. Le occasioni (titolo e tre schede); foto in Home · Fotografie |
+| III | La carta | La sua frase su come sceglie i drink, tre cocktail della carta, tre foto d'atmosfera | Home · III. La carta (i cocktail sono i primi tre «in evidenza») |
+| IV | Chi sono | Fiducia con i fatti (età, anni dietro al bancone, formazione) | Home · IV. Chi sono, in breve; formazione e foto sono quelle di «Chi sono» |
+| V | Domande frequenti | I dubbi prima di scrivere: le prime cinque domande generali | Domande frequenti (ordine e testi); titolo in Home · II/V |
+| — | Contatto | I tre passaggi della richiesta e il modulo rapido (che festa, quando, dove, quanti ospiti), che apre il modulo vero già compilato | Home · contatto finale; i passaggi sono quelli del servizio |
 
-Cosa è uscito dalla home e dove è andato: le formule nella pagina del servizio
-(senza prezzi), gli otto tipi di serata nel menu «Eventi», la galleria nella
-sua pagina, le domande frequenti nella loro pagina. Promesse e recensioni sono
-state eliminate: gli impegni veri restano nel blocco di contatto.
+Cosa è cambiato rispetto alla versione in sette parti: «Il mio modo di
+lavorare» e la galleria sono diventati una sezione sola, «La carta»; «Come
+funziona» è passato nel contatto finale, accanto al modulo rapido; l'indice
+dei tipi di festa è diventato le tre schede delle occasioni; le domande
+frequenti sono entrate in home; il menu «Eventi» dell'intestazione non c'è
+più (i tipi di festa sono nelle occasioni e nel footer).
 
----
+Il descrittore del marchio è lo stesso ovunque: «Bartender privato · Roma e
+provincia» (occhiello della home, delle pagine interne, footer).
 
 ## 4. Le altre pagine
 
@@ -243,7 +250,8 @@ Finché non ci sono, sul sito non compaiono.
 - Cosa deve mettere a disposizione chi lo chiama oltre al tavolo: spazio,
   corrente, acqua.
 - Cosa succede a fine serata: pulizia, rifiuti, bottiglie avanzate.
-- Con quanto anticipo conviene scrivergli.
+- Con quanto anticipo conviene scrivergli (per questo la domanda non è tra
+  le frequenti: la risposta non c'è ancora).
 - I contatti veri: numero WhatsApp, email, profili social.
 - Il nome esatto della scuola e dei corsi.
 - Foto vere che gli piacciano.
@@ -280,6 +288,15 @@ precedente: il seed inserisce solo, non aggiorna. Per questo c'è
   spenti (`active = false`).
 - Registra ogni modifica (prima e dopo) nella riga `content.update.v2` della
   tabella `settings`, che il sito ignora.
+- **Secondo passaggio (25 ottobre, nuova home)** — solo i testi e le foto di
+  *Testi e contatti*: un gruppo salvato dal pannello conserva tutti i suoi
+  campi com'erano, e il titolo della home, per esempio, resterebbe quello
+  vecchio sotto la nuova impaginazione. Ogni campo ancora identico a un
+  valore predefinito già pubblicato (`scripts/content/settings-history.json`)
+  viene tolto, così compare quello nuovo; i campi scritti da te restano e
+  sono elencati nei log. Ha la sua riga, `content.update.v3`, e quindi parte
+  una volta sola anche dove il primo passaggio è già stato fatto. `--restore`
+  annulla l'ultimo passaggio applicato.
 
 ```bash
 # In locale

@@ -1,4 +1,4 @@
-import { cn, typeset } from '@/lib/utils';
+import { cn, keepParts, typeset } from '@/lib/utils';
 
 export function SectionHeader({
   eyebrow,
@@ -30,7 +30,7 @@ export function SectionHeader({
       )}
       data-reveal
     >
-      {eyebrow && <p className={cn('eyebrow', align === 'left' && 'eyebrow-ruled')}>{eyebrow}</p>}
+      {eyebrow && <p className={cn('eyebrow', align === 'left' && 'eyebrow-ruled')}>{keepParts(eyebrow)}</p>}
       {/* A section built in the panel can have an intro and no title; an empty
           heading element is worse than none, so it is simply not rendered. */}
       {title && <Heading className={cn('display-2 text-ink', eyebrow && 'mt-5')}>{typeset(title)}</Heading>}

@@ -54,6 +54,13 @@ type Props = {
   turnstileSiteKey?: string;
   initialEventType?: string;
   initialPackage?: string;
+  /**
+   * The answers already given in the short form at the foot of the home page,
+   * checked by the page before they get here (RequestPage).
+   */
+  initialDate?: string;
+  initialArea?: AreaOption;
+  initialGuests?: GuestRange;
   /** Set when the visitor arrived from the "Collaboriamo" page. */
   isPartner?: boolean;
 };
@@ -108,10 +115,17 @@ const STEPS = 3;
 export function RequestForm(props: Props) {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [values, setValues] = useState<Values>({
-    ...emptyValues,
-    eventTypeSlug: props.initialEventType ?? '',
-    packageSlug: props.initialPackage ?? '',
+  const [values, setValues] = useState<Values>(() => {
+    const suggestion = props.initialGuests ? suggestedPackageFor[props.initialGuests] : '';
+    const suggested = props.packages.some((option) => option.slug === suggestion) ? suggestion : '';
+    return {
+      ...emptyValues,
+      eventTypeSlug: props.initialEventType ?? '',
+      packageSlug: props.initialPackage ?? suggested,
+      eventDate: props.initialDate ?? '',
+      area: props.initialArea ?? '',
+      guestsRange: props.initialGuests ?? '',
+    };
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);

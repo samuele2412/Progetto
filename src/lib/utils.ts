@@ -13,6 +13,18 @@ export function keepSeparators(text: string): string {
 }
 
 /**
+ * An eyebrow breaks only at its dots: each short part is kept whole, so a
+ * phone shows "Bartender privato ·" over "Roma e provincia", never "… · Roma"
+ * over "e provincia". A long part is left free to wrap.
+ */
+export function keepParts(text: string): string {
+  return keepSeparators(text)
+    .split('· ')
+    .map((part) => (part.length <= 28 ? part.replace(/ /g, '\u00a0') : part))
+    .join('· ');
+}
+
+/**
  * Articles, prepositions, conjunctions and the unstressed pronouns that lean on
  * the verb after them ("Ti preparo", "li porto"), Italian and English: the
  * words a compositor never leaves at the end of a line, where they read as a
@@ -37,9 +49,13 @@ export function typeset(text: string | null | undefined): string {
   // The columns and steps come from the database as written: a missing field
   // renders as nothing, as it did before, rather than failing the page.
   if (!text) return '';
-  return keepSeparators(text).replace(/(?<=^|[\s(“‘"«])([\p{L}\d’']+) +(?=\S)/gu, (match, word: string) =>
-    BOUND_WORDS.has(word.toLowerCase()) || /^\d+$/.test(word) ? `${word}\u00a0` : match,
-  );
+  return keepSeparators(text)
+    .replace(/(?<=^|[\s(“‘"«])([\p{L}\d’']+) +(?=\S)/gu, (match, word: string) =>
+      BOUND_WORDS.has(word.toLowerCase()) || /^\d+$/.test(word) ? `${word}\u00a0` : match,
+    )
+    // The name of the thing on offer is one word to the eye: "Al cocktail /
+    // bar penso io" read as a mistake.
+    .replace(/\b(cocktail) (bar)\b/gi, '$1\u00a0$2');
 }
 
 /** Turn free text into a URL-safe slug (accents folded, punctuation dropped). */

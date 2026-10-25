@@ -344,8 +344,10 @@ function SeoForm({ page }: { page: PageInfo }) {
             className="mt-1 h-4 w-4 accent-stone-900"
           />
           <span className="text-sm text-stone-800">
-            Mostra nel menu “Eventi” del sito
-            <span className="block text-xs text-stone-500">Vale solo per le pagine pubblicate.</span>
+            Mostra tra i link del sito
+            <span className="block text-xs text-stone-500">
+              Nel footer, colonna «Esplora». Vale solo per le pagine pubblicate.
+            </span>
           </span>
         </label>
       </div>

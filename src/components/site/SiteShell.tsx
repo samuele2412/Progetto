@@ -50,18 +50,21 @@ export async function SiteShell({
     ...cmsPages.map((page) => ({ it: page.slugIt, en: page.slugEn })),
   ];
 
-  const eventLinks = [
-    ...navLandings.map((landing) => ({
-      label: landingNavLabel(t(landing.heroTitle, locale), locale),
-      href: landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale),
-    })),
-    ...cmsPages
-      .filter((page) => page.inNavigation)
-      .map((page) => ({
-        label: t(page.title, locale),
-        href: `/${locale}/${locale === 'en' ? page.slugEn : page.slugIt}`,
-      })),
-  ];
+  // The party pages: in the footer, and on the home as its occasions. Not in
+  // the header any more, where a dropdown of them scattered the first visit.
+  const eventLinks = navLandings.map((landing) => ({
+    label: landingNavLabel(t(landing.heroTitle, locale), locale),
+    href: landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale),
+  }));
+  // Pages built in the panel and marked for the menu. They used to join the
+  // party pages in that dropdown; with it gone they would have had no link
+  // at all, so they go with the other pages in the footer.
+  const panelLinks = cmsPages
+    .filter((page) => page.inNavigation)
+    .map((page) => ({
+      label: t(page.title, locale),
+      href: `/${locale}/${locale === 'en' ? page.slugEn : page.slugIt}`,
+    }));
 
   const whatsappHref = whatsappLink(settings.contact.whatsapp, t(settings.contact.whatsappMessage, locale));
   const quoteHref = path('request', locale);
@@ -83,9 +86,8 @@ export async function SiteShell({
           { label: copy.nav.packages, href: path('packages', locale) },
           { label: copy.nav.cocktails, href: path('cocktails', locale) },
           { label: copy.nav.about, href: path('about', locale) },
+          { label: copy.nav.faqShort, href: path('faq', locale) },
         ]}
-        eventLinks={eventLinks}
-        eventsLabel={copy.nav.events}
         ctaLabel={copy.cta.quote}
         ctaHref={quoteHref}
         slugPairs={slugPairs}
@@ -128,14 +130,16 @@ export async function SiteShell({
               { label: copy.nav.packages, href: path('packages', locale) },
               { label: copy.nav.cocktails, href: path('cocktails', locale) },
               { label: copy.nav.gallery, href: path('gallery', locale) },
+              { label: copy.nav.about, href: path('about', locale) },
               { label: copy.nav.faq, href: path('faq', locale) },
               { label: copy.nav.partners, href: path('partners', locale) },
               // Out of the header since the brand-voice rewrite: three guides
               // are worth keeping for search, not worth a place in the menu.
               { label: copy.nav.journal, href: path('journal', locale) },
+              ...panelLinks,
             ],
           },
-          { title: copy.footer.events, links: eventLinks.slice(0, 6) },
+          { title: copy.footer.events, links: eventLinks },
         ]}
         quoteLabel={copy.cta.quote}
         quoteHref={quoteHref}

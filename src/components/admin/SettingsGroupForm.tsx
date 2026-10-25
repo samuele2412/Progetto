@@ -59,7 +59,7 @@ export function SettingsGroupForm({
         <input type="hidden" name="__group" value={group} />
 
         {Object.entries(values).map(([key, value]) => {
-          const label = labelForSettingsField(key);
+          const label = labelForSettingsField(key, group);
           const id = `${group}-${key}`;
           const long = longFields.has(key);
 

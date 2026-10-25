@@ -367,9 +367,12 @@ Finché un'immagine non esiste, il sito mostra un segnaposto grafico coerente
 con il design, non un'icona rotta: si può andare online e sostituire le foto a
 mano a mano.
 
-Le fotografie attualmente in linea sono **temporanee** (CC0, elenco e licenze in
+Le fotografie attualmente in linea sono **temporanee** (CC0, più tre sotto
+Unsplash License per le occasioni della home; elenco, autori e licenze in
 [`docs/photo-sources.md`](docs/photo-sources.md)) e sono contrassegnate come tali
-dentro Media.
+dentro Media. Nessuna mostra Samuele o una sua serata. Quelle della home si
+cambiano in *Testi e contatti → Home · Fotografie* (servizio, occasioni, la
+carta), più l'apertura e «Chi sono».
 
 **L'anteprima social** (quella che appare incollando un link su WhatsApp o
 Instagram) è `public/images/og/og-default.jpg`: non è una foto ma una
@@ -433,11 +436,14 @@ li porta anche nel database, una volta sola, all'avvio del container. Cambia
 solo i campi rimasti identici alla versione precedente: quello che hai
 modificato dal pannello resta com'è, ed è elencato nei log
 (`docker compose logs app | grep content`). Ogni modifica è registrata e si può
-annullare:
+annullare. La nuova home (25 ottobre 2026) aggiunge un secondo passaggio,
+solo per *Testi e contatti*: un gruppo salvato dal pannello con i vecchi testi
+predefiniti (per esempio il vecchio titolo della home) prende quelli nuovi;
+quelli scritti da te restano:
 
 ```bash
 docker compose exec app node dist-scripts/content-update.cjs --dry      # cosa cambierebbe
-docker compose exec app node dist-scripts/content-update.cjs --restore  # annulla
+docker compose exec app node dist-scripts/content-update.cjs --restore  # annulla l'ultimo passaggio
 ```
 
 Per decidere tu quando applicarlo, metti `CONTENT_UPDATE_ON_START=false` in
@@ -697,7 +703,8 @@ Le decisioni di prodotto e di mercato sono documentate, non improvvisate:
 - [ ] Sostituire tutti i segnaposto segnalati dalla dashboard
 - [ ] Completare le informazioni mancanti elencate in `docs/13-brand-voice.md`
       (prezzi, periodi a Roma, carta dei cocktail, contatti)
-- [ ] Caricare le foto vere (almeno hero, ritratto, tre cocktail)
+- [ ] Caricare le foto vere (almeno hero, ritratto, le tre occasioni della
+      home, tre cocktail)
 - [ ] Completare e far verificare privacy e cookie policy
 - [ ] Impostare `SITE_URL` sul dominio definitivo
 - [ ] Configurare l'SMTP e provare l'invio

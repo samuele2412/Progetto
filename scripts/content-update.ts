@@ -17,9 +17,17 @@
  * second run onwards. `--restore` puts back the old value of every field that
  * still holds what this script wrote; a field edited since is kept.
  *
+ * A second, smaller pass (revision 3) follows the home redesign of October
+ * 2026: settings only. A group saved from the panel keeps every field as it
+ * was then, so a headline the owner never touched would stay the old one
+ * under the new layout. A stored field equal to any default shipped since the
+ * rewrite (scripts/content/settings-history.json) is removed, and the new
+ * default shows through; anything else is the owner's and stays. It has its
+ * own log row, so it runs once even where the first pass ran long ago.
+ *
  *   npm run content:update              apply once (does nothing if already applied)
  *   npm run content:update -- --dry     list what would change, write nothing
- *   npm run content:restore             undo it (fields edited since are kept)
+ *   npm run content:restore             undo the latest pass (fields edited since are kept)
  *   npm run content:update -- --force   apply again after a restore
  */
 import 'dotenv/config';
@@ -27,12 +35,14 @@ import { Pool, type PoolClient } from 'pg';
 // Imported rather than read at runtime: esbuild inlines it into the bundle, so
 // the script works inside the container without scripts/ having to be shipped.
 import legacy from './content/legacy-v1.json';
+import settingsHistory from './content/settings-history.json';
 import { cocktailSeeds, eventTypeSeeds } from '../src/content/catalog';
 import { faqSeeds, landingPageSeeds, postSeeds } from '../src/content/editorial';
 import { defaultSettings } from '../src/content/settings';
 
-/** The settings row that holds the log. Not a settings group: the site ignores it. */
+/** The settings rows that hold the logs. Not settings groups: the site ignores them. */
 const LOG_KEY = 'content.update.v2';
+const LOG_KEY_V3 = 'content.update.v3';
 /** Serialises two containers starting at once; any constant will do. */
 const LOCK_ID = 7_420_002;
 
@@ -53,7 +63,7 @@ type Change =
   | { kind: 'insert'; table: string; id: number; after: Record<string, unknown> };
 
 type Log = {
-  revision: 2;
+  revision: 2 | 3;
   appliedAt: string;
   restoredAt?: string;
   changes: Change[];
@@ -113,16 +123,16 @@ async function setField(client: PoolClient, table: string, id: number, field: st
   ]);
 }
 
-async function readLog(client: PoolClient): Promise<Log | null> {
-  const result = await client.query('select value from settings where key = $1', [LOG_KEY]);
+async function readLog(client: PoolClient, key = LOG_KEY): Promise<Log | null> {
+  const result = await client.query('select value from settings where key = $1', [key]);
   return (result.rows[0]?.value as Log | undefined) ?? null;
 }
 
-async function writeLog(client: PoolClient, log: Log) {
+async function writeLog(client: PoolClient, log: Log, key = LOG_KEY) {
   await client.query(
     `insert into settings (key, value, updated_at) values ($1, $2::jsonb, now())
      on conflict (key) do update set value = excluded.value, updated_at = now()`,
-    [LOG_KEY, JSON.stringify(log)],
+    [key, JSON.stringify(log)],
   );
 }
 
@@ -321,10 +331,47 @@ async function update(client: PoolClient): Promise<Log> {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Revision 3: the settings after the home redesign                           */
+/* -------------------------------------------------------------------------- */
+
+async function updateSettings(client: PoolClient): Promise<Log> {
+  const changes: Change[] = [];
+  const kept: string[] = [];
+  const defaults = defaultSettings as unknown as Record<string, Record<string, unknown>>;
+  // Every value a field has shipped with since the rewrite, where it differs
+  // from today's default.
+  const shipped = settingsHistory as unknown as Record<string, Record<string, unknown[]>>;
+
+  const result = await client.query('select key, value from settings');
+  for (const { key, value } of result.rows as { key: string; value: Record<string, unknown> }[]) {
+    if (!(key in defaults) || !value || typeof value !== 'object') continue;
+    const next = { ...value };
+    let touched = false;
+    for (const field of Object.keys(defaults[key])) {
+      if (!(field in value) || same(value[field], defaults[key][field])) continue;
+      const previous = shipped[key]?.[field] ?? [];
+      if (!previous.some((old) => same(old, value[field]))) {
+        // Listed only where the default changed: the owner's own numbers and
+        // texts in the other fields are none of this pass's business.
+        if (previous.length && !/(image|video)Path$/i.test(field)) kept.push(`Testi e contatti · ${key}.${field}`);
+        continue;
+      }
+      delete next[field];
+      touched = true;
+      changes.push({ kind: 'field', table: 'settings', id: key, field, before: value[field], after: null, afterAbsent: true });
+    }
+    if (touched) {
+      await client.query('update settings set value = $1::jsonb, updated_at = now() where key = $2', [JSON.stringify(next), key]);
+    }
+  }
+  return { revision: 3, appliedAt: new Date().toISOString(), changes, kept };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Restore                                                                    */
 /* -------------------------------------------------------------------------- */
 
-async function restore(client: PoolClient, log: Log) {
+async function restore(client: PoolClient, log: Log, key = LOG_KEY) {
   let restored = 0;
   const skipped: string[] = [];
 
@@ -374,12 +421,22 @@ async function restore(client: PoolClient, log: Log) {
     restored += 1;
   }
 
-  await writeLog(client, { ...log, restoredAt: new Date().toISOString() });
+  await writeLog(client, { ...log, restoredAt: new Date().toISOString() }, key);
   console.log(`[content] ripristinati ${restored} campi${skipped.length ? `; ${skipped.length} lasciati perché modificati dopo l'aggiornamento:` : ''}`);
   for (const line of skipped) console.log(`[content]   - ${line}`);
 }
 
 /* -------------------------------------------------------------------------- */
+
+/**
+ * The passes, in the order they shipped. Each keeps its own log row, so each
+ * runs once; `--restore` undoes the latest one applied, `--force` applies
+ * again one that was undone.
+ */
+const passes = [
+  { key: LOG_KEY, label: 'testi', run: update },
+  { key: LOG_KEY_V3, label: 'testi della nuova home', run: updateSettings },
+];
 
 async function main() {
   const connectionString = process.env.DATABASE_URL;
@@ -393,41 +450,46 @@ async function main() {
   try {
     await client.query('begin');
     await client.query('select pg_advisory_xact_lock($1)', [LOCK_ID]);
-    const log = await readLog(client);
 
     if (restoring) {
-      if (!log || log.restoredAt) {
-        console.log('[content] niente da ripristinare');
-        await client.query('rollback');
+      for (const pass of [...passes].reverse()) {
+        const log = await readLog(client, pass.key);
+        if (!log || log.restoredAt) continue;
+        console.log(`[content] annullo l'aggiornamento: ${pass.label}`);
+        await restore(client, log, pass.key);
+        await client.query(dry ? 'rollback' : 'commit');
         return;
       }
-      await restore(client, log);
-      await client.query(dry ? 'rollback' : 'commit');
-      return;
-    }
-
-    if (log && !force) {
-      console.log(
-        log.restoredAt
-          ? '[content] aggiornamento annullato in precedenza — usa --force per riapplicarlo'
-          : '[content] testi già aggiornati — niente da fare',
-      );
+      console.log('[content] niente da ripristinare');
       await client.query('rollback');
       return;
     }
 
-    const result = await update(client);
-    if (!dry) await writeLog(client, result);
-    await client.query(dry ? 'rollback' : 'commit');
+    for (const pass of passes) {
+      const log = await readLog(client, pass.key);
+      // Applied, or undone and not asked for again: nothing to do.
+      if (log && (!log.restoredAt || !force)) {
+        console.log(
+          log.restoredAt
+            ? `[content] ${pass.label}: aggiornamento annullato in precedenza — usa --force per riapplicarlo`
+            : `[content] ${pass.label}: già aggiornati — niente da fare`,
+        );
+        continue;
+      }
 
-    const counts = new Map<string, number>();
-    for (const change of result.changes) counts.set(change.table, (counts.get(change.table) ?? 0) + 1);
-    const summary = [...counts].map(([table, n]) => `${table} ${n}`).join(', ') || 'nessuna modifica';
-    console.log(`[content] ${dry ? '(prova, nulla scritto) ' : ''}testi aggiornati: ${summary}`);
-    if (result.kept.length) {
-      console.log(`[content] lasciati come sono, perché modificati da te (${result.kept.length}):`);
-      for (const line of result.kept) console.log(`[content]   - ${line}`);
+      const result = await pass.run(client);
+      if (!dry) await writeLog(client, result, pass.key);
+
+      const counts = new Map<string, number>();
+      for (const change of result.changes) counts.set(change.table, (counts.get(change.table) ?? 0) + 1);
+      const summary = [...counts].map(([table, n]) => `${table} ${n}`).join(', ') || 'nessuna modifica';
+      console.log(`[content] ${dry ? '(prova, nulla scritto) ' : ''}${pass.label} aggiornati: ${summary}`);
+      if (result.kept.length) {
+        console.log(`[content] lasciati come sono, perché modificati da te (${result.kept.length}):`);
+        for (const line of result.kept) console.log(`[content]   - ${line}`);
+      }
     }
+    await client.query(dry ? 'rollback' : 'commit');
   } catch (error) {
     await client.query('rollback').catch(() => undefined);
     throw error;

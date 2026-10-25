@@ -4,21 +4,43 @@ import { SourceTracker } from '@/components/request/SourceTracker';
 import { PhoneIcon, WhatsAppIcon } from '@/components/icons';
 import { d } from '@/lib/dictionary';
 import { env, turnstileEnabled } from '@/lib/env';
-import { formatEuro, t, type Locale } from '@/lib/i18n';
+import { areaOptions, guestRanges, type AreaOption, type GuestRange } from '@/lib/form-options';
+import { formatEuro, t, todayInSiteZone, type Locale } from '@/lib/i18n';
 import { getEventTypes, getPackages } from '@/lib/queries';
 import { path } from '@/lib/routes';
 import { getSettings } from '@/lib/settings';
 import { isPlaceholder, telLink, whatsappLink } from '@/lib/utils';
 
+/**
+ * A date the form would accept: a real day, from today to two years ahead —
+ * the same bounds as the date picker and the server. Anything else is dropped
+ * rather than shown and then refused.
+ */
+function plausibleDate(value: string | undefined): string | undefined {
+  if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
+  if (Number.isNaN(new Date(`${value}T12:00:00Z`).getTime())) return undefined;
+  const today = todayInSiteZone();
+  const [year, month, day] = today.split('-').map(Number);
+  const maxDate = `${year + 2}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+  return value >= today && value <= maxDate ? value : undefined;
+}
+
 export async function RequestPage({
   locale,
   initialEventType,
   initialPackage,
+  initialDate,
+  initialArea,
+  initialGuests,
   isPartner = false,
 }: {
   locale: Locale;
   initialEventType?: string;
   initialPackage?: string;
+  /** From the short form on the home page: kept only if the form would accept it. */
+  initialDate?: string;
+  initialArea?: string;
+  initialGuests?: string;
   isPartner?: boolean;
 }) {
   const [settings, eventTypes, packages] = await Promise.all([getSettings(), getEventTypes(), getPackages()]);
@@ -30,6 +52,10 @@ export async function RequestPage({
   // An old link can still carry ?pacchetto= for a format that has since been
   // switched off; the form would keep it, hidden, and the email would name it.
   const packageSlug = packages.some((pkg) => pkg.slug === initialPackage) ? initialPackage : undefined;
+  const selectableTypes = eventTypes.filter((type) => type.selectable);
+  const eventTypeSlug = selectableTypes.some((type) => type.slug === initialEventType) ? initialEventType : undefined;
+  const area = areaOptions.find((option) => option === initialArea) as AreaOption | undefined;
+  const guests = guestRanges.find((range) => range === initialGuests) as GuestRange | undefined;
 
   return (
     <>
@@ -47,9 +73,7 @@ export async function RequestPage({
             <RequestForm
               locale={locale}
               copy={copy}
-              eventTypes={eventTypes
-                .filter((type) => type.selectable)
-                .map((type) => ({ slug: type.slug, label: t(type.name, locale) }))}
+              eventTypes={selectableTypes.map((type) => ({ slug: type.slug, label: t(type.name, locale) }))}
               packages={packages.map((pkg) => ({
                 slug: pkg.slug,
                 label: t(pkg.name, locale),
@@ -63,8 +87,11 @@ export async function RequestPage({
               submitLabel={t(settings.requestForm.submitLabel, locale)}
               reassurance={t(settings.requestForm.reassurance, locale)}
               turnstileSiteKey={turnstileEnabled ? env.TURNSTILE_SITE_KEY : undefined}
-              initialEventType={initialEventType}
+              initialEventType={eventTypeSlug}
               initialPackage={packageSlug}
+              initialDate={plausibleDate(initialDate)}
+              initialArea={area}
+              initialGuests={guests}
               isPartner={isPartner}
             />
           </div>

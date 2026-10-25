@@ -1,5 +1,17 @@
 # 04 — Design system
 
+> **Missione premium (25 ottobre 2026).** Meno dispersione, più carattere,
+> più chiarezza. La palette è quella del brief — carbone `#151411`, avorio
+> `#F3EEE4`, champagne desaturato `#C8B58F` solo come accento, marrone
+> espresso `#49382C`, grigio caldo `#777168` (scurito per il testo piccolo) —
+> e la home è un solo ragionamento in cinque capitoli più il contatto (§ 4.5):
+> cosa offre e dove, perché un bartender privato, per quali feste, i drink,
+> chi è, i dubbi; poi le prime quattro domande della richiesta. L'intestazione
+> ha quattro voci e nessun menu a tendina; il footer è più corto; le maiuscole
+> restano solo negli occhielli, più grandi e meno spaziate. Le regole qui
+> sotto sono aggiornate a questa versione; la nota che segue racconta la
+> precedente.
+>
 > **Redesign premium (24 ottobre 2026).** Rivista editoriale, cocktail bar
 > intimo e ospitalità boutique: avorio caldo e nero carbone, l'oro champagne
 > solo nei dettagli, Cormorant Garamond per i titoli e DM Sans per il testo.
@@ -11,9 +23,10 @@
 > `src/app/globals.css` (`@theme` per il chiaro, `:root[data-theme='dark']`
 > per lo scuro, `.tone-night` per le fasce scure).
 >
-> Le fotografie sono tutte **temporanee** (CC0, `docs/photo-sources.md`) e
-> nessuna mostra Samuele o una sua serata: si sostituiscono dal pannello
-> (Testi e contatti → Home · Fotografie, più l'apertura e «Chi sono»).
+> Le fotografie sono tutte **temporanee** (CC0, più tre sotto Unsplash
+> License per le occasioni; `docs/photo-sources.md`) e nessuna mostra Samuele
+> o una sua serata: si sostituiscono dal pannello (Testi e contatti → Home ·
+> Fotografie, più l'apertura e «Chi sono»).
 
 ## 4.1 Principi
 
@@ -25,7 +38,7 @@
    pulsante. Mai superfici dorate, gradienti metallici o "nero e oro".
 3. **Un solo segnale per l'azione.** L'unica forma piena della pagina è il
    pulsante principale, nel colore del testo (carbone di giorno, avorio di
-   notte e sopra le foto); al passaggio diventa bronzo o oro chiaro.
+   notte e sopra le foto); al passaggio diventa espresso o champagne chiaro.
 4. **Le foto accompagnano, non mentono.** Luce calda, mani, ghiaccio, agrumi,
    attrezzi: immagini d'atmosfera, mai presentate come serate di Samuele.
 5. **Mobile prima.** Ogni sezione è disegnata a 390 px e poi allargata; il
@@ -38,58 +51,63 @@
 
 I nomi sono ruoli, non tonalità: `ink-3` è "testo secondario" ovunque, in
 entrambi i temi. Tutti i colori di testo superano AA (4,5:1) su `paper` e
-`paper-2`. Punto di partenza: avorio `#F5F0E6`, carbone `#171612`, oro
-champagne `#B69A68`, beige `#DED3C0`, grigio caldo `#777064`; i valori sotto
-sono quelli adattati per il contrasto.
+`paper-2`. Punto di partenza, dal brief: carbone `#151411`, avorio `#F3EEE4`,
+champagne desaturato `#C8B58F`, marrone espresso `#49382C`, grigio caldo
+`#777168`. Due adattamenti, entrambi per il contrasto: il grigio caldo
+diventa `#69625a` per il testo piccolo (`#777168` sull'avorio è 4,2:1), e lo
+champagne, che sull'avorio è 1,7:1, di giorno resta solo nei filetti e negli
+ornamenti; per occhielli, link e numeri si scurisce in `#73603e`.
 
 **Tema chiaro** (avorio):
 
 | Token | Valore | Uso | Contrasto su paper / paper-2 |
 | --- | --- | --- | --- |
-| `paper` | `#f5f0e6` | Avorio caldo, fondo pagina | — |
-| `paper-2` | `#ede6d8` | Fasce alterne, il modulo | — |
-| `paper-3` | `#ded3c0` | Beige tenue: riempimenti, cornici delle foto. Mai sotto testo piccolo | — |
-| `field` | `#fbf8f2` | Campi dei moduli, card | — |
-| `ink` | `#171612` | Titoli, pulsante principale | 15,9 / 14,6 : 1 |
-| `ink-2` | `#3a362f` | Testo corrente | 10,6 / 9,7 : 1 |
-| `ink-3` | `#6b6458` | Grigio caldo scurito per il testo piccolo (`#777064` era 4,3:1) | 5,2 / 4,7 : 1 |
-| `accent` | `#7a6338` | L'oro champagne scurito: occhielli, link, numeri, focus | 5,0 / 4,6 : 1 |
-| `accent-strong` | `#5e4c2a` | Passaggio e pressione; fondo del pulsante al passaggio | 7,3 / 6,7 : 1 |
-| `accent-soft` | `#f0e9dc` | Stati selezionati (chip del modulo) | — |
-| `brass` | `#b69a68` | **Oro champagne pieno**: filetti, ornamenti. Mai testo sull'avorio (2,4:1) | — |
-| `danger` | `#a23b2a` | Solo errori | 5,8 / 5,3 : 1 |
+| `paper` | `#f3eee4` | Avorio, fondo pagina | — |
+| `paper-2` | `#ebe4d7` | Fasce alterne, il modulo | — |
+| `paper-3` | `#ddd2bf` | Beige tenue: riempimenti, cornici delle foto. Mai sotto testo piccolo | — |
+| `field` | `#faf7f1` | Campi dei moduli, card | — |
+| `ink` | `#151411` | Carbone: titoli, pulsante principale | 15,9 / 14,6 : 1 |
+| `ink-2` | `#3b342c` | Testo corrente | 10,6 / 9,7 : 1 |
+| `ink-3` | `#69625a` | Grigio caldo scurito per il testo piccolo | 5,2 / 4,8 : 1 |
+| `accent` | `#73603e` | Lo champagne scurito: occhielli, link, numeri, focus | 5,2 / 4,8 : 1 |
+| `accent-strong` | `#49382c` | **Marrone espresso**: passaggio e pressione; fondo del pulsante al passaggio | 9,6 / 8,8 : 1 |
+| `accent-soft` | `#efe7d9` | Stati selezionati (chip del modulo) | — |
+| `brass` | `#c8b58f` | **Champagne pieno**: filetti, ornamenti. Mai testo sull'avorio | — |
+| `danger` | `#a23b2a` | Solo errori | 5,7 / 5,2 : 1 |
 
 **Tema scuro** (carbone, predefinito):
 
 | Token | Valore | Contrasto su paper / paper-2 |
 | --- | --- | --- |
-| `paper` | `#171612` | — |
-| `paper-2` | `#1f1d18` | — |
-| `paper-3` | `#2a2721` | — |
-| `field` | `#1c1a16` | — |
-| `ink` | `#f5f0e6` | 15,9 / 14,8 : 1 |
-| `ink-2` | `#ded3c0` | 12,2 / 11,4 : 1 |
-| `ink-3` | `#a39a8a` | 6,5 / 6,1 : 1 |
-| `accent` / `brass` | `#b69a68` | 6,7 / 6,3 : 1 |
-| `accent-strong` | `#cdb689` | — |
-| `danger` | `#e8907c` | 7,5 / 7,0 : 1 |
+| `paper` | `#151411` | — |
+| `paper-2` | `#1d1915` | — |
+| `paper-3` | `#29231d` | — |
+| `field` | `#1a1714` | — |
+| `ink` | `#f3eee4` | 15,9 / 15,1 : 1 |
+| `ink-2` | `#dcd3c3` | 12,4 / 11,8 : 1 |
+| `ink-3` | `#a69d8f` | 6,9 / 6,5 : 1 |
+| `accent` / `brass` | `#c8b58f` | 9,2 / 8,7 : 1 |
+| `accent-strong` | `#dccba6` | 11,5 / 10,9 : 1 |
+| `danger` | `#e8907c` | 7,6 / 7,2 : 1 |
 
 **Fasce scure** — `.tone-night` impone la palette di notte a una sezione in
 entrambi i temi: di giorno la pagina alterna avorio e carbone, di notte la
-fascia scende di un tono (`paper` `#100f0c`), così il ritmo resta. La usano «Il
-mio modo di lavorare», il contatto finale e il footer.
+fascia scende di un tono (`paper` `#0f0e0c`), così il ritmo resta. La usano
+«La carta» in home, il contatto finale e il footer.
 
-**Costanti** — `cream` (`#f5f0e6`) e `night` (`#100f0c`) non cambiano con il
+**Costanti** — `cream` (`#f3eee4`) e `night` (`#0f0e0c`) non cambiano con il
 tema: testo e forme sopra una fotografia scurita. `.on-image` ripunta i ruoli
-su valori chiari (l'oro dei link diventa `#cdb689`): la usano l'apertura della
+su valori chiari (l'oro dei link diventa `#dccba6`): la usano l'apertura della
 home, l'intestazione mentre ci galleggia sopra e l'apertura con foto del page
 builder.
 
 **Altre variabili** — `--cta`, `--cta-hover`, `--cta-text` (pulsante
-principale: carbone su avorio con passaggio bronzo `#5e4c2a` di giorno; avorio
-su carbone con passaggio oro `#cdb689` di notte, nelle fasce scure e sopra le
-foto), `--field-border` (3:1 come chiede WCAG 1.4.11), `--focus-ring` (alone
-dei campi), `--selection`.
+principale: carbone su avorio con passaggio espresso `#49382c` di giorno,
+9,6:1; avorio su carbone con passaggio champagne chiaro `#dccba6` di notte,
+nelle fasce scure e sopra le foto, 11,5:1), `--field-border` (3:1 come chiede
+WCAG 1.4.11), `--focus-ring` (alone dei campi), `--selection`. Niente
+gradienti dorati, niente ombre pesanti: l'unica "ombra" del sito è l'anello
+nel colore della pagina attorno alla foto piccola del servizio.
 
 **Il pannello admin** resta con la sua palette da strumento (`.admin-shell`).
 
@@ -106,7 +124,7 @@ dei campi), `--selection`.
   dal visitatore, non un tracciamento (`09-gdpr.md` § 9.6).
 - **Niente lampi** — il server legge il cookie e scrive
   `<html data-theme="…">`, il colore della barra del browser (`theme-color`:
-  `#171612` di notte, `#f5f0e6` di giorno) e `color-scheme` già nella risposta
+  `#151411` di notte, `#f3eee4` di giorno) e `color-scheme` già nella risposta
   (`src/app/[locale]/layout.tsx`, `src/lib/theme.ts`). Nessuno script in linea:
   la CSP con nonce resta com'era.
 - **La transizione** — dove il browser ha le View Transitions il nuovo tema si
@@ -138,15 +156,23 @@ stesso spazio, e nulla si sposta quando arrivano (la tecnica di `next/font`).
 
 | Classe | Dimensione | Uso |
 | --- | --- | --- |
-| `.display-hero` | `clamp(3.1rem, 1.25rem + 6.6vw, 7.6rem)`, interlinea 0,93 | Il titolo dell'apertura: una frase per riga, a scalare, l'ultima in corsivo |
+| `.display-hero` | `clamp(2.5rem, 1.15rem + 6.9vw, 7.6rem)`, interlinea 0,93 | Il titolo dell'apertura, «Il cocktail bar, / a casa tua.»: va a capo alla virgola, l'ultima riga in corsivo. Il minimo è tarato perché «Il cocktail bar,» stia su una riga anche a 320 px |
 | `.display-1` | `clamp(2.9rem, 1.6rem + 4.6vw, 5.6rem)` | H1 delle pagine interne, il contatto finale |
 | `.display-2` | `clamp(2.35rem, 1.55rem + 3vw, 4.25rem)` | Titoli di sezione |
+| `.display-aside` | `clamp(2rem, 1.3rem + 2.6vw, 3.4rem)` | Titoli di sezione affiancati al contenuto (la citazione de «La carta», le domande): una colonna è più stretta della pagina |
 | `.display-3` | `clamp(1.6rem, 1.35rem + 0.9vw, 2.15rem)` | Titoli di colonna e di passaggio |
 | `.lede` | `clamp(1.0625rem, 1rem + 0.35vw, 1.25rem)` | Sottotitoli |
 | `.copy` | `1.0625rem`, interlinea 1,75 | Testo corrente nelle sezioni |
-| `.eyebrow` | `0.75rem`, maiuscolo, tracking 0,2em, `accent` | Occhielli; `.eyebrow-ruled` li fa precedere da un filetto d'oro |
+| `.eyebrow` | `0.8125rem` (13 px), maiuscolo, tracking 0,14em, `accent` | Occhielli; `.eyebrow-ruled` li fa precedere da un filetto champagne. **L'unico maiuscolo del sito** |
 | `.section-mark` | occhiello + numero romano in corsivo | Il "capitolo" delle sezioni della home (I–V) |
 | `.numeral` | cifre allineate di Cormorant, `accent` | Numeri dei passaggi, del menu, del modulo |
+
+**Maiuscole con misura** — il brief chiede di non simulare il lusso con
+maiuscole, spaziature larghe e testi minuscoli. Le maiuscole restano solo
+negli occhielli (uno per sezione), portati da 12 a 13 px e da 0,2 a 0,14em di
+spaziatura; ingredienti dei cocktail, etichette dei prezzi, «Riferimento»
+nella pagina di conferma e segnaposto delle foto sono ora in minuscolo, a 14
+px dove erano a 11–12.
 
 Il corpo minore di Cormorant (occhio 0,39 dell'em) è compensato da una scala
 più ampia: i titoli di carte e passaggi stanno tra 1,4 e 2,15rem.
@@ -161,15 +187,19 @@ spazio unificatore articoli, preposizioni, congiunzioni e pronomi atoni
 che segue, e i numeri a ciò che contano. Si usa sui titoli e sui testi brevi
 della home, sulle aperture delle pagine interne, sulle intestazioni di
 sezione e sul contatto finale: nessuna riga finisce più su «in», «e» o «da».
-Il testo salvato resta com'è scritto. Tre scelte puntuali:
+Il testo salvato resta com'è scritto. Scelte puntuali:
 
-- i titoli del servizio e dei passaggi sono riempiti riga per riga
-  (`text-pretty`) invece che bilanciati, perché il bilanciamento li spezzava
-  in mezzo a un'espressione («Dal compleanno / in casa al matrimonio.»);
+- «cocktail bar» non si spezza mai: «Al cocktail / bar penso io» sembrava un
+  errore;
+- un titolo di due frasi ne mette una per riga, ciascuna bilanciata da sola
+  (`Sentences` in `HomePage.tsx`): «Tu pensi agli ospiti. / Al cocktail bar
+  penso io.»;
+- gli occhielli vanno a capo solo al punto (`keepParts()`): al telefono
+  «Bartender privato ·» sopra «Roma e provincia», mai «Roma / e provincia»;
 - nella citazione della sezione III la virgoletta d'apertura è sospesa nel
   margine: le parole, non il segno, si allineano all'occhiello e al testo;
-- la frase del brand nel footer va a capo alla virgola («Tu pensa alla
-  festa, / ai drink penso io.»).
+- la frase del brand nel footer va a capo alla virgola («Il cocktail bar, /
+  a casa tua.»).
 
 ## 4.5 Componenti
 
@@ -179,8 +209,17 @@ Classi CSS in `@layer components`, non componenti React.
   scorre di 4 px al passaggio).
   - `.btn-primary`: pieno, dalle variabili `--cta`, piatto; al passaggio
     bronzo o oro chiaro. Uno per schermata.
-  - `.btn-ghost` / `.btn-whatsapp`: contorno sottile; il pulsante dell'
-    intestazione è un `.btn-ghost`, discreto per scelta.
+  - `.btn-ghost` / `.btn-whatsapp`: contorno sottile. Il pulsante
+    dell'intestazione è un contorno sopra la foto dell'apertura, dove il
+    pulsante da premere è quello della hero, e diventa pieno appena si
+    scorre: la richiesta è sempre a un clic. Pieno e contorno hanno la stessa
+    scatola (bordo trasparente da 1 px), così il cambio non sposta nulla.
+  - Un solo nome per una sola azione: «Richiedi un preventivo gratuito» dove
+    il pulsante guida una sezione, «Richiedi un preventivo» dove lo spazio è
+    poco (intestazione, barra del telefono, footer). Mai «Prenota».
+  - Sotto i 380 px i pulsanti perdono la freccia decorativa e un po' di
+    margine interno: l'etichetta lunga sta su una riga anche a 320 px, dove
+    prima andava a capo.
   - Durante l'invio del modulo: `aria-busy`, un anello che gira e
     l'etichetta "Invio in corso…".
 - **Link** — `.link-more`: filetto d'oro sotto l'etichetta, su cui al
@@ -190,8 +229,6 @@ Classi CSS in `@layer components`, non componenti React.
 - **Cornice delle foto** — `.frame`: angoli quasi vivi (2 px), fondo beige
   mentre l'immagine arriva, filetto disegnato sopra. Dentro un link la foto
   si avvicina del 3,5% al passaggio.
-- **Carta del bar** — `.menu-card`: doppio filetto come una carta stampata; in
-  home elenca i tre cocktail «in evidenza» con nome e ingredienti, senza foto.
 - **Campi e chip** — `.field`: fondo `field`, bordo `--field-border` (3:1),
   16 px (sotto iOS zooma), altezza 52 px; al focus bordo carbone e alone
   `--focus-ring`; con errore bordo e alone rossi. `.field-error`: un punto e
@@ -204,42 +241,86 @@ Classi CSS in `@layer components`, non componenti React.
   com'era: il "ricevuta" compare solo dopo il salvataggio.
 - **Apertura della home** — `.hero`: la fotografia sotto tutta la prima
   schermata (`min(92svh, 46rem)` al telefono, `min(100svh, 60rem)` da tablet),
-  l'intestazione trasparente sopra. Occhiello con filetto, titolo a scalare
-  (`.hero-title`, una frase per riga, l'ultima in corsivo e rientrata), testo,
-  pulsante e link al servizio; in fondo una riga sottile con "Preventivo
-  gratuito e senza impegno" e l'indicatore di scorrimento: le tacche di un
-  jigger con una goccia che scende (`.scroll-cue`), che è anche un link alla
-  sezione successiva. `.hero-scrim` vela la foto dove sta il testo.
-- **Sezioni della home** (`src/components/pages/HomePage.tsx`):
-  I. Il servizio — titolo e testo affiancati, tre colonne con foto di formati
-  diversi e fuori asse, l'indice dei tipi di festa. II. Chi sono — ritratto
-  (orizzontale 4:3 al telefono, dove una cornice verticale occupava uno
-  schermo intero, verticale da desktop), i fatti, la formazione in elenco. III. Il mio modo di lavorare — fascia
-  scura, la sua frase in corsivo tra virgolette d'oro, la carta del bar.
-  IV. Galleria — quattro foto in mosaico (una grande verticale contro una
-  orizzontale e due piccole). V. Come funziona — tre passaggi con numeri
-  grandi e filetti. Poi il contatto finale.
+  l'intestazione trasparente sopra. Occhiello «Bartender privato · Roma e
+  provincia» con filetto, il titolo «Il cocktail bar, / a casa tua.»
+  (`.hero-title`, l'ultima riga in corsivo e rientrata da tablet), una frase,
+  il pulsante «Richiedi un preventivo gratuito» e «Scopri il servizio», che
+  scende alla sezione I invece di portare via dalla pagina. In fondo, sopra
+  un filetto, due fatti veri (`hero.facts`: da quando ha 16 anni, le navi da
+  crociera), ciascuno dopo un trattino champagne. L'indicatore di
+  scorrimento non c'è più: la riga dei fatti fa da bordo inferiore e il
+  link porta giù. `.hero-scrim` vela la foto dove sta il testo. Su ogni
+  schermo, da 320×568 a 1920×1080 e col telefono in orizzontale, il titolo
+  sta su due righe e il pulsante è nella prima schermata.
+- **Sezioni della home** (`src/components/pages/HomePage.tsx`), una domanda
+  per sezione:
+  - **I. Il servizio** (`#servizio`) — perché un bartender privato: il
+    titolo «Tu pensi agli ospiti. / Al cocktail bar penso io.», una frase,
+    tre punti numerati 01–03 (preparati al momento, scelti sui tuoi gusti, il
+    resto lo porto io) e il link alla pagina del servizio. Da 1024 px, a
+    destra, due foto sovrapposte (`.stacked-photo`: la piccola con un anello
+    nel colore della pagina invece di un'ombra); al telefono e al tablet una
+    sola foto orizzontale tra la frase e i punti (in una colonna la coppia
+    era più alta di uno schermo).
+  - **II. Le occasioni** — tre schede, feste private, matrimoni, eventi
+    aziendali: foto, titolo con freccia, una riga. Ogni scheda è un solo
+    link (`.occasion`) alla sua pagina. Da 1024 px tre colonne, la centrale
+    sfalsata in basso; al tablet tre righe con la foto accanto al testo (tre
+    colonne strette spezzavano i titoli su tre righe); al telefono la foto
+    sopra il testo.
+    Sotto, in una riga, le altre pagine dei tipi di festa («Altre
+    occasioni:»). Nessun carosello.
+  - **III. La carta** — fascia scura: la sua frase in corsivo tra virgolette
+    champagne, il testo, tre cocktail «in evidenza» (nome e ingredienti, che
+    al telefono vanno sotto il nome), i link alla carta e alla galleria; a
+    destra un mosaico di tre foto (una alta, due quadrate sfalsate). Prende
+    il posto delle vecchie sezioni «Il mio modo di lavorare» e «Galleria».
+  - **IV. Chi sono** — il ritratto, i fatti, la formazione in elenco.
+  - **V. Domande frequenti** — le prime cinque domande generali (in ordine
+    di posizione, riordinabili dal pannello) a fisarmonica, e «Tutte le
+    domande». Prima stavano solo nella loro pagina: qui rispondono ai dubbi
+    proprio prima della richiesta.
+  - Poi il contatto finale con il modulo rapido.
+- **Domande** — `FaqList` usa `<details>` nativi (`.faq-item`): tastiera,
+  ricerca nella pagina e lettura dei motori gratis. Dove il browser sa
+  animare verso `auto` (`interpolate-size`) la risposta si apre in 0,35 s;
+  altrove si apre e basta; con "riduci movimento" sempre subito.
 - **Contatto finale** — `FinalCta`, in fondo a ogni pagina: fascia scura,
-  titolo grande, pulsante e WhatsApp, e sopra di essi un calice disegnato a
-  filo d'oro (`CoupeMark`, l'unico disegno del sito).
-- **Intestazione** — il nome in Cormorant, tre voci e «Eventi», lingua, tema,
-  contatto discreto. Trasparente sopra la foto della home, poi piena con un
-  filetto e 8 px più bassa quando si scorre.
+  titolo grande, pulsante e WhatsApp (se configurato), e un calice disegnato
+  a filo champagne (`CoupeMark`, l'unico disegno del sito). In home
+  (`quickStart`) al posto del pulsante c'è il **modulo rapido**: i tre
+  passaggi della richiesta a sinistra, a destra un riquadro (`.quick-start`;
+  al telefono niente riquadro, solo un filetto sopra, per dare tutta la
+  larghezza ai campi e al pulsante) con le prime quattro domande del modulo — che festa, quando, dove, quanti
+  ospiti — e «Richiedi un preventivo gratuito». È un normale modulo `GET`
+  verso `/richiedi-preventivo`: non invia nulla, apre il modulo vero con
+  quelle risposte già scelte (la pagina le controlla una per una e scarta le
+  date passate o i valori inventati), dove si lasciano nome e numero.
+  Funziona anche senza JavaScript. Tutte le risposte sono facoltative.
+- **Intestazione** — il nome in Cormorant, quattro voci (Il servizio,
+  Cocktail, Chi sono, FAQ), lingua, tema, pulsante. Nessun menu a tendina: i
+  tipi di festa sono nelle occasioni della home e nel footer. Trasparente
+  sopra la foto della home, poi piena con un filetto e 8 px più bassa quando
+  si scorre.
 - **Menu del telefono** — a tutta altezza, sempre nella pagina e animato in
-  entrata e in uscita (`.mobile-menu`): le tre voci grandi con il loro numero,
-  i tipi di festa in due colonne, lingua e pulsante in fondo. Chiuso è
-  `visibility: hidden`, quindi fuori dal `Tab` e dai lettori di schermo.
+  entrata e in uscita (`.mobile-menu`): le quattro voci grandi con il loro
+  numero, lingua e pulsante in fondo. Chiuso è `visibility: hidden`, quindi
+  fuori dal `Tab` e dai lettori di schermo.
 - **Barra del telefono** — `MobileActionBar`: compare dopo l'apertura
   (560 px di scorrimento) e si fa da parte dove la pagina mostra già i suoi
   pulsanti, gli elementi marcati `data-cta-zone` (apertura della home e delle
-  pagine dei tipi di festa, riquadro di Collaboriamo): due «Chiedimi un
-  preventivo» uno sopra l'altro sembravano un errore. Dal contatto finale
+  pagine dei tipi di festa, riquadro di Collaboriamo, il modulo rapido): due
+  pulsanti uguali uno sopra l'altro sembravano un errore. Dal contatto finale
   (`data-cta-zone="end"`) in giù resta nascosta, perché sotto c'è solo il
-  footer; un secondo IntersectionObserver con l'area estesa sopra lo schermo
-  lo sa anche dopo uno scorrimento velocissimo. Non c'è nel modulo.
-- **Footer** — fascia scura: il nome in grande, descrittore, la frase del
-  brand su due righe, le colonne, solo i contatti e i profili davvero impostati, le note
-  legali e «Torna su».
+  footer, e non copre mai il pulsante del modulo rapido; un secondo
+  IntersectionObserver con l'area estesa sopra lo schermo lo sa anche dopo
+  uno scorrimento velocissimo. Non c'è nel modulo.
+- **Footer** — fascia scura e più corta: il nome (più piccolo di prima),
+  il descrittore, la frase del brand su due righe, tre colonne (Esplora,
+  Occasioni, Contatti), solo i contatti e i profili davvero impostati, le
+  note legali e «Torna su». «Occasioni» elenca tutte le pagine dei tipi di
+  festa collegate dal sito; le pagine create nel pannello e segnate per i
+  link del sito (prima finivano nel menu «Eventi») stanno in «Esplora».
 - **Passaggi** — `StepList` (pagina del servizio e page builder): numero
   grande in `accent`, filetto che parte dal numero, titolo, testo.
 - **Immagini mancanti** — `Media` mostra un segnaposto tratteggiato
@@ -255,8 +336,8 @@ Classi CSS in `@layer components`, non componenti React.
 - Griglia a 12 colonne da `lg`; le composizioni sono asimmetriche per scelta
   (7/5, 5/6, 6/6 con sfalsamenti verticali), mai centrate per comodità.
 - Misura di lettura: 65–75 battute (`max-w-xl` / `max-w-2xl`).
-- `.render-lazy` (`content-visibility: auto`) sulle tre sezioni basse della
-  home: il browser le impagina solo quando si avvicinano (§ 4.9). Non sul
+- `.render-lazy` (`content-visibility: auto`) su «La carta» e sulle domande
+  della home: il browser le impagina solo quando si avvicinano (§ 4.9). Non sul
   footer né sul contatto finale: fuori schermo non vengono dipinti, e gli
   strumenti di verifica del contrasto leggevano allora il loro testo chiaro
   sullo sfondo avorio della pagina, segnalando errori che non esistono.
@@ -268,8 +349,8 @@ Leggero e fatto in casa: CSS e un piccolo componente
 
 1. **L'apertura della home** — solo CSS. Un velo notturno si alza sulla foto
    (1,2 s) mentre questa si assesta da un leggero ingrandimento (2,2 s);
-   l'occhiello appare, le tre righe del titolo salgono da dietro una maschera
-   una dopo l'altra, poi il testo, i pulsanti e la riga in fondo: circa 1,5 s
+   l'occhiello appare, le due righe del titolo salgono da dietro una maschera
+   una dopo l'altra, poi il testo, i pulsanti e la riga dei fatti: circa 1,5 s
    in tutto, con il pulsante leggibile e cliccabile dal primo secondo (prima
    arrivava a 2 s). La foto non parte mai trasparente: è l'elemento più grande della
    pagina, e un'immagine trasparente ritarderebbe la misura del caricamento.
@@ -284,14 +365,16 @@ Leggero e fatto in casa: CSS e un piccolo componente
    JavaScript ha verificato di poterli mostrare: senza JavaScript, per un
    crawler o con "riduci movimento" tutto è visibile da subito.
 4. **Microinterazioni** — filetti che si disegnano sotto link e voci di menu,
-   frecce che scorrono, foto che si avvicinano, campi con alone al focus,
-   errori che scendono, chip, menu del telefono, cambio di tema.
+   frecce che scorrono (anche sulle schede delle occasioni, il cui titolo
+   prende l'espresso), foto che si avvicinano, campi con alone al focus,
+   errori che scendono, chip, la risposta delle domande che si apre, il
+   pulsante dell'intestazione che si riempie, menu del telefono, cambio di
+   tema. Solo `transform`, `opacity`, colori e, per le risposte, l'altezza.
 5. **Mai** — scorrimento dirottato, parallasse, cursori personalizzati,
-   animazioni necessarie per leggere, animazioni senza fine: la goccia
-   dell'indicatore di scorrimento cade tre volte e si ferma.
+   animazioni necessarie per leggere, animazioni senza fine.
 
 `prefers-reduced-motion: reduce` azzera durate e ritardi (le animazioni
-finiscono subito nello stato visibile) e nasconde la goccia.
+finiscono subito nello stato visibile) e apre le risposte senza transizione.
 
 ## 4.8 Accessibilità
 
@@ -307,9 +390,8 @@ Requisiti trattati come vincoli di build, non come rifiniture.
 - **Form** — etichette associate, gruppi in `<fieldset>`, errori con
   `aria-invalid` e `aria-describedby`, focus sul primo campo da correggere,
   barra di avanzamento con nome e valore leggibili.
-- **Menu** — `Esc` chiude il menu «Eventi» e quello del telefono e riporta il
-  focus sul pulsante; con il menu del telefono aperto il resto della pagina è
-  `inert`.
+- **Menu** — `Esc` chiude il menu del telefono e riporta il focus sul
+  pulsante; con il menu aperto il resto della pagina è `inert`.
 - **Testo sopra la foto** — misurato a parte (axe non sa farlo): il colore di
   ogni riga contro il pixel più chiaro (99° percentile) della foto velata
   dietro le sue lettere. Minimi: titolo 9,1:1, occhiello 6,2:1 (al telefono,
@@ -330,6 +412,24 @@ Requisiti trattati come vincoli di build, non come rifiniture.
   visibile a metà, nascosta accanto ai pulsanti finali e sul footer, di
   nuovo visibile risalendo). Il modulo è stato inviato davvero: richiesta
   salvata e pagina di conferma con il riferimento.
+- **Missione premium (25 ottobre 2026)** — tutto ripetuto sulla nuova home:
+  axe (WCAG 2.2 AA) su 15 pagine, telefono e desktop, chiaro e scuro: zero
+  violazioni; la home anche con le regole «best practice», con le sezioni
+  differite dipinte e le risposte aperte: zero. Nessuno scorrimento
+  orizzontale su 15 pagine a 320, 360, 390, 430, 768, 1024, 1280, 1440 e
+  1920 px. Testo sopra la foto: minimo 7,6:1 (occhiello al telefono).
+  Movimento 17/17, interruttore del tema 12/12, eventi di conversione 20/20
+  (compreso il modulo rapido, contato come intenzione al momento dell'invio,
+  e nessun dato personale negli eventi), 41 controlli sulle chiamate
+  all'azione (ogni link e pulsante della home, le quattro voci
+  dell'intestazione, il menu del telefono con `Esc`, la barra del telefono,
+  il modulo rapido che porta le risposte nel modulo vero in italiano e in
+  inglese, le risposte sbagliate scartate). Nessun pulsante va a capo tra
+  320 e 390 px; il titolo dell'apertura sta su due righe e il pulsante nella
+  prima schermata a ogni misura, da 320×568 a 1920×1080. Il modulo è stato inviato davvero partendo dalla home:
+  errori mostrati, stato di invio, risposta 201, pagina di conferma con il
+  riferimento e riga nel database con le scelte fatte in home. CLS 0 al
+  telefono e da desktop con rete e CPU rallentate.
 
 ## 4.9 Performance
 
@@ -371,5 +471,30 @@ Requisiti trattati come vincoli di build, non come rifiniture.
   TBT 40 ms (100 ms), 355 KiB (354 KiB); desktop invariato, 100 con LCP
   0,69 s. La macchina era più carica che nella misura sopra: contano i
   confronti tra le due versioni, fatti nelle stesse condizioni.
+- **Dopo la missione premium** (25 ottobre 2026; Lighthouse 12.6, telefono,
+  rete e CPU simulate, misure alternate con la versione precedente nelle
+  stesse condizioni, mediane):
+  - home: punteggio 95 (prima 91), LCP 2,83 s (3,18 s), TBT 123 ms (155 ms),
+    328 KiB (356 KiB); accessibilità e buone pratiche 100;
+  - pagina del servizio: 97 (97), LCP 2,63 s (2,61 s);
+  - pagina dei matrimoni, sette misure per parte: punteggio 97 (97), LCP
+    2,60 s contro 2,49 s; la versione precedente oscilla tra 2,2 e 2,7 s,
+    questa sta tra 2,5 e 2,7 s, e i tempi di disegno osservati sono gli
+    stessi (titolo dipinto tra 140 e 250 ms in entrambe): la differenza è
+    nella stima del simulatore, non nella pagina;
+  - desktop, home: 100 (100), LCP 0,69 s (0,70 s), 369 KiB (404 KiB);
+  - con il rallentamento reale di DevTools (tre misure per parte): home 98
+    (96), LCP 1,79 s (1,77 s), TBT 124 ms (182 ms); matrimoni 99 (93), LCP
+    1,70 s (2,96 s). In entrambe le versioni qualche misura della landing
+    arriva a circa 3 s quando il titolo si ridisegna col suo font: qui una
+    su tre, prima due su tre.
+
+  In locale la categoria SEO risulta 66–69 in entrambe le versioni perché
+  `robots.txt` blocca tutto finché `SITE_URL` contiene `localhost` (vedi
+  `src/app/robots.ts`): è voluto. Con un indirizzo indicizzabile
+  (`SITE_URL=http://127.0.0.1:3100`, una misura per pagina) le quattro
+  categorie: home, versione inglese, servizio, matrimoni e modulo al
+  telefono — accessibilità, buone pratiche e SEO 100 ovunque, prestazioni
+  tra 93 e 99; home da desktop 100 in tutte e quattro.
 - **Client component solo dove servono**: header, modulo, `ScrollReveal`,
   barra del telefono, editor admin.

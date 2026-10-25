@@ -20,8 +20,8 @@ export const defaultTheme: Theme = 'dark';
 
 /** The browser bar for each theme: the page colour, `--color-paper`. */
 export const themeColor: Record<Theme, string> = {
-  light: '#f5f0e6',
-  dark: '#171612',
+  light: '#f3eee4',
+  dark: '#151411',
 };
 
 export function parseTheme(value: string | undefined): Theme {
