@@ -42,11 +42,22 @@ const SEED_MARKER = 'seed.initialContent';
  * the site renders. Each URL keeps being served by its component until someone
  * deliberately hands it to the page builder.
  */
-const BUILT_IN_PAGES: { routeKey: string; slugIt: string; slugEn: string; it: string; en: string }[] = [
+const BUILT_IN_PAGES: {
+  routeKey: string;
+  slugIt: string;
+  slugEn: string;
+  it: string;
+  en: string;
+  /** Starts out of the search index; the owner turns it on from the panel. */
+  noIndex?: boolean;
+}[] = [
   { routeKey: 'home', slugIt: '', slugEn: '', it: 'Home', en: 'Home' },
   { routeKey: 'packages', slugIt: 'pacchetti', slugEn: 'packages', it: 'Il servizio', en: 'The service' },
   { routeKey: 'cocktails', slugIt: 'cocktail', slugEn: 'cocktails', it: 'Cocktail', en: 'Cocktails' },
-  { routeKey: 'gallery', slugIt: 'galleria', slugEn: 'gallery', it: 'Galleria', en: 'Gallery' },
+  // Out of the index until it holds his own photographs: a page of stock
+  // pictures has nothing of its own to offer a search engine
+  // (docs/15-seo-audit-e-report.md, B6). Pagine → Galleria → SEO turns it on.
+  { routeKey: 'gallery', slugIt: 'galleria', slugEn: 'gallery', it: 'Galleria', en: 'Gallery', noIndex: true },
   { routeKey: 'about', slugIt: 'chi-siamo', slugEn: 'about', it: 'Chi sono', en: 'About me' },
   { routeKey: 'partners', slugIt: 'collaboriamo', slugEn: 'partners', it: 'Collaboriamo', en: 'Partners' },
   { routeKey: 'faq', slugIt: 'domande-frequenti', slugEn: 'faq', it: 'Domande frequenti', en: 'FAQ' },
@@ -83,6 +94,7 @@ async function ensureBuiltInPages(db: ReturnType<typeof drizzle>): Promise<numbe
         seoDescription: EMPTY,
         ogTitle: EMPTY,
         ogDescription: EMPTY,
+        noIndex: entry.noIndex ?? false,
         updatedBy: 'seed',
       });
       created += 1;

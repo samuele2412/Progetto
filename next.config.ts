@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import { consolidatedLandings } from './src/lib/consolidated';
 
 /**
  * Security headers applied to every response.
@@ -34,6 +35,21 @@ const nextConfig: NextConfig = {
     // Uploaded media is served from the /uploads volume; everything else is
     // shipped in /public/images. No remote hosts are allowed on purpose.
     remotePatterns: [],
+  },
+  /**
+   * Retired landing pages, permanently and in one hop (308) to the page that
+   * now answers their search. Like headers(), this runs at build time, so only
+   * constants belong here: the list is src/lib/consolidated.ts. Redirects run
+   * before the middleware, so the locale prefix logic never sees these paths;
+   * the unprefixed forms are listed too, or they would take two hops.
+   */
+  async redirects() {
+    return consolidatedLandings.flatMap((entry) =>
+      (['it', 'en'] as const).flatMap((locale) => [
+        { source: `/${locale}/${entry[locale].from}`, destination: entry[locale].to, permanent: true },
+        { source: `/${entry[locale].from}`, destination: entry[locale].to, permanent: true },
+      ]),
+    );
   },
   async headers() {
     return [

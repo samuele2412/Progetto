@@ -151,6 +151,8 @@ export async function savePageSettingsAction(_prev: CmsState, form: FormData): P
 
   const existing = (await db.select().from(pages).where(eq(pages.id, pageId)).limit(1))[0];
   if (!existing) return { error: 'Pagina non trovata.' };
+  /** A built-in page still rendered by its component (see getBuiltInPages). */
+  const codeRendered = Boolean(existing.routeKey) && !existing.managed;
 
   const title = readLocalized(form, 'title', 200);
   if (!title.it) return { error: 'Serve almeno il titolo in italiano.' };
@@ -194,10 +196,15 @@ export async function savePageSettingsAction(_prev: CmsState, form: FormData): P
         ogImagePath,
         canonicalUrl: canonical,
         noIndex: readBool(form, 'noIndex'),
-        inNavigation: readBool(form, 'inNavigation'),
+        // A page rendered by the code is always linked from the site: the
+        // checkbox is not shown for it, so it keeps what it had.
+        inNavigation: codeRendered ? existing.inNavigation : readBool(form, 'inNavigation'),
         updatedAt: new Date(),
         updatedBy: session.email,
-        hasUnpublishedChanges: true,
+        // A coded page has no sections to publish, and «Pubblica» refuses a
+        // page without them: its SEO fields are read straight from this row
+        // by the site, so saving them is publishing them.
+        hasUnpublishedChanges: codeRendered ? existing.hasUnpublishedChanges : true,
       })
       .where(eq(pages.id, pageId));
   } catch (error) {
@@ -205,6 +212,10 @@ export async function savePageSettingsAction(_prev: CmsState, form: FormData): P
     throw error;
   }
 
+  if (codeRendered) {
+    revalidateForPage(existing);
+    return { ok: true, message: 'Salvato: vale già sul sito.' };
+  }
   revalidatePath('/admin/pagine');
   revalidatePath(`/admin/pagine/${pageId}`);
   return { ok: true, message: 'Impostazioni salvate come bozza.' };

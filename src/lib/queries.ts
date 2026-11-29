@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { and, asc, desc, eq, like, or } from 'drizzle-orm';
+import { and, asc, desc, eq, like, notInArray, or } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   addons,
@@ -15,6 +15,7 @@ import {
   settings,
   testimonials,
 } from '@/db/schema';
+import { consolidatedLandings } from './consolidated';
 import type { Locale } from './i18n';
 
 /**
@@ -119,9 +120,21 @@ export const getGalleryItems = cache(() =>
   ),
 );
 
+/**
+ * Landings folded into another page (src/lib/consolidated.ts) are left out of
+ * every list even if their row is switched back on: their address redirects
+ * now, and a link or a sitemap entry pointing at a redirect wastes a crawl.
+ */
+const retiredLandingKeys = consolidatedLandings.map((entry) => entry.key);
+
 export const getLandingPages = cache(() =>
   safe(
-    () => db.select().from(landingPages).where(eq(landingPages.active, true)).orderBy(asc(landingPages.position)),
+    () =>
+      db
+        .select()
+        .from(landingPages)
+        .where(and(eq(landingPages.active, true), notInArray(landingPages.key, retiredLandingKeys)))
+        .orderBy(asc(landingPages.position)),
     'landing pages',
   ),
 );
@@ -132,7 +145,13 @@ export const getNavigationLandings = cache(() =>
       db
         .select()
         .from(landingPages)
-        .where(and(eq(landingPages.active, true), eq(landingPages.inNavigation, true)))
+        .where(
+          and(
+            eq(landingPages.active, true),
+            eq(landingPages.inNavigation, true),
+            notInArray(landingPages.key, retiredLandingKeys),
+          ),
+        )
         .orderBy(asc(landingPages.position)),
     'navigation landings',
   ),

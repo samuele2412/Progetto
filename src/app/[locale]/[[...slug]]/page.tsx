@@ -14,7 +14,7 @@ import { RequestPage } from '@/components/pages/RequestPage';
 import { ThanksPage } from '@/components/pages/ThanksPage';
 import { CmsPage } from '@/components/builder/CmsPage';
 import { JsonLd } from '@/components/JsonLd';
-import { getPublishedPageBySlug } from '@/lib/cms';
+import { getBuiltInPages, getPublishedPageBySlug } from '@/lib/cms';
 import { d } from '@/lib/dictionary';
 import { isLocale, t, type Locale } from '@/lib/i18n';
 import { getLandingBySlug, getPostBySlug } from '@/lib/queries';
@@ -78,19 +78,6 @@ async function resolve(locale: Locale, slug: string[] | undefined): Promise<Reso
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
-}
-
-/**
- * First `limit` characters of a body of prose, cut at a word and finished with
- * an ellipsis. A plain slice() ended the "Chi siamo" meta description mid-word,
- * which is what a search result then showed.
- */
-function summarise(text: string, limit: number): string {
-  const flat = text.replace(/\s+/g, ' ').trim();
-  if (flat.length <= limit) return flat;
-  const cut = flat.slice(0, limit);
-  const lastSpace = cut.lastIndexOf(' ');
-  return `${(lastSpace > limit * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.\s]+$/, '')}…`;
 }
 
 /**
@@ -189,47 +176,60 @@ export async function generateMetadata({
   }
 
   const key = resolved.key;
-  const copy = d(locale);
   const pathsByLocale = { it: path(key, 'it'), en: path(key, 'en') };
+  const en = locale === 'en';
 
+  /**
+   * The coded pages' own <title> and description: written for a results page,
+   * so they are not the visible headings (which speak in the brand's words —
+   * "bartender" — while the title uses the word people search, "barman").
+   * The template adds " | Cordiale". Each can be replaced from the panel
+   * (Pagine → the page → SEO); see the overrides below.
+   */
   const titles: Record<RouteKey, { title: string; description: string; noIndex?: boolean }> = {
     home: {
       title: t(settings.seo.defaultTitle, locale),
       description: t(settings.seo.defaultDescription, locale),
     },
-    // The service page keeps its /pacchetti address but no longer lists
-    // prices, so the title stops promising them. "Roma" is left to the
-    // template, which already ends in it.
     packages: {
-      title: locale === 'en' ? 'How my private bartender service works' : 'Come funziona il servizio di barman a domicilio',
-      description: t(settings.service.pageIntro, locale),
+      title: en ? 'How my private bartender service works' : 'Come funziona il servizio di barman a domicilio',
+      description: en
+        ? 'What I bring, what you provide, how we choose the drinks and how a quote for a private bartender in Rome comes together. Free and no-obligation.'
+        : 'Cosa porto io, cosa serve a te, come scegliamo i drink e come si arriva al preventivo per un barman a domicilio a Roma. Gratuito e senza impegno.',
     },
-    // Kept under ~60 characters with the template: longer titles are cut off
-    // in the results page, and the cut used to fall in the middle of a word.
     cocktails: {
-      title: locale === 'en' ? 'Cocktail list: classics and alcohol-free' : 'La carta: cocktail classici e analcolici',
-      description: t(settings.home.cocktailsIntro, locale),
+      title: en ? 'Party cocktails: classics and alcohol-free' : 'Cocktail per feste: classici e analcolici',
+      description: en
+        ? 'Cocktails to start from for your party: classics, fresh drinks and alcohol-free ones, made on the spot. Want something else? Ask: I start from your tastes.'
+        : 'I cocktail da cui partire per la tua festa: classici, freschi e analcolici, preparati sul momento. Se cerchi altro, chiedimelo: parto dai tuoi gusti.',
     },
     gallery: {
       title: t(settings.home.galleryTitle, locale),
       description: t(settings.home.galleryIntro, locale),
     },
     about: {
-      // "Sono Samuele." alone said nothing to someone reading a results page.
-      title: `${t(settings.about.title, locale).replace(/[.!]\s*$/, '')}, ${locale === 'en' ? 'private party bartender' : 'bartender per feste private'}`,
-      description: summarise(t(settings.about.body, locale), 155),
+      title: en ? 'I’m Samuele, a private bartender in Rome' : 'Sono Samuele, bartender a domicilio a Roma',
+      description: en
+        ? 'I’m Samuele, 21, behind the bar since I was 16. Today I also work on cruise ships, and I bring the same pace to private parties in Rome.'
+        : 'Sono Samuele, 21 anni, dietro al bancone da quando ne avevo 16. Oggi lavoro anche sulle navi da crociera e porto lo stesso ritmo alle feste a Roma.',
     },
     partners: {
-      title: t(settings.partners.title, locale),
-      description: t(settings.partners.intro, locale),
+      title: en ? 'Bartender for venues and planners in Rome' : 'Barman per location, planner e catering a Roma',
+      description: en
+        ? 'A bartender for event venues, wedding planners and caterers in Rome: I bring the kit, the ice and the bottles and fit around your timings. Get in touch.'
+        : 'Bartender per location, wedding planner e catering a Roma e provincia: porto attrezzatura, ghiaccio e bottiglie e mi adeguo ai tuoi orari. Scrivimi.',
     },
     faq: {
-      title: t(settings.home.faqTitle, locale),
-      description: t(settings.home.faqIntro, locale),
+      title: en ? 'Private bartender: frequently asked questions' : 'Barman a domicilio: le domande frequenti',
+      description: en
+        ? 'Questions before you hire a private bartender in Rome: what I bring, what I need on site, cost, when I’m available, under-18s and payment.'
+        : 'Le domande prima di chiamare un barman a domicilio a Roma: cosa porto, cosa serve sul posto, quanto costa, quando sono disponibile, minorenni e pagamento.',
     },
     request: {
-      title: t(settings.requestForm.title, locale),
-      description: t(settings.requestForm.intro, locale),
+      title: en ? 'Free quote for a private bartender in Rome' : 'Preventivo gratuito per un barman a domicilio',
+      description: en
+        ? 'Tell me about the party: date, area and how many guests. I reply myself with a made-to-measure quote, free and no-obligation. Nothing is paid online.'
+        : 'Raccontami la festa: data, zona e quante persone. Ti rispondo io con un preventivo su misura, gratuito e senza impegno. Dal sito non si paga niente.',
     },
     thanks: {
       title: t(settings.requestForm.successTitle, locale),
@@ -237,46 +237,49 @@ export async function generateMetadata({
       noIndex: true,
     },
     journal: {
-      title: 'Journal',
-      description:
-        locale === 'en'
-          ? 'Practical notes on organising the bar for a party: costs, quantities and what actually goes wrong.'
-          : 'Note pratiche su come si organizza il bar di una festa: costi, quantità e quello che va storto davvero.',
+      title: en ? 'Journal: practical notes for a party bar' : 'Journal: consigli per il bar della tua festa',
+      description: en
+        ? 'Practical notes on the bar for a party: what a private bartender costs, how many cocktails and how much ice you need, how to run an open bar at home.'
+        : 'Note pratiche per il bar di una festa: quanto costa un barman, quanti cocktail e quanto ghiaccio servono, come organizzare un open bar in casa.',
     },
     privacy: {
-      title: locale === 'en' ? 'Privacy policy' : 'Informativa privacy',
-      description: copy.footer.privacy,
+      title: en ? 'Privacy policy' : 'Informativa privacy',
+      description: d(locale).footer.privacy,
       noIndex: true,
     },
     cookies: {
       title: 'Cookie policy',
-      description: copy.footer.cookies,
+      description: d(locale).footer.cookies,
       noIndex: true,
     },
   };
 
   const meta = titles[key];
-  // The home title already contains the brand; the template would make it
-  // "Cordiale — … | Cordiale Roma", about 85 characters. `absolute` opts out.
-  if (key === 'home') {
-    const built = buildMetadata({
-      title: meta.title,
-      description: meta.description,
-      locale,
-      pathsByLocale,
-      settings,
-    });
-    return { ...built, title: { absolute: meta.title } };
-  }
 
-  return buildMetadata({
-    title: meta.title,
-    description: meta.description,
+  // What the owner wrote in the panel for this page (Pagine → … → SEO), in
+  // this language only: an English field left empty keeps the English default
+  // instead of falling back to the Italian override. Before, these fields were
+  // saved and never read.
+  const row = (await getBuiltInPages()).get(key);
+  const own = (value: { it: string; en: string } | undefined) => value?.[locale]?.trim() ?? '';
+  const title = own(row?.seoTitle) || meta.title;
+  const description = own(row?.seoDescription) || meta.description;
+
+  const built = buildMetadata({
+    title,
+    description,
     locale,
     pathsByLocale,
     settings,
-    noIndex: meta.noIndex,
+    imagePath: row?.ogImagePath || undefined,
+    ogTitle: own(row?.ogTitle),
+    ogDescription: own(row?.ogDescription),
+    canonicalUrl: row?.canonicalUrl,
+    noIndex: meta.noIndex || row?.noIndex,
   });
+  // The home title already carries the brand; the template would make it
+  // "… | Cordiale | Cordiale". `absolute` opts out.
+  return key === 'home' ? { ...built, title: { absolute: title } } : built;
 }
 
 export default async function Page({

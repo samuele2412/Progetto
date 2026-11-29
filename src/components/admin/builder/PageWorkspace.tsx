@@ -211,6 +211,9 @@ function SeoForm({ page }: { page: PageInfo }) {
   useActionToast(state);
 
   const locked = Boolean(page.routeKey);
+  // Rendered by its component: these fields are read by the site as soon as
+  // they are saved (there are no sections to publish).
+  const codeRendered = locked && !page.managed;
 
   return (
     <form action={formAction} className="admin-card space-y-5 p-4 sm:p-5">
@@ -219,6 +222,14 @@ function SeoForm({ page }: { page: PageInfo }) {
 
       {state.error && (
         <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{state.error}</p>
+      )}
+
+      {codeRendered && (
+        <p className="rounded-lg border border-indigo-200 bg-indigo-50/60 px-3 py-2 text-xs leading-relaxed text-indigo-950">
+          Questa pagina è generata dal codice e ha già titolo e descrizione per Google scritti per lei. Quello che scrivi
+          qui li sostituisce, lingua per lingua, e vale <strong className="font-semibold">appena salvi</strong>, senza
+          pubblicare. Lascia vuoto un campo per tornare al testo predefinito.
+        </p>
       )}
 
       <Pair name="title" label="Titolo della pagina" defaults={page.title} required />
@@ -336,24 +347,26 @@ function SeoForm({ page }: { page: PageInfo }) {
             </span>
           </span>
         </label>
-        <label className="flex min-h-11 cursor-pointer items-start gap-2.5">
-          <input
-            type="checkbox"
-            name="inNavigation"
-            defaultChecked={page.inNavigation}
-            className="mt-1 h-4 w-4 accent-stone-900"
-          />
-          <span className="text-sm text-stone-800">
-            Mostra tra i link del sito
-            <span className="block text-xs text-stone-500">
-              Nel footer, colonna «Esplora». Vale solo per le pagine pubblicate.
+        {!codeRendered && (
+          <label className="flex min-h-11 cursor-pointer items-start gap-2.5">
+            <input
+              type="checkbox"
+              name="inNavigation"
+              defaultChecked={page.inNavigation}
+              className="mt-1 h-4 w-4 accent-stone-900"
+            />
+            <span className="text-sm text-stone-800">
+              Mostra tra i link del sito
+              <span className="block text-xs text-stone-500">
+                Nel footer, colonna «Esplora». Vale solo per le pagine pubblicate.
+              </span>
             </span>
-          </span>
-        </label>
+          </label>
+        )}
       </div>
 
       <div className="flex justify-end pt-1">
-        <SubmitButton className="!min-h-11">Salva bozza</SubmitButton>
+        <SubmitButton className="!min-h-11">{codeRendered ? 'Salva' : 'Salva bozza'}</SubmitButton>
       </div>
 
       <MediaPicker
