@@ -226,6 +226,15 @@ export const landingPages = pgTable(
     /** Pre-selects the event type when the CTA opens the request form. */
     eventTypeSlug: varchar('event_type_slug', { length: 80 }).notNull().default(''),
     faqTopic: varchar('faq_topic', { length: 60 }).notNull().default('general'),
+    /**
+     * The last real change, for the sitemap's lastmod. Drizzle moves it on
+     * every save from the panel; scripts/content-update.ts writes with plain SQL
+     * and sets it itself.
+     */
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
   },
   (t) => [
     uniqueIndex('landing_slug_it_idx').on(t.slugIt),
@@ -247,6 +256,11 @@ export const posts = pgTable(
     coverImagePath: varchar('cover_image_path', { length: 300 }).notNull().default(''),
     seoTitle: localized('seo_title'),
     seoDescription: localized('seo_description'),
+    /** Same as landing_pages.updated_at: the article's dateModified and lastmod. */
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
   },
   (t) => [
     uniqueIndex('posts_slug_it_idx').on(t.slugIt),

@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { and, asc, eq, or } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, or } from 'drizzle-orm';
 import { db } from '@/db';
 import { pageSections, pages, sectionTemplates, type Page, type PublishedPage } from '@/db/schema';
 import type { Locale } from './i18n';
@@ -53,7 +53,25 @@ export const getPublishedPages = cache(async (): Promise<Page[]> => {
   }
 });
 
-/** Published pages that asked to appear in the site navigation. */
+/**
+ * The rows describing the pages that live in the code (home, service, FAQ…),
+ * by route key.
+ *
+ * Their SEO tab in the panel — title and description for Google, social card,
+ * canonical, "keep out of search engines" — is read from here by the page's
+ * metadata and by the sitemap. It used to be saved and then ignored: the coded
+ * route never looked at its row.
+ */
+export const getBuiltInPages = cache(async (): Promise<Map<string, Page>> => {
+  try {
+    const rows = await db.select().from(pages).where(isNotNull(pages.routeKey));
+    return new Map(rows.map((row) => [row.routeKey as string, row]));
+  } catch (error) {
+    console.error(`[cms] built-in pages lookup failed: ${error instanceof Error ? error.name : 'unknown error'}`);
+    return new Map();
+  }
+});
+
 /* -------------------------------------------------------------------------- */
 /* Panel side                                                                 */
 /* -------------------------------------------------------------------------- */

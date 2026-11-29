@@ -7,7 +7,7 @@ import { JsonLd } from '@/components/JsonLd';
 import { SiteShell } from '@/components/site/SiteShell';
 import { Analytics } from '@/components/site/Analytics';
 import { htmlLang, isLocale, locales, t } from '@/lib/i18n';
-import { buildMetadata, localBusinessJsonLd, webSiteJsonLd } from '@/lib/seo';
+import { localBusinessJsonLd, webSiteJsonLd } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { THEME_COOKIE, parseTheme, themeColor } from '@/lib/theme';
 
@@ -40,15 +40,12 @@ export async function generateMetadata({
   if (!isLocale(locale)) return {};
   const settings = await getSettings();
 
+  // Only what every page shares. Canonical, hreflang, description and the
+  // social card are each page's own (buildMetadata): declared here they were
+  // inherited by every page that did not override them — the 404 announced the
+  // home page as its canonical, with the home's hreflang and description.
   return {
     metadataBase: new URL(process.env.SITE_URL ?? 'http://localhost:3000'),
-    ...buildMetadata({
-      title: t(settings.seo.defaultTitle, locale),
-      description: t(settings.seo.defaultDescription, locale),
-      locale,
-      pathsByLocale: { it: '/it', en: '/en' },
-      settings,
-    }),
     title: {
       default: t(settings.seo.defaultTitle, locale),
       template: t(settings.seo.titleTemplate, locale),

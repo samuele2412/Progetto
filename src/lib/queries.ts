@@ -11,6 +11,7 @@ import {
   landingPages,
   packages,
   posts,
+  settings,
   testimonials,
 } from '@/db/schema';
 import type { Locale } from './i18n';
@@ -131,6 +132,19 @@ export const getNavigationLandings = cache(() =>
 export const getPosts = cache(() =>
   safe(() => db.select().from(posts).where(eq(posts.published, true)).orderBy(desc(posts.publishedAt)), 'posts'),
 );
+
+/**
+ * When each settings group was last written, by key. A group exists in the
+ * table only once it has been saved from the panel (or by a content update),
+ * which is exactly when the pages it feeds changed.
+ */
+export const getSettingsTimestamps = cache(async (): Promise<Map<string, Date>> => {
+  const rows = await safe(
+    () => db.select({ key: settings.key, updatedAt: settings.updatedAt }).from(settings),
+    'settings timestamps',
+  );
+  return new Map(rows.map((row) => [row.key, row.updatedAt]));
+});
 
 /** Matched against either locale's slug: the same page answers both addresses. */
 export const getLandingBySlug = cache(async (slug: string) => {

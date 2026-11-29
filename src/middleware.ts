@@ -152,15 +152,31 @@ export function middleware(request: NextRequest) {
     return withCsp(NextResponse.next({ request: { headers: requestHeaders } }));
   }
 
+  // "/IT/pacchetti" is the Italian page typed with the caps lock on: the
+  // prefix is put back in lower case, permanently, and the rest is left alone.
+  // Without this it was read as an unknown slug and sent to /it/IT/pacchetti,
+  // a 404 one redirect later.
+  if (isLocale(first.toLowerCase())) {
+    const rest = pathname.slice(first.length + 1);
+    return withCsp(redirectTo(request, `/${first.toLowerCase()}${rest}${search}`, 308));
+  }
+
   // 307 rather than 308: the language choice is a negotiation, not a permanent
   // address change, and we may want to revisit it without poisoning caches.
   // If the path is a known slug, the language it belongs to wins over the
   // browser's preference: /pacchetti sent an English-configured browser to
   // /en/pacchetti, which does not exist.
   const slug = pathname.split('/').filter(Boolean)[0];
-  const locale = (slug && localeOwningSlug(slug)) || preferredLocale(request);
+  const owner = slug ? localeOwningSlug(slug) : undefined;
+  const locale = owner || preferredLocale(request);
   const target = `/${locale}${pathname === '/' ? '' : pathname}${search}`;
-  return withCsp(redirectTo(request, target));
+  const response = redirectTo(request, target);
+  // The destination of "/" depends on the browser's language: a cache in
+  // between (a CDN, a proxy) must keep one answer per Accept-Language rather
+  // than serve everyone the language of the first visitor. Googlebot sends no
+  // Accept-Language and lands on /it, the x-default.
+  if (!owner) response.headers.set('vary', 'Accept-Language');
+  return withCsp(response);
 }
 
 /** Origin of a configured URL, or undefined if it is not parseable. */

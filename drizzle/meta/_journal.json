@@ -29,6 +29,13 @@
       "when": 1789172385874,
       "tag": "0003_cheerful_aaron_stack",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795960131977,
+      "tag": "0004_seo_updated_at",
+      "breakpoints": true
     }
   ]
 }

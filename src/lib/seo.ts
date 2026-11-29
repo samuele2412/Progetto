@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { env } from './env';
-import { htmlLang, locales, ogLocale, type Locale } from './i18n';
-import { mediaExists } from './media-files';
+import { defaultLocale, locales, ogLocale, type Locale } from './i18n';
+import { imageDimensions, mediaExists } from './media-files';
 import type { SiteSettings } from '@/content/settings';
 
 /** Absolute URL for a root-relative path. */
@@ -10,14 +10,28 @@ export function absoluteUrl(path: string): string {
 }
 
 /**
- * hreflang map for a page that exists in both languages.
- * `pathsByLocale` maps each locale to its own (already localised) path.
+ * hreflang values: the language alone.
+ *
+ * `<html lang>` keeps the regional tags (it-IT, en-GB), which describe the
+ * text. hreflang is a targeting signal, and `en-GB` there told Google the
+ * English pages were for the United Kingdom only — while the people reading
+ * them are tourists, expats and couples marrying in Rome from anywhere.
  */
-export function alternates(pathsByLocale: Record<Locale, string>, current: Locale) {
+export const hreflang: Record<Locale, string> = { it: 'it', en: 'en' };
+
+/**
+ * The language alternates of a page that exists in both languages: one entry
+ * per language plus `x-default` on the Italian version.
+ *
+ * The one place they are built. The page `<head>` and the sitemap both call
+ * this, so the two can no longer disagree — they did, with `it-IT`/`en-GB` and
+ * `x-default` in the HTML and `it`/`en` without it in the sitemap.
+ */
+export function languageAlternates(pathsByLocale: Record<Locale, string>): Record<string, string> {
   const languages: Record<string, string> = {};
-  for (const locale of locales) languages[htmlLang[locale]] = absoluteUrl(pathsByLocale[locale]);
-  languages['x-default'] = absoluteUrl(pathsByLocale.it);
-  return { canonical: absoluteUrl(pathsByLocale[current]), languages };
+  for (const locale of locales) languages[hreflang[locale]] = absoluteUrl(pathsByLocale[locale]);
+  languages['x-default'] = absoluteUrl(pathsByLocale[defaultLocale]);
+  return languages;
 }
 
 /** Media type of an image URL, by extension. Undefined when it is not obvious. */
@@ -54,38 +68,52 @@ export function buildMetadata(options: {
   ogDescription?: string;
   /** Overrides the generated canonical. Empty means "use this page's URL". */
   canonicalUrl?: string;
+  /** Articles: the last real change, when it differs from the publication. */
+  modifiedTime?: string;
 }): Metadata {
   // A page's own image only when the file exists: landing heroes and journal
   // covers are stored before the photographs are, and a card pointing at a
   // 404 shows no picture at all where it is shared.
   const own = options.imagePath && mediaExists(options.imagePath) ? options.imagePath : '';
-  const image = absoluteUrl(own || options.settings.seo.ogImagePath);
-  const canonicalPath = options.pathsByLocale[options.locale];
+  const imagePath = own || options.settings.seo.ogImagePath;
+  const image = absoluteUrl(imagePath);
+  // Declared only when read from the file itself: see imageDimensions.
+  const size = imageDimensions(imagePath);
+  const ownUrl = absoluteUrl(options.pathsByLocale[options.locale]);
   const social = {
     title: options.ogTitle?.trim() || options.title,
     description: options.ogDescription?.trim() || options.description,
   };
-  const canonical = options.canonicalUrl?.trim();
-  const base = alternates(options.pathsByLocale, options.locale);
+  const customCanonical = options.canonicalUrl?.trim();
+  // A page that points its canonical elsewhere, or keeps itself out of the
+  // index, is not a language version of anything: declaring hreflang there
+  // contradicts the canonical (or the noindex) in the same <head>.
+  const declaresLanguages = !customCanonical && !options.noIndex;
+  const otherLocales = locales.filter((locale) => locale !== options.locale);
 
   return {
     title: options.title,
     description: options.description,
-    alternates: canonical ? { ...base, canonical } : base,
+    alternates: {
+      canonical: customCanonical || ownUrl,
+      ...(declaresLanguages ? { languages: languageAlternates(options.pathsByLocale) } : {}),
+    },
     robots: options.noIndex ? { index: false, follow: false } : undefined,
     openGraph: {
       type: options.type ?? 'website',
       siteName: options.settings.seo.siteName,
       title: social.title,
       description: social.description,
-      url: canonical || absoluteUrl(canonicalPath),
+      url: customCanonical || ownUrl,
       locale: ogLocale[options.locale],
+      ...(declaresLanguages ? { alternateLocale: otherLocales.map((locale) => ogLocale[locale]) } : {}),
       // The type is declared because several scrapers decide whether to fetch
       // the image at all from this line. It is derived from the file rather
       // than assumed: the default card is a JPEG, but a page can point at a
       // photograph uploaded from the panel, which is usually WebP.
-      images: [{ url: image, width: 1200, height: 630, type: mimeForImage(image), alt: social.title }],
+      images: [{ url: image, ...(size ?? {}), type: mimeForImage(image), alt: social.title }],
       ...(options.publishedTime ? { publishedTime: options.publishedTime } : {}),
+      ...(options.modifiedTime ? { modifiedTime: options.modifiedTime } : {}),
     },
     twitter: {
       card: 'summary_large_image',

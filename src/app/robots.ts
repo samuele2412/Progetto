@@ -13,11 +13,12 @@ export default function robots(): MetadataRoute.Robots {
   // staging deployment from being crawled while the copy is still a draft.
   const isLive = !env.SITE_URL.includes('localhost');
 
+  // No `Host:` line: it was a Yandex directive that Google and Bing ignore.
+  // The preferred host is said by the canonical of every page.
   return {
     rules: isLive
       ? [{ userAgent: '*', allow: '/', disallow: ['/admin', '/api'] }]
       : [{ userAgent: '*', disallow: '/' }],
     sitemap: `${env.SITE_URL}/sitemap.xml`,
-    host: env.SITE_URL,
   };
 }

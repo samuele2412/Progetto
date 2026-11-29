@@ -1,116 +1,101 @@
 import type { MetadataRoute } from 'next';
-import { getPublishedPages } from '@/lib/cms';
-import { locales } from '@/lib/i18n';
-import { getLandingPages, getPosts } from '@/lib/queries';
+import { getBuiltInPages, getPublishedPages } from '@/lib/cms';
+import { locales, type Locale } from '@/lib/i18n';
+import { getLandingPages, getPosts, getSettingsTimestamps } from '@/lib/queries';
 import { path, routeSlugs, type RouteKey } from '@/lib/routes';
-import { absoluteUrl } from '@/lib/seo';
+import { absoluteUrl, languageAlternates } from '@/lib/seo';
 
-/** Pages that exist but should not be in the index. */
+/** Pages that exist but are never meant for the index. */
 const excluded: RouteKey[] = ['thanks', 'privacy', 'cookies'];
 
-const priorities: Partial<Record<RouteKey, number>> = {
-  home: 1,
-  request: 0.9,
-  packages: 0.9,
-  cocktails: 0.8,
-  about: 0.6,
-  faq: 0.6,
-  gallery: 0.5,
-  journal: 0.5,
-  partners: 0.4,
+/**
+ * The settings groups whose copy each coded page shows. The latest save among
+ * them is the page's lastmod: a real date, written when the copy changed.
+ *
+ * Pages fed by tables without a timestamp (cocktails, questions, gallery) get
+ * no lastmod at all. The previous fallback — the moment the server process
+ * started — moved on every container restart while nothing on the page had
+ * changed, which is how a crawler learns to ignore the field for the whole site.
+ */
+const feeds: Partial<Record<RouteKey, string[]>> = {
+  home: ['hero', 'service', 'method', 'home', 'intro', 'homePhotos', 'about', 'seo'],
+  packages: ['service'],
+  about: ['about'],
+  partners: ['partners'],
+  request: ['requestForm', 'service'],
 };
 
-/**
- * A stable "last changed" for pages that carry no timestamp of their own.
- *
- * This module is evaluated once per server process, so the value stays put for
- * the whole life of a deployment and moves when the container is replaced —
- * which is exactly when those pages can have changed. It used to be
- * `new Date(process.env.BUILD_DATE ?? now)`, but BUILD_DATE was set nowhere in
- * the project, so every request advertised "modified just now" and crawlers
- * learn to ignore a lastmod that always says that. Setting BUILD_DATE (an
- * ISO-8601 instant) still overrides it for deployments that know their real
- * build time.
- */
-const deployedAt = (() => {
-  const configured = process.env.BUILD_DATE;
-  if (configured) {
-    const parsed = new Date(configured);
-    if (!Number.isNaN(parsed.getTime())) return parsed;
-    console.warn(`[config] BUILD_DATE is not a valid date ("${configured}"), using process start time`);
-  }
-  return new Date();
-})();
+function latest(dates: (Date | null | undefined)[]): Date | undefined {
+  const valid = dates.filter((date): date is Date => date instanceof Date && !Number.isNaN(date.getTime()));
+  if (!valid.length) return undefined;
+  return new Date(Math.max(...valid.map((date) => date.getTime())));
+}
 
+/**
+ * Only canonical, indexable URLs that answer 200, each with the same language
+ * alternates as its own <head> (languageAlternates: it, en, x-default).
+ *
+ * Left out: the thank-you and legal pages; any page marked "keep out of search
+ * engines" or given a canonical elsewhere in the panel — a URL in the sitemap
+ * that says noindex, or points away, is a contradictory signal.
+ */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [landings, posts, cmsPages] = await Promise.all([getLandingPages(), getPosts(), getPublishedPages()]);
-  const buildDate = deployedAt;
+  const [landings, posts, cmsPages, builtIn, settingsDates] = await Promise.all([
+    getLandingPages(),
+    getPosts(),
+    getPublishedPages(),
+    getBuiltInPages(),
+    getSettingsTimestamps(),
+  ]);
   const entries: MetadataRoute.Sitemap = [];
+
+  const add = (pathsByLocale: Record<Locale, string>, lastModified?: Date) => {
+    for (const locale of locales) {
+      entries.push({
+        url: absoluteUrl(pathsByLocale[locale]),
+        ...(lastModified ? { lastModified } : {}),
+        alternates: { languages: languageAlternates(pathsByLocale) },
+      });
+    }
+  };
+
+  const newestPost = latest(posts.flatMap((post) => [post.updatedAt, post.publishedAt]));
 
   for (const key of Object.keys(routeSlugs) as RouteKey[]) {
     if (excluded.includes(key)) continue;
-    for (const locale of locales) {
-      entries.push({
-        url: absoluteUrl(path(key, locale)),
-        lastModified: buildDate,
-        changeFrequency: key === 'home' ? 'weekly' : 'monthly',
-        priority: priorities[key] ?? 0.5,
-        alternates: {
-          languages: Object.fromEntries(locales.map((l) => [l, absoluteUrl(path(key, l))])),
-        },
-      });
-    }
+    const row = builtIn.get(key);
+    if (row?.noIndex || row?.canonicalUrl.trim()) continue;
+    const lastModified =
+      key === 'journal' ? newestPost : latest((feeds[key] ?? []).map((group) => settingsDates.get(group)));
+    add({ it: path(key, 'it'), en: path(key, 'en') }, lastModified);
   }
 
   for (const landing of landings) {
-    for (const locale of locales) {
-      entries.push({
-        url: absoluteUrl(`/${locale}/${locale === 'en' ? landing.slugEn : landing.slugIt}`),
-        // Landing pages carry no timestamp of their own, so the build date is
-        // the most honest thing available — better than "changed just now",
-        // which teaches crawlers to ignore the field entirely.
-        lastModified: buildDate,
-        changeFrequency: 'monthly',
-        priority: 0.85,
-        alternates: {
-          languages: { it: absoluteUrl(`/it/${landing.slugIt}`), en: absoluteUrl(`/en/${landing.slugEn}`) },
-        },
-      });
-    }
+    add({ it: `/it/${landing.slugIt}`, en: `/en/${landing.slugEn}` }, landing.updatedAt);
   }
 
-  // Pages built in the panel. A page marked noindex is left out entirely rather
-  // than listed with a noindex tag, which is a contradictory signal.
+  // A page built in the panel can only be reached at a slug nothing else
+  // answers first (the resolver tries the coded routes and the landings
+  // before it), so one that collides is skipped rather than listed as a 404.
+  const taken = new Set([
+    ...Object.values(routeSlugs).flatMap((slugs) => [slugs.it, slugs.en]),
+    ...landings.flatMap((landing) => [landing.slugIt, landing.slugEn]),
+  ]);
   for (const page of cmsPages) {
-    if (page.noIndex) continue;
-    for (const locale of locales) {
-      entries.push({
-        url: absoluteUrl(`/${locale}/${locale === 'en' ? page.slugEn : page.slugIt}`),
-        lastModified: page.publishedAt ?? deployedAt,
-        changeFrequency: 'monthly',
-        priority: 0.7,
-        alternates: {
-          languages: { it: absoluteUrl(`/it/${page.slugIt}`), en: absoluteUrl(`/en/${page.slugEn}`) },
-        },
-      });
-    }
+    const content = page.publishedContent;
+    if (!content || content.noIndex || content.canonicalUrl.trim()) continue;
+    if (taken.has(page.slugIt) || taken.has(page.slugEn)) continue;
+    add({ it: `/it/${page.slugIt}`, en: `/en/${page.slugEn}` }, page.publishedAt ?? undefined);
   }
 
   for (const post of posts) {
-    for (const locale of locales) {
-      entries.push({
-        url: absoluteUrl(`/${locale}/${routeSlugs.journal[locale]}/${locale === 'en' ? post.slugEn : post.slugIt}`),
-        lastModified: new Date(post.publishedAt),
-        changeFrequency: 'yearly',
-        priority: 0.6,
-        alternates: {
-          languages: {
-            it: absoluteUrl(`/it/${routeSlugs.journal.it}/${post.slugIt}`),
-            en: absoluteUrl(`/en/${routeSlugs.journal.en}/${post.slugEn}`),
-          },
-        },
-      });
-    }
+    add(
+      {
+        it: `/it/${routeSlugs.journal.it}/${post.slugIt}`,
+        en: `/en/${routeSlugs.journal.en}/${post.slugEn}`,
+      },
+      latest([post.updatedAt, post.publishedAt]),
+    );
   }
 
   return entries;
