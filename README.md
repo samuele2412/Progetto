@@ -742,5 +742,9 @@ Le decisioni di prodotto e di mercato sono documentate, non improvvisate:
 - [ ] Configurare l'SMTP e provare l'invio
 - [ ] Programmare i backup e copiarli fuori dalla macchina
 - [ ] Verificare il sito su un telefono vero, non solo nel simulatore
-- [ ] Aprire Google Business Profile
+- [ ] Chiarire con Google se la scheda Business Profile è ammessa per un servizio
+      che serve alcol senza sede, e solo dopo aprirla
+      ([`docs/08`](docs/08-google-business-profile.md), §8.1)
+- [ ] Dopo il deploy: `seo:check` sul sito online e i passi di Search Console
+      ([`docs/15`](docs/15-seo-audit-e-report.md), §10–§11)
 - [ ] Rimuovere `ADMIN_PASSWORD` da `.env`

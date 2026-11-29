@@ -1,131 +1,179 @@
-# 05 — SEO locale
+# 05 — SEO
+
+Aggiornato con il lavoro del 29 novembre 2026. Il dettaglio di audit,
+modifiche, test e azioni per il proprietario è in
+[`15-seo-audit-e-report.md`](15-seo-audit-e-report.md). Nessuno può garantire
+una posizione su Google: questo documento descrive come il sito si fa capire e
+indicizzare, non dove comparirà.
 
 ## 5.1 La strategia in breve
 
-Tre livelli, con ruoli diversi e tempi diversi.
+- **Una URL per ogni intenzione di ricerca.** Due pagine che rispondono alla
+  stessa ricerca si dividono i segnali.
+- **La home è la pagina del servizio principale**: barman, bartender e cocktail
+  bar a domicilio a Roma. È quella che riceve i link dei profili, delle
+  directory e, se ammessa, della scheda Google (vedi [`08`](08-google-business-profile.md)).
+- **Le pagine per tipo di festa** esistono perché rispondono a problemi
+  diversi: la regola sui minorenni ai diciottesimi, il coordinamento con il
+  catering ai matrimoni, la festa in due tempi delle lauree.
+- **La pagina del servizio** (`/pacchetti`) spiega il «come»: cosa porto, cosa
+  serve, cosa oggi non è incluso, dove lavoro, come si arriva al preventivo.
+- **Il journal** intercetta chi si sta informando («quanto costa», «quanti
+  cocktail») e lo porta, con link nel testo, alle pagine del servizio.
+- **Nessuna pagina per quartiere o comune.** La copertura geografica passa
+  dall'area servita scritta bene, dai dati strutturati, dai profili esterni e da
+  contenuti con dettagli veri del territorio.
 
-| Livello | Pagine | Intenzione | Obiettivo |
+## 5.2 Mappa keyword → URL
+
+L'autocompletamento di Google dimostra che una ricerca esiste, non quanto
+viene fatta: i volumi vanno validati con Keyword Planner e, appena ci sono dati,
+con Search Console. In italiano domina «barman»; in inglese «bartender».
+
+| URL | Ruolo | Keyword principale | Varianti e secondarie |
 | --- | --- | --- | --- |
-| **Testa** | Home, `/barman-a-domicilio-roma` | "voglio un barman a Roma" | Traffico ad alta intenzione. È la battaglia più dura ma paga subito |
-| **Corpo** | Landing per evento (matrimonio, 18 anni, laurea, aziendale, feste private) | "cocktail bar per il mio *tipo* di evento" | Volumi minori, conversione molto più alta, concorrenza bassa |
-| **Coda** | Journal ("quanto costa", "quanti cocktail servono") | "sto capendo se posso permettermelo" | Intercetta il cliente prima che sappia di volere un fornitore |
+| `/it` | Servizio principale | barman a domicilio Roma | bartender a domicilio Roma, cocktail bar a domicilio Roma, bartender privato Roma, noleggio barman |
+| `/it/pacchetti` | Come funziona il servizio | servizio barman a domicilio | open bar a domicilio Roma, cosa comprende, cocktail catering (solo dicendo con onestà cosa è incluso) |
+| `/it/cocktail-bar-feste-private-roma` | Feste private e compleanni | barman per feste private Roma | barman per compleanno, festa in casa, in terrazza, in giardino |
+| `/it/cocktail-bar-matrimonio-roma` | Matrimoni | barman per matrimonio Roma | servizio barman matrimonio, open bar matrimonio, aperitivo e dopocena |
+| `/it/cocktail-bar-18-anni-roma` | Diciottesimi | barman per festa di 18 anni Roma | open bar festa 18 anni, drink analcolici, minorenni |
+| `/it/cocktail-bar-laurea-roma` | Lauree | barman per festa di laurea Roma | brindisi, serata con gli amici |
+| `/it/cocktail-bar-eventi-aziendali-roma` | Eventi aziendali | barman per eventi aziendali Roma | inaugurazioni, cene di Natale (senza investirci finché non c'è la fattura) |
+| `/it/cocktail` | La carta | cocktail per feste | cocktail analcolici per feste, cocktail classici |
+| `/it/chi-siamo` | Fiducia, ricerche sul nome | Samuele, bartender | formazione; le navi da crociera come fatto, mai come keyword |
+| `/it/domande-frequenti` | I dubbi prima di scrivere | domande sul barman a domicilio | quanto costa, cosa serve sul posto, zone, minorenni, pagamento |
+| `/it/richiedi-preventivo` | Conversione | preventivo barman a domicilio | — |
+| `/it/collaboriamo` | Location, planner, catering | barman per location ed eventi Roma | bartender per wedding planner |
+| `/it/journal/quanto-costa-cocktail-bar-a-domicilio-roma` | Informativa | quanto costa un barman a domicilio | quanto prende un barman per una serata, costo barman festa privata |
+| `/it/journal/quanti-cocktail-servono-per-una-festa` | Informativa | quanti cocktail per una festa | quanto ghiaccio per 50 persone, quante bottiglie |
+| `/it/journal/organizzare-open-bar-in-casa` | Informativa | open bar in casa / a domicilio | angolo cocktail, festa in terrazza |
+| `/it/galleria` | Atmosfera | — | fuori dall'indice finché non ha foto vere |
 
-Il livello *corpo* è dove si vince realisticamente nei primi sei mesi: nessun
-concorrente romano ha pagine serie su "cocktail bar 18 anni Roma".
-
-## 5.2 Mappa delle parole chiave
-
-| Query | Pagina di destinazione | Note |
+| URL | Ruolo | Keyword principale |
 | --- | --- | --- |
-| barman a domicilio roma | `/it/barman-a-domicilio-roma` | La query di testa. La pagina riformula il servizio ("con il bar incluso") invece di rincorrere il termine |
-| cocktail bar a domicilio roma | Home | H1 e meta description |
-| cocktail catering roma | Home + pacchetti | Termine più usato dal B2B |
-| barman feste private roma | `/it/cocktail-bar-feste-private-roma` | |
-| cocktail bar matrimonio roma | `/it/cocktail-bar-matrimonio-roma` | Alto valore, ciclo lungo |
-| cocktail bar 18 anni roma | `/it/cocktail-bar-18-anni-roma` | Concorrenza quasi nulla |
-| cocktail bar laurea roma | `/it/cocktail-bar-laurea-roma` | Stagionale (marzo, luglio, ottobre) |
-| cocktail bar eventi aziendali roma | `/it/cocktail-bar-eventi-aziendali-roma` | |
-| open bar eventi roma | Pacchetti + journal | |
-| quanto costa un barman a domicilio | `/it/journal/quanto-costa-...` | Massimo volume informativo, converte molto meglio di quanto si pensi |
-| quanti cocktail per una festa | `/it/journal/quanti-cocktail-...` | |
-| bartender eventi roma | Home | |
+| `/en` | Main service | private bartender Rome, mobile bartender Rome |
+| `/en/packages` | How it works | private bartender service, what's included |
+| `/en/private-party-cocktail-bar-rome` | Private parties | bartender for a private party in Rome, hire a bartender for a house party |
+| `/en/wedding-cocktail-bar-rome` | Weddings | wedding bartender Rome |
+| `/en/18th-birthday-cocktail-bar-rome` | 18th birthdays | bartender for an 18th birthday |
+| `/en/graduation-party-cocktail-bar-rome` | Graduations | graduation party bartender |
+| `/en/corporate-cocktail-bar-rome` | Corporate | corporate event bartender Rome |
+| `/en/journal/what-a-private-cocktail-bar-costs-in-rome` | Informational | private bartender cost |
+| `/en/journal/how-many-cocktails-for-a-party` | Informational | how many cocktails for a party, how much ice |
+| `/en/journal/how-to-run-an-open-bar-at-home` | Informational | open bar at home |
 
-**Nessun keyword stuffing.** Ogni pagina ha una parola chiave principale che
-compare nel `<title>`, nell'H1 e naturalmente nel testo. Le varianti si
-inseriscono da sole scrivendo in italiano decente.
+Da **non** inseguire come keyword principale: «barman Roma» e «bartender
+Roma» (offerte di lavoro e corsi), «cocktail bar Rome» in inglese (locali da
+visitare), «postazione cocktail» (chi compra attrezzatura). In inglese
+«cocktail class Rome» solo se un giorno ci saranno lezioni vere.
 
-## 5.3 Perché sei landing e non venti
+`/it/barman-a-domicilio-roma` e `/en/private-bartender-rome` non esistono più
+come pagine: rispondevano alla stessa ricerca della home e ora vi
+reindirizzano (308).
 
-Il briefing metteva in guardia dal generare decine di pagine quasi identiche.
-Vale la pena essere espliciti sul confine.
+## 5.3 Come si scrivono title, description e titoli
+
+- **Nel title la parola che si cerca, nell'H1 quella del brand.** Il title usa
+  «barman»; l'H1 resta «Bartender per …», che è anche ciò che il footer accorcia
+  nelle etichette («Matrimoni», «Diciottesimi»). In inglese «bartender», mai
+  «cocktail bar» (che indica un locale).
+- **Template**: `%s | Cordiale`. «Roma» è già nel testo dei title.
+- **Lunghezze**: title fino a circa 60 caratteri con il marchio; description
+  tra 120 e 155, vera, con un invito all'azione. `npm run seo:check` le
+  controlla.
+- **Keyword principale** nel title, nell'H1 in forma naturale, nelle prime
+  righe e in un H2 se ha senso. Le varianti si inseriscono da sole scrivendo in
+  italiano decente. **Mai** keyword negli `alt` al posto della descrizione.
+- **Dove si cambiano**:
+  - pagine del codice (servizio, carta, FAQ, preventivo, collaboriamo, chi
+    sono, journal): testi predefiniti nel codice, sostituibili dal pannello in
+    *Pagine → la pagina → SEO e indirizzo*, lingua per lingua (valgono appena
+    salvi);
+  - home: *Testi e contatti → SEO* (title e description predefiniti);
+  - pagine evento: *Pagine SEO* (campi «Title SEO» e «Meta description»);
+  - articoli: *Journal*.
+
+## 5.4 Perché cinque pagine evento e non venti
 
 **Legittimo**: una pagina per tipo di evento, perché il contenuto è davvero
-diverso. La pagina matrimoni parla di coordinamento con il catering e di
-timeline; quella dei diciottesimi parla di servizio responsabile e di genitori;
-quella delle lauree parla di una festa in due tempi. Sono problemi diversi,
-risposte diverse, foto diverse.
+diverso. Ogni pagina ha sezioni proprie, domande proprie (marcate solo lì) e
+link agli articoli e alle feste affini.
 
-**Non legittimo**: `/cocktail-bar-parioli`, `/cocktail-bar-eur`,
-`/cocktail-bar-trastevere`. Sarebbero la stessa pagina con un quartiere
-sostituito. Google le riconosce come doorway pages, e nel migliore dei casi le
-ignora.
+**Non legittimo**: `/barman-parioli`, `/barman-eur`, `/barman-frascati`.
+Sarebbero la stessa pagina con un nome cambiato: Google le tratta come doorway
+pages, e nel migliore dei casi le ignora.
 
-La copertura geografica si ottiene diversamente: **il campo zona nel
-configuratore**, la menzione delle zone nel corpo della landing "barman a
-domicilio" e — soprattutto — **Google Business Profile** (vedi `08`).
+Una pagina evento nuova (feste in villa, addii al nubilato, Natale in casa)
+si apre dal pannello solo se il servizio esiste davvero e c'è materiale vero
+per una pagina diversa dalle altre. Spesso basta una sezione in una pagina
+esistente.
 
-Le landing sono righe della tabella `landing_pages`, quindi aggiungerne una è
-un'operazione da pannello. **Prima di farlo**, il criterio è: *ho almeno 400
-parole di contenuto vero, specifico e non riciclato?* Se no, meglio un
-paragrafo dentro una pagina esistente.
+## 5.5 Implementazione tecnica
 
-## 5.4 Implementazione tecnica
+**URL e redirect** — slug localizzati in `src/lib/routes.ts`; landing e
+articoli portano i propri slug nel database. Le pagine consolidate sono in
+`src/lib/consolidated.ts` e reindirizzano con un 308, in un solo salto
+(`next.config.ts`). `/IT/...` diventa `/it/...` (308). La radice `/` resta un
+307 negoziato sulla lingua, con `Vary: Accept-Language`: Googlebot, che non
+manda la lingua, finisce su `/it`.
 
-Tutto già in funzione nel codice.
+**Canonical e hreflang** — `buildMetadata` in `src/lib/seo.ts`: canonical
+assoluto e autoreferenziale; hreflang `it`, `en` e `x-default` (sull'italiano),
+generati da **una sola funzione** (`languageAlternates`) per la pagina e per la
+sitemap. Una pagina con canonical personalizzato o `noindex` non dichiara
+hreflang ed esce dalla sitemap. Il layout non dichiara nulla di suo: 404,
+errori e anteprime non hanno né canonical né hreflang. `<html lang>` resta
+`it-IT` / `en-GB`.
 
-**URL** — puliti, in italiano per `/it`, in inglese per `/en`, senza date né
-parametri. La mappa è in `src/lib/routes.ts`; le landing e gli articoli portano
-i propri slug nel database.
+**Sitemap** — solo URL canonici e indicizzabili; `lastmod` vero: `updated_at`
+per landing e articoli (aggiornato a ogni salvataggio), la data delle
+impostazioni che alimentano la pagina per le rotte del codice, altrimenti
+niente. Niente `priority` e `changefreq`, che Google ignora.
 
-**Title e meta description** — per pagina, editabili dal pannello. Template dei
-title: `%s | Cordiale Roma`.
+**robots.txt** — `Allow: /`, `Disallow: /admin` e `/api`, la riga `Sitemap`.
+Blocca tutto se `SITE_URL` contiene `localhost` (voluto).
 
-**Canonical e hreflang** — generati da `src/lib/seo.ts` per ogni pagina, con
-`x-default` sull'italiano. Ogni pagina italiana punta alla propria gemella
-inglese e viceversa: è il requisito su cui la maggior parte dei siti bilingue
-sbaglia.
+**Dati strutturati** — un grafo con `@id` stabili:
 
-**Dati strutturati** (`JSON-LD`):
-- `LocalBusiness` + `BarOrPub` con `areaServed` — **senza indirizzo**: è un
-  servizio che si sposta, e pubblicare l'indirizzo di casa sarebbe sbagliato sia
-  per Google sia per la privacy del titolare
-- `WebSite` a livello di sito
-- `Service` con `OfferCatalog` sui pacchetti (home, pacchetti, landing) — solo
-  per le formule attive: finché non ce ne sono, il `Service` esce senza
-  offerte e senza `priceRange`
-- `FAQPage` dove ci sono FAQ reali — è lo schema che più spesso produce rich
-  result su questo tipo di query
-- `BreadcrumbList` su landing e articoli
-- `Article` sugli articoli del journal
+| Dove | Tipi |
+| --- | --- |
+| Ogni pagina (layout) | `WebSite` (#website), `LocalBusiness` (#business), `Person` (#samuele) |
+| Home, servizio, pagine evento | `Service` |
+| Pagine evento | `FAQPage` con le domande della festa |
+| Pagina FAQ | `FAQPage` con le domande generali e sui prezzi |
+| Chi sono | `AboutPage` |
+| Articoli | `BlogPosting` (autore la persona, `dateModified` reale) |
+| Tutte le pagine interne | `BreadcrumbList` |
 
-**Sitemap** (`/sitemap.xml`) — generata dal database, include entrambe le
-lingue con i rispettivi `alternates`, ed **esclude** la pagina di ringraziamento
-e le legali.
+`LocalBusiness` senza indirizzo (è un servizio che si sposta) e quindi senza
+rich result: serve a dire chi è e dove lavora. Telefono, email, profili e foto
+solo quando sono veri. Mai `AggregateRating` o `Review`. Ogni domanda è
+marcata **una sola volta** in tutto il sito; i rich result FAQ oggi sono
+riservati a siti governativi e sanitari.
 
-**robots.txt** — generato. Blocca `/admin` e `/api`. **Finché `SITE_URL`
-contiene `localhost`, blocca tutto**: una installazione di prova non finisce
-indicizzata per distrazione.
+**Galleria** — fuori dall'indice finché non ha foto vere: l'interruttore è in
+*Pagine → Galleria → SEO e indirizzo → Escludi dai motori di ricerca*.
 
-**Open Graph e Twitter Card** — su ogni pagina, con l'immagine di anteprima
-configurabile. Da preparare a 1200×630 esatti.
+**Verifica** — `npm run seo:check` controlla tutto questo pagina per pagina
+(vedi il README, *Manutenzione periodica*).
 
-## 5.5 Cosa fare dopo il lancio
+## 5.6 Cosa fare dopo il lancio
 
-In ordine, perché l'ordine conta.
+L'elenco completo, in ordine di impatto, è nel §11 di
+[`15-seo-audit-e-report.md`](15-seo-audit-e-report.md). In breve: contatti
+veri nel pannello; Search Console (sitemap, Controllo URL, richiesta di
+indicizzazione); la questione della scheda Google
+([`08`](08-google-business-profile.md), §8.1); foto vere; prezzi; prime
+recensioni; profili sulle piattaforme che compaiono nei risultati; un articolo
+al mese, non uno a settimana.
 
-1. **Google Search Console** — verificare il dominio (record DNS TXT, che con
-   Cloudflare è immediato), inviare la sitemap, controllare la copertura dopo
-   una settimana.
-2. **Google Business Profile** — vedi `docs/08`. Per un'attività locale di
-   servizio vale più di qualsiasi ottimizzazione on-page.
-3. **Foto vere** — le pagine con immagini reali si posizionano meglio, non per
-   magia ma perché la gente ci resta sopra.
-4. **Prime recensioni** — su Google Business Profile prima ancora che sul sito.
-5. **Backlink locali, pochi e veri** — location con cui si lavora, wedding
-   planner, l'associazione di categoria, un articolo su un blog locale di
-   eventi. **Non comprare pacchetti di link**: su un dominio nuovo è il modo più
-   rapido per farsi male.
-6. **Un articolo al mese, non uno a settimana.** Meglio tre articoli che
-   rispondono davvero a una domanda che dodici riscaldati.
+## 5.7 Errori da non fare
 
-## 5.6 Errori da non fare
-
-- Aprire pagine per quartiere (vedi § 5.3).
-- Tradurre l'inglese con un traduttore automatico: il testo inglese di questo
-  sito è scritto, non tradotto, e va mantenuto così.
-- Inserire le parole chiave nell'`alt` delle immagini al posto della
-  descrizione reale. L'`alt` serve a chi non vede la foto.
-- Cambiare gli slug dopo il lancio senza redirect: si perde tutto quello che si
-  è costruito.
-- Inseguire "barman Roma" al singolare come query primaria: è dominata dalle
-  offerte di lavoro, non dai servizi.
+- Aprire pagine per quartiere o comune (§5.4).
+- Riattivare dal pannello la landing «barman a domicilio»: il suo indirizzo
+  reindirizza alla home, e il sito la tiene comunque fuori da sitemap e menu.
+- Marcare la stessa domanda su più pagine.
+- Tradurre l'inglese con un traduttore automatico: è scritto, non tradotto.
+- Mettere parole chiave negli `alt` o nel nome dell'attività sulle piattaforme.
+- Cambiare gli slug senza redirect.
+- Comprare link o pacchetti di recensioni.

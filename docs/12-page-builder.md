@@ -157,7 +157,11 @@ nell'editor.
 Home, Pacchetti, Cocktail e le altre continuano a essere generate dal codice.
 Compaiono comunque in `/admin/pagine` e puoi:
 
-- modificarne la **SEO** subito, senza altro;
+- modificarne la **SEO** subito, senza altro: titolo e descrizione per Google,
+  titolo, descrizione e immagine per i social, canonical ed «Escludi dai motori
+  di ricerca» valgono **appena salvi**, senza pubblicare (queste pagine non hanno
+  sezioni da pubblicare), lingua per lingua. Un campo lasciato vuoto tiene il
+  testo predefinito scritto nel codice;
 - ricostruirle col Page Builder, con **Affida questa pagina al Page Builder**.
 
 Prima di affidarla devi aggiungerci almeno una sezione, e puoi sempre tornare
@@ -207,3 +211,9 @@ immagini caricate.
 - **Non c'è un editor visuale in-place.** Modifichi in un pannello e guardi il
   risultato in anteprima. È una scelta: un editor che si modifica “sulla pagina”
   è anche un editor che può rompere la pagina.
+- **Affidare al Page Builder una pagina del codice oggi non cambia il sito.**
+  Verificato il 29 novembre 2026: l'indirizzo viene risolto prima come pagina
+  del codice, e la versione costruita nel pannello non viene mai mostrata (si
+  vede solo in anteprima). Correggerlo cambierebbe le pagine pubblicate di chi
+  ha già premuto il pulsante, quindi è rimasto com'è in attesa di una decisione
+  (`15-seo-audit-e-report.md`, N6).

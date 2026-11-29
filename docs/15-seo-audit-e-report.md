@@ -3,14 +3,27 @@
 Lavoro fatto sul branch `ccr-0e2fc5c7-h9xvex` a partire dal prompt
 [`14-prompt-seo.md`](14-prompt-seo.md), il 29 novembre 2026.
 
-- **Stato del documento**: audit e piano (§1–§5) scritti **prima** di toccare il
-  codice. Il report finale (§6 in poi) si completa man mano che gli interventi
-  vengono implementati e verificati.
+- **Stato del documento**: completo. Audit e piano (§1–§4) sono stati scritti
+  **prima** di toccare il codice (commit `b506a21`) e lasciati com'erano; il
+  report finale va dal §5 al §15, la sintesi è qui sotto.
 - **Fonti**: lettura del codice; sito locale avviato con PostgreSQL e dati di
   seed; sito online letto **solo con richieste GET**, con lo user agent di
   Googlebot smartphone e con quello di un browser.
 - **Nessuna promessa di posizionamento.** Questo documento descrive cosa rende il
   sito più facile da capire e da indicizzare per Google, non dove comparirà.
+
+## 0. Sintesi
+
+1. **Segnali tecnici coerenti**: hreflang `it`/`en`/`x-default` identici nella pagina e nella sitemap; canonical puliti, e nessuno sulle 404; sitemap con i soli URL indicizzabili e `lastmod` veri; robots.txt senza righe inutili; favicon; `/IT` e `Vary` sistemati.
+2. **Dati strutturati** riscritti come un grafo (sito, attività, Samuele; servizio, articoli, breadcrumb): niente `BarOrPub`, niente segnaposto, e ogni domanda è marcata una volta sola in tutto il sito.
+3. **Architettura**: la pagina «barman a domicilio» è confluita nella home (redirect 308 a un salto). Ogni pagina ha un title suo: «barman» nel title, «bartender» nell'H1, template `| Cordiale`. La scheda SEO del pannello per le pagine del codice, che prima il sito ignorava, ora funziona.
+4. **Contenuti**: le cinque pagine evento sono più complete, diverse fra loro e hanno domande proprie. La pagina del servizio dice cosa oggi non è incluso e dove lavori. Gli articoli hanno link nel testo e conti dichiarati. Tutto con i soli fatti di `docs/13`.
+5. **In produzione** i testi arrivano con `content.update.v4`: confronto a tre, nessuna cancellazione, ripristinabile. È stato provato su una copia del database di produzione con modifiche fatte "dal proprietario".
+6. **Due difetti preesistenti corretti** strada facendo: la provenienza delle richieste, che perdeva gli UTM se il visitatore non arrivava direttamente sul modulo, e l'immagine social stock rimasta nel database.
+7. **Verificato**: typecheck, lint e build passano. Il nuovo `npm run seo:check` passa dai 239 problemi di partenza a zero. Modulo, pannello e interfaccia funzionano; design e prestazioni sono invariati (§9).
+8. **Da sapere subito**: per le regole attuali di Google un'attività legata all'alcol non può avere una scheda come attività a domicilio senza una sede aperta al pubblico. La scheda Google Business Profile va chiarita con Google prima di crearla ([`08`](08-google-business-profile.md), §8.1).
+9. **Resta al proprietario**: contatti veri, Search Console, deploy, foto vere, prezzi, zone, prime recensioni, controlli Cloudflare, decisione sul dominio (§11).
+10. **Nessuna garanzia di posizionamento**. Per un dominio giovane, sulle ricerche competitive, i tempi si misurano in mesi (§15).
 
 ---
 
@@ -26,8 +39,8 @@ ne dipende; dove una decisione aveva un *default*, è applicato e segnalato.
 | 1 | **Contatti veri**: telefono (+39…), numero WhatsApp, email (meglio sul dominio del sito), profili Instagram, TikTok, Facebook. | NAP, link `tel:`/`wa.me`/`mailto:`, `telephone`/`email`/`sameAs` nel JSON-LD, Google Business Profile. Il codice li mostra da solo appena li inserisci in *Testi e contatti*. |
 | 2 | **Zone**: comuni e quartieri serviti davvero, trasferta, distanza massima. | La sezione «Dove lavoro» della pagina del servizio e `areaServed` oltre a «Roma» e «Città metropolitana». |
 | 3 | **Prezzi**: fasce o «a partire da», cosa è incluso, minimo di ospiti, acconto. | Le cifre nell'articolo sui costi, `priceRange` e `offers` nel JSON-LD. Senza prezzi nessun numero compare. |
-| 4 | **Google Business Profile**: esiste? Account, categoria, stato della verifica. | La procedura del §11 e della `docs/08`. |
-| 5 | **Search Console**: esportazione di *Prestazioni* (query e pagine) e del report *Pagine*, *Statistiche di scansione*, esito del *Controllo URL* delle pagine principali. | Confermare o rivedere il consolidamento della landing «barman a domicilio» (§5, A7) e misurare i KPI. |
+| 4 | **Google Business Profile**: esiste? Account, categoria, stato della verifica. E soprattutto: Google la ammette per un'attività che serve alcol senza una sede aperta al pubblico? Le regole attuali dicono di no (verificato durante il lavoro: `docs/08`, §8.1). | Se e come aprire la scheda (§11.3). |
+| 5 | **Search Console**: esportazione di *Prestazioni* (query e pagine) e del report *Pagine*, *Statistiche di scansione*, esito del *Controllo URL* delle pagine principali. | Confermare o rivedere il consolidamento della landing «barman a domicilio» (§4, A7) e misurare i KPI. |
 
 ### Migliorano il lavoro
 
@@ -322,4 +335,747 @@ canonical e sitemap (A1–A4, A11–A12); dati strutturati e FAQ (A5–A6);
 architettura, metadata e `content.update.v4` (A7–A10, B1–B7); strumento di
 verifica (C1); report e documentazione.
 
-<!-- Il report finale continua dal §5 in poi. -->
+---
+
+# Report finale
+
+## 5. Modifiche, per area e per commit
+
+Tutti i commit sono sul branch `ccr-0e2fc5c7-h9xvex`, in avanti rispetto al
+branch di produzione `claude/private-cocktail-bar-roma-3my869` (fast-forward
+possibile: storia lineare, nessuna riscrittura).
+
+| Commit | Area | Cosa | Perché |
+|---|---|---|---|
+| `b506a21` | Audit | Questo documento, §1–§4, prima di toccare il codice | Sequenza richiesta |
+| `91b8491` | Tecnica (A1–A4, A10–A12) | Una funzione per gli hreflang `it`/`en`/`x-default` in pagina e sitemap; layout senza alternates; sitemap con soli URL indicizzabili e `lastmod` vero (migrazione additiva `updated_at` su `landing_pages` e `posts`); `og:image` con dimensioni lette dal file; robots.txt senza `Host:`; `/IT` → 308; `Vary: Accept-Language`; `favicon.ico` | T1, T2, T5, T7, T8, T9, T11, N4, N5 |
+| `7ff467e` | Dati strutturati e FAQ (A5–A6) | Grafo `WebSite`/`LocalBusiness`/`Person` con `@id` stabili; `Service`, `AboutPage`, `BlogPosting`, `BreadcrumbList`; `knowsAbout` con argomenti; FAQ marcate una volta sola; campo «Argomenti che conosci» e nuovo campo «nome» nel pannello | T3, T4 |
+| `64dd04a` | Architettura (A7–A9) | Landing «barman a domicilio» consolidata nella home con redirect 308 (`src/lib/consolidated.ts`, `next.config.ts`); title e description propri per le rotte del codice; la scheda SEO delle pagine del codice letta dal sito; galleria `noindex` sulle installazioni nuove | C1, C2, C8, N2, B6 |
+| `65f64b6` | Contenuti (B1–B5, B7) | Pagine evento, 16 domande per festa, pagina del servizio, articoli, home, carta, preventivo, collaboriamo, journal | C2, C5, C6, C7 (in parte) |
+| `0e66b23` | `content.update.v4` | Il passaggio che porta tutto questo nel database di produzione, con i valori di partenza in `scripts/content/seo-v4-baseline.json` | Regola del §1 del prompt |
+| `66dc2b1` | Verifica (C1) | `scripts/seo-check.ts`, `npm run seo:check`, anche nel container; README | §8.10 del prompt |
+| `39ad684` | Correzione | `--force` riaccende le domande per festa spente da un `--restore` | Trovato nella simulazione §9.4 |
+| `4cbafb6` | Correzione | La provenienza delle richieste parte dalla prima pagina della visita | Trovato nei test del modulo §9.5 |
+| (ultimo) | Documentazione | Questo report, `05-seo.md`, `08-google-business-profile.md`, allineamenti in `12` e `13` | §12 del prompt |
+
+File principali toccati: `src/lib/seo.ts`, `src/app/sitemap.ts`,
+`src/app/robots.ts`, `src/app/[locale]/layout.tsx`,
+`src/app/[locale]/[[...slug]]/page.tsx`, `src/middleware.ts`,
+`next.config.ts`, `src/lib/consolidated.ts`, `src/lib/queries.ts`,
+`src/lib/cms.ts`, `src/lib/media-files.ts`, `src/db/schema.ts` + `drizzle/0004`,
+le pagine in `src/components/pages/`, `src/components/site/SiteShell.tsx`, il
+pannello (`cms-actions.ts`, `PageWorkspace.tsx`, `settings-groups.ts`),
+`src/content/*.ts`, `scripts/content-update.ts`, `scripts/seo-check.ts`,
+`scripts/seed.ts`. Nessuna libreria, font o script nuovo nel sito; nessuna
+modifica a CSP, HSTS, autenticazione, cookie, rate limit, Turnstile, upload.
+
+---
+
+## 6. Mappa keyword → URL definitiva
+
+Strategia, varianti e parole da non inseguire sono in
+[`05-seo.md`](05-seo.md), §5.2. Qui i title definitivi (con il template
+`| Cordiale`, misurati in caratteri).
+
+| URL IT | Keyword principale | Title IT | URL EN | Title EN |
+|---|---|---|---|---|
+| `/it` | barman a domicilio Roma | Barman e cocktail bar a domicilio a Roma \| Cordiale (51) | `/en` | Private bartender & mobile cocktail bar in Rome \| Cordiale (58) |
+| `/it/pacchetti` | servizio barman a domicilio | Come funziona il servizio di barman a domicilio \| Cordiale (58) | `/en/packages` | How my private bartender service works \| Cordiale (49) |
+| `/it/cocktail-bar-feste-private-roma` | barman per feste private Roma | Barman per feste private e compleanni a Roma \| Cordiale (55) | `/en/private-party-cocktail-bar-rome` | Bartender for private parties in Rome \| Cordiale (48) |
+| `/it/cocktail-bar-matrimonio-roma` | barman per matrimonio Roma | Barman per matrimoni a Roma \| Cordiale (38) | `/en/wedding-cocktail-bar-rome` | Wedding bartender in Rome \| Cordiale (36) |
+| `/it/cocktail-bar-18-anni-roma` | barman per festa di 18 anni Roma | Barman per feste di 18 anni a Roma \| Cordiale (45) | `/en/18th-birthday-cocktail-bar-rome` | Bartender for 18th birthday parties in Rome \| Cordiale (54) |
+| `/it/cocktail-bar-laurea-roma` | barman per festa di laurea Roma | Barman per feste di laurea a Roma \| Cordiale (44) | `/en/graduation-party-cocktail-bar-rome` | Bartender for graduation parties in Rome \| Cordiale (51) |
+| `/it/cocktail-bar-eventi-aziendali-roma` | barman per eventi aziendali Roma | Barman per eventi aziendali a Roma \| Cordiale (45) | `/en/corporate-cocktail-bar-rome` | Bartender for corporate events in Rome \| Cordiale (49) |
+| `/it/cocktail` | cocktail per feste | Cocktail per feste: classici e analcolici \| Cordiale (52) | `/en/cocktails` | Party cocktails: classics and alcohol-free \| Cordiale (53) |
+| `/it/chi-siamo` | Samuele, bartender | Sono Samuele, bartender a domicilio a Roma \| Cordiale (53) | `/en/about` | I’m Samuele, a private bartender in Rome \| Cordiale (51) |
+| `/it/domande-frequenti` | domande sul barman a domicilio | Barman a domicilio: le domande frequenti \| Cordiale (51) | `/en/faq` | Private bartender: frequently asked questions \| Cordiale (56) |
+| `/it/richiedi-preventivo` | preventivo barman a domicilio | Preventivo gratuito per un barman a domicilio \| Cordiale (56) | `/en/request-a-quote` | Free quote for a private bartender in Rome \| Cordiale (53) |
+| `/it/collaboriamo` | barman per location ed eventi Roma | Barman per location, planner e catering a Roma \| Cordiale (57) | `/en/partners` | Bartender for venues and planners in Rome \| Cordiale (52) |
+| `/it/journal` | — | Journal: consigli per il bar della tua festa \| Cordiale (55) | `/en/journal` | Journal: practical notes for a party bar \| Cordiale (51) |
+| `/it/journal/quanto-costa-…` | quanto costa un barman a domicilio | Quanto costa un barman a domicilio a Roma \| Cordiale (52) | `/en/journal/what-a-private-…` | What a private bartender costs in Rome \| Cordiale (49) |
+| `/it/journal/quanti-cocktail-…` | quanti cocktail / quanto ghiaccio | Quanti cocktail e quanto ghiaccio per una festa \| Cordiale (58) | `/en/journal/how-many-…` | How many cocktails and how much ice for a party \| Cordiale (58) |
+| `/it/journal/organizzare-open-bar-in-casa` | open bar a domicilio | Open bar a domicilio: come organizzarlo in casa \| Cordiale (58) | `/en/journal/how-to-run-…` | How to run an open bar at home \| Cordiale (41) |
+
+Description: tutte tra 136 e 155 caratteri, uniche, con un invito
+all'azione. Il descrittore «Bartender privato · Roma e provincia» (occhiello
+dell'H1) **non** è cambiato: la proposta «Bartender a domicilio» aspetta il tuo
+ok (§1, domanda 15).
+
+---
+
+## 7. Contenuti
+
+### Parole e link, prima e dopo
+
+Parole = testo dentro `<main>`, comprese le domande e il blocco finale di
+contatto. «Link» = link interni nel contenuto, esclusi i pulsanti del
+preventivo. «FAQ marcate» = domande con markup `FAQPage` sulla pagina. Prima:
+sito online; dopo: sito locale aggiornato.
+
+| Pagina (IT) | Parole prima | Parole dopo | Link prima | Link dopo | FAQ marcate prima | dopo |
+|---|---|---|---|---|---|---|
+| `/it` | 676 | 682 | 11 | 10 | 0 | 0 |
+| `/it/pacchetti` | 212 | 311 | 1 | 7 | 0 | 0 |
+| `/it/domande-frequenti` | 229 | 771 | 0 | 5 | 8 | 8 |
+| `/it/cocktail-bar-feste-private-roma` | 292 | 452 | 1 | 8 | 4 (duplicate) | 3 (proprie) |
+| `/it/cocktail-bar-matrimonio-roma` | 276 | 472 | 1 | 5 | 4 (duplicate) | 4 (proprie) |
+| `/it/cocktail-bar-18-anni-roma` | 271 | 368 | 1 | 5 | 4 (duplicate) | 3 (proprie) |
+| `/it/cocktail-bar-laurea-roma` | 245 | 377 | 1 | 6 | 4 (duplicate) | 3 (proprie) |
+| `/it/cocktail-bar-eventi-aziendali-roma` | 235 | 305 | 1 | 4 | 4 (duplicate) | 3 (proprie) |
+| `/it/journal/quanto-costa-…` | 339 | 466 | 3 | 4 | 0 | 0 |
+| `/it/journal/quanti-cocktail-…` | 386 | 528 | 3 | 5 | 0 | 0 |
+| `/it/journal/organizzare-open-bar-in-casa` | 383 | 460 | 3 | 6 | 0 | 0 |
+| `/it/collaboriamo` | 92 | 110 | 0 | 0 | 0 | 0 |
+| `/it/richiedi-preventivo` | 160 | 183 | 0 | 0 | 0 | 0 |
+| `/it/journal` | 183 | 218 | 3 | 3 | 0 | 0 |
+
+L'inglese ha numeri simili (per esempio `/en/wedding-cocktail-bar-rome` da 319
+a 514 parole, `/en/faq` da 286 a 880).
+
+### Cosa è cambiato, pagina per pagina
+
+- **Home**: title, description e primo paragrafo su «a domicilio»; struttura in
+  cinque capitoli e design invariati.
+- **Servizio (`/pacchetti`)**: nuove sezioni «Cosa oggi non è incluso»
+  (bancone, vetro, fattura, secondo bartender, detti senza imbarazzo) e «Dove
+  lavoro» con il link a ogni festa; link all'articolo sui costi sotto «Quanto
+  costa».
+- **Feste private**: compleanni (si parte da cosa beve il festeggiato), casa,
+  terrazza e giardino (dove mettere il tavolo, il ghiaccio d'estate).
+- **Matrimoni**: cosa porto e cosa no (niente bancone mobile, bicchieri
+  monouso, il vetro va chiesto a location o catering), la carta degli sposi,
+  quando scrivere (i periodi a terra si sanno mesi prima).
+- **Diciottesimi**: gli analcolici, preparati con la stessa cura; cosa serve
+  sapere prima (quanti hanno già 18 anni); la regola sui minorenni resta.
+- **Lauree**: brindisi e serata con quantità diverse, quando scrivere rispetto
+  alle sessioni, data non ancora sicura.
+- **Eventi aziendali**: la fattura detta chiaramente (oggi no). Pagina tenuta
+  snella, come chiedeva il prompt finché la fattura non c'è.
+- **Domande per festa**: 16 nuove (feste private 3, matrimoni 4, diciottesimi
+  3, lauree 3, aziendali 3), marcate sulla pagina della festa e mostrate anche
+  nella pagina FAQ, senza markup, con il link alla festa.
+- **Articoli**: costi (cosa oggi non è compreso, perché non c'è un prezzo
+  fisso, nessuna cifra), quantità (ipotesi dichiarate e conti per 20, 30 e 50
+  persone), open bar (link a carta, conti, servizio, feste private).
+- **Carta, preventivo, collaboriamo, journal**: introduzioni più chiare (il
+  preventivo spiega cosa succede dopo l'invio senza promettere tempi;
+  collaboriamo nomina location, planner e catering e la nota sulla fattura).
+
+### Link interni aggiunti
+
+- Pagine evento → 2–4 link nel testo (articoli, carta, FAQ, servizio) + la riga
+  «Altre occasioni» con 2–3 feste affini.
+- Servizio → le cinque feste e l'articolo sui costi.
+- Articoli → 3–4 link nel testo verso servizio, feste e modulo, con parole
+  diverse ogni volta.
+- Pagina FAQ → ogni festa, sotto le sue domande.
+
+### Cosa servirebbe per arrivare alle lunghezze indicative
+
+Le pagine evento hanno 300–500 parole di testo (sotto le 600–900 indicative):
+non ho riempito con testo generico. Con queste informazioni si possono
+completare con contenuto vero: ospiti massimi da solo, durata tipica, cosa
+serve sul posto (corrente, acqua), fine serata, anticipo consigliato, la carta
+vera e gli analcolici, i periodi a Roma, foto vere (§1, domande 7–11).
+
+---
+
+## 8. Dati strutturati
+
+| Pagina | Tipi |
+|---|---|
+| Tutte (dal layout, un solo `@graph`) | `WebSite` `#website`, `LocalBusiness` `#business`, `Person` `#samuele` |
+| Home | + `Service` |
+| Servizio | + `Service`, `BreadcrumbList` |
+| Pagine evento | + `Service`, `FAQPage` (domande della festa), `BreadcrumbList` |
+| Pagina FAQ | + `FAQPage` (domande generali e sui prezzi), `BreadcrumbList` |
+| Chi sono | + `AboutPage` (`mainEntity` → `#samuele`), `BreadcrumbList` |
+| Articoli | + `BlogPosting`, `BreadcrumbList` |
+| Carta, collaboriamo, preventivo, journal, pagine del builder | + `BreadcrumbList` |
+
+Senza `address` l'attività **non è idonea ai rich result di LocalBusiness**:
+va bene così, il markup serve a far capire a Google chi è e dove lavora.
+Telefono, email, `sameAs` e immagini compaiono da soli quando nel pannello ci
+sono valori veri (le foto: solo upload non segnati come temporanei). Nessun
+`AggregateRating` o `Review`. Gli ID Wikidata di Roma (Q220) e della Città
+metropolitana (Q18288160) sono stati verificati su Wikidata.
+
+**Home** (`/it`, con l'URL di produzione):
+
+```json
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": "https://cordiale.susyy.org/it#service",
+    "name": "Bartender a domicilio a Roma e provincia",
+    "description": "Barman a domicilio a Roma e provincia: sono Samuele, bartender da quando avevo 16 anni. Porto attrezzi, ghiaccio e bottiglie. Preventivo gratuito.",
+    "url": "https://cordiale.susyy.org/it",
+    "serviceType": "Servizio di bartender a domicilio",
+    "provider": { "@id": "https://cordiale.susyy.org/#business" },
+    "areaServed": [
+      { "@type": "City", "name": "Roma", "sameAs": "https://www.wikidata.org/wiki/Q220" },
+      { "@type": "AdministrativeArea", "name": "Città metropolitana di Roma Capitale", "sameAs": "https://www.wikidata.org/wiki/Q18288160" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://cordiale.susyy.org/#website",
+        "name": "Cordiale",
+        "url": "https://cordiale.susyy.org/it",
+        "inLanguage": ["it", "en"],
+        "publisher": { "@id": "https://cordiale.susyy.org/#business" }
+      },
+      {
+        "@type": "LocalBusiness",
+        "@id": "https://cordiale.susyy.org/#business",
+        "name": "Cordiale",
+        "url": "https://cordiale.susyy.org/it",
+        "description": "Barman a domicilio a Roma e provincia: sono Samuele, bartender da quando avevo 16 anni. Porto attrezzi, ghiaccio e bottiglie. Preventivo gratuito.",
+        "logo": { "@type": "ImageObject", "url": "https://cordiale.susyy.org/apple-icon.png", "width": 180, "height": 180 },
+        "areaServed": [
+          { "@type": "City", "name": "Roma", "sameAs": "https://www.wikidata.org/wiki/Q220" },
+          { "@type": "AdministrativeArea", "name": "Città metropolitana di Roma Capitale", "sameAs": "https://www.wikidata.org/wiki/Q18288160" }
+        ],
+        "currenciesAccepted": "EUR",
+        "founder": { "@id": "https://cordiale.susyy.org/#samuele" },
+        "knowsAbout": ["cocktail classici", "cocktail sour", "drink analcolici", "mixology", "servizio bar per feste ed eventi"]
+      },
+      {
+        "@type": "Person",
+        "@id": "https://cordiale.susyy.org/#samuele",
+        "name": "Samuele",
+        "jobTitle": "Bartender",
+        "worksFor": { "@id": "https://cordiale.susyy.org/#business" },
+        "url": "https://cordiale.susyy.org/it/chi-siamo"
+      }
+    ]
+  }
+]
+```
+
+**Pagina evento** (`/it/cocktail-bar-matrimonio-roma`, oltre al grafo del
+sito):
+
+```json
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": "https://cordiale.susyy.org/it/cocktail-bar-matrimonio-roma#service",
+    "name": "Bartender per matrimoni a Roma",
+    "description": "Barman per il tuo matrimonio a Roma e provincia: aperitivo e dopocena, d’accordo con catering, location e wedding planner. Preventivo gratuito.",
+    "url": "https://cordiale.susyy.org/it/cocktail-bar-matrimonio-roma",
+    "serviceType": "Servizio di bartender a domicilio",
+    "provider": { "@id": "https://cordiale.susyy.org/#business" },
+    "areaServed": [
+      { "@type": "City", "name": "Roma", "sameAs": "https://www.wikidata.org/wiki/Q220" },
+      { "@type": "AdministrativeArea", "name": "Città metropolitana di Roma Capitale", "sameAs": "https://www.wikidata.org/wiki/Q18288160" }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "@id": "https://cordiale.susyy.org/it/cocktail-bar-matrimonio-roma#faq",
+    "url": "https://cordiale.susyy.org/it/cocktail-bar-matrimonio-roma",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "In quale momento del matrimonio lavori?",
+        "acceptedAnswer": { "@type": "Answer", "text": "All’aperitivo, quando arrivano gli ospiti, o dopo la cena, quando si comincia a ballare. Possiamo scegliere uno dei due, o tutti e due." }
+      },
+      {
+        "@type": "Question",
+        "name": "Ti accordi tu con catering, location e wedding planner?",
+        "acceptedAnswer": { "@type": "Answer", "text": "Sì. Prima del matrimonio mi accordo con loro su orari e spazi, così il giorno stesso nessuno deve pensare al bar." }
+      }
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://cordiale.susyy.org/it/cocktail-bar-matrimonio-roma#breadcrumb",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Cordiale", "item": "https://cordiale.susyy.org/it" },
+      { "@type": "ListItem", "position": 2, "name": "Bartender per matrimoni a Roma", "item": "https://cordiale.susyy.org/it/cocktail-bar-matrimonio-roma" }
+    ]
+  }
+]
+```
+
+(Il `FAQPage` reale contiene le quattro domande della pagina; qui due.)
+
+**Articolo** (`/it/journal/quanto-costa-cocktail-bar-a-domicilio-roma`, oltre
+al grafo del sito; le date sono quelle del database locale):
+
+```json
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "@id": "https://cordiale.susyy.org/it/journal/quanto-costa-cocktail-bar-a-domicilio-roma#article",
+    "headline": "Quanto costa un bartender a domicilio a Roma",
+    "description": "Cosa c’è dentro un preventivo, cosa sposta davvero il prezzo, cosa oggi non è compreso e le domande da fare prima di scegliere.",
+    "image": "https://cordiale.susyy.org/images/og/og-default.jpg",
+    "datePublished": "2026-11-29T13:24:00.000Z",
+    "dateModified": "2026-11-29T14:25:20.919Z",
+    "inLanguage": "it",
+    "author": {
+      "@type": "Person",
+      "@id": "https://cordiale.susyy.org/#samuele",
+      "name": "Samuele",
+      "url": "https://cordiale.susyy.org/it/chi-siamo"
+    },
+    "publisher": { "@id": "https://cordiale.susyy.org/#business" },
+    "isPartOf": { "@id": "https://cordiale.susyy.org/#website" },
+    "mainEntityOfPage": "https://cordiale.susyy.org/it/journal/quanto-costa-cocktail-bar-a-domicilio-roma"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": "https://cordiale.susyy.org/it/journal/quanto-costa-cocktail-bar-a-domicilio-roma#breadcrumb",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Cordiale", "item": "https://cordiale.susyy.org/it" },
+      { "@type": "ListItem", "position": 2, "name": "Journal", "item": "https://cordiale.susyy.org/it/journal" },
+      { "@type": "ListItem", "position": 3, "name": "Quanto costa un bartender a domicilio a Roma", "item": "https://cordiale.susyy.org/it/journal/quanto-costa-cocktail-bar-a-domicilio-roma" }
+    ]
+  }
+]
+```
+
+Dopo il deploy vanno passati dal Rich Results Test e dallo Schema Markup
+Validator (§11.2): servono URL pubblici, e qui non è stato possibile.
+
+---
+
+## 9. Test eseguiti
+
+Ambiente: questo container, Node 22, **PostgreSQL 16 installato in locale**
+(Docker non era disponibile; in produzione c'è il 17: le migrazioni sono SQL
+standard e additive). Sito avviato con `next build` + `next start`. Il sito
+online è stato letto solo con richieste GET.
+
+### 9.1 Qualità del codice
+
+`npm run typecheck`, `npm run lint` e `npm run build`: **passano** sull'ultimo
+commit (exit 0). `npm run build:scripts` compila anche `seo-check.cjs`.
+
+### 9.2 `seo:check`
+
+| Contro | Esito |
+|---|---|
+| Sito locale aggiornato (`SITE_URL` locale) | ✓ 32 pagine, 50 link interni, nessun problema (nota attesa: robots.txt blocca tutto in locale) |
+| Sito locale con `SITE_URL=https://cordiale.susyy.org` | ✓ nessun problema, nessuna nota |
+| Versione di partenza in locale | ✗ 239 problemi (hreflang, `x-default`, FAQ marcate 7 volte, `Host:`, `BarOrPub`, canonical sulla 404, title lunghi, landing consolidata non reindirizzata…) |
+| Sito online oggi, prima del deploy | ✗ 239 problemi, gli stessi; Cloudflare non ha bloccato la verifica |
+
+### 9.3 HTML per Googlebot
+
+- Con lo user agent di Googlebot smartphone e **JavaScript disattivato**, su
+  nove pagine (home IT/EN, servizio, matrimoni, 18 anni EN, articolo, FAQ,
+  preventivo, chi sono): testo del `<main>` identico a quello con JavaScript,
+  un H1, description e canonical nel `<head>`, JSON-LD presente, domande in
+  `<details>` già nell'HTML.
+- Il comportamento dei metadata in streaming di Next 15.5 non è cambiato:
+  title, description, canonical e hreflang restano nel `<head>` sia per
+  Googlebot sia per un browser.
+- URL consolidate: `/it/barman-a-domicilio-roma` → **308** `/it`, anche con
+  UTM e senza prefisso di lingua; con la barra finale sono due salti (prima la
+  barra, poi il redirect), accettabile perché Google conosce solo l'URL senza
+  barra. Nessun link interno verso gli indirizzi vecchi (lo controlla
+  `seo:check`).
+- 404: stato 404, `noindex`, nessun canonical, nessun hreflang. L'HTML resta la
+  "shell d'errore" di Next (N1): riprodotto in un'app Next 15.5 minima, non
+  dipende dal progetto.
+
+### 9.4 Passaggio dei contenuti (simulazione della produzione)
+
+Script ripetibile, su un database pulito:
+
+1. Codice del branch di produzione (`b1cb249`): migrazioni, seed, foto stock,
+   `content-update` (v2 e v3 senza modifiche).
+2. Modifiche "del proprietario": gruppo SEO salvato dal pannello con un title
+   suo e l'immagine social stock; gruppo dell'apertura salvato senza toccare il
+   sottotitolo; description della pagina matrimoni riscritta; una riga
+   aggiunta al corpo dell'articolo sull'open bar.
+3. Codice di questo branch: migrazione `0004` (additiva), `--dry`, poi
+   l'aggiornamento vero. Esito: impostazioni 5 campi, landing 21, articoli 12,
+   16 domande inserite, galleria `noindex`, landing consolidata spenta. I tre
+   campi del proprietario restano com'erano e sono **elencati** nei log
+   («lasciati come sono, perché modificati da te»).
+4. Un'altra modifica del proprietario dopo l'aggiornamento (il title di una
+   landing), poi `--restore`: 54 campi tornano come prima, le domande nuove si
+   spengono (non si cancellano), la landing torna attiva, la galleria
+   indicizzabile; il campo modificato nel frattempo resta suo ed è elencato.
+5. `--force`: riapplica, rispettando anche il nuovo campo del proprietario.
+6. Due riavvii (con `tsx` e con lo script compilato che usa il container):
+   «già aggiornati — niente da fare». Un secondo ciclo `--restore` + `--force`
+   dà lo stesso risultato; le domande restano 24, nessun duplicato.
+
+**Trovato e corretto qui**: nella prima versione, dopo `--restore` un
+`--force` lasciava spente le domande per festa (commit `39ad684`).
+
+### 9.5 Non regressione
+
+| Area | Verifica | Esito |
+|---|---|---|
+| Modulo IT | Arrivo sulla pagina matrimoni con UTM e referrer esterno → pulsante → festa precompilata → tre passaggi → conferma con codice → riga nel DB | ✓ dopo la correzione della provenienza (prima: UTM e pagina d'arrivo persi, difetto preesistente, commit `4cbafb6`) |
+| Modulo EN | `?evento=laurea&data=…&zona=roma-nord&ospiti=20-30` → tutti i campi precompilati → invio → conferma | ✓ |
+| Pannello | Login; *Testi e contatti* (salvataggio e sito aggiornato); landing (salvataggio, sito e `lastmod` aggiornati); articolo (sito e `dateModified`); FAQ; scheda SEO di una pagina del codice (title applicato subito, inglese invariato, campo svuotato → torna il predefinito); page builder: pagina nuova, sezione, pubblicazione, anteprima con sessione (404 senza), sitemap, seconda pubblicazione, ripristino di una versione come bozza, ritiro dal sito; Media: upload | ✓ 20 controlli, nessun errore JavaScript |
+| Interfaccia | Cambio lingua su landing, articolo, servizio e FAQ (pagina gemella); tema chiaro/scuro che resta dopo il ricaricamento; menu mobile (apre e chiude con Esc); barra mobile che compare scorrendo | ✓ 7 controlli |
+| Design | Screenshot a 360 e 1280 px di 19 pagine, prima e dopo (movimento ridotto per vedere tutto il contenuto) | ✓ nessun errore in console, nessuno scorrimento orizzontale; differenze solo dove volute (sezioni e testi nuovi, stessi componenti e classi) |
+| Email | Invio reale | non eseguito: SMTP non configurato qui (il sito registra comunque la richiesta) |
+| Turnstile | — | non eseguito: chiavi non configurate qui |
+
+### 9.6 Prestazioni, prima e dopo
+
+**Lighthouse 12.8.2 mobile**, stessa macchina, sito locale:
+
+| Pagina | Perf. prima → dopo | LCP prima → dopo | TBT prima → dopo | CLS |
+|---|---|---|---|---|
+| Home (3 misure ciascuna) | 93, 93, 93 → 91, 93, 93 | 3,17–3,19 s → 3,17–3,35 s | mediana 58 → 58 ms | 0 → 0 |
+| Landing matrimoni | 96 → 96 | 2,7 → 2,7 s | 90 → 110 ms | 0 → 0 |
+| Articolo costi (3 misure) | 97 → 97 | mediana 2,63 → 2,70 s | 50–97 → 53–107 ms | 0 → 0 |
+| Preventivo (3 misure) | 98 → 97 | mediana 2,59 → 2,63 s | 39–101 → 70–129 ms | 0 → 0 |
+
+**Playwright** (Pixel 7, CPU ×4, mediana di 5): LCP home 248 → 272 ms,
+landing 188 → 196 ms, articolo 188 → 192 ms, modulo 192 → 200 ms; CLS 0
+ovunque; JavaScript compresso 131 KB prima e dopo (in tutto +383 byte non
+compressi, il componente della provenienza).
+
+Lettura onesta: le differenze stanno dentro la variabilità delle misure (le
+stesse pagine, misurate più volte, oscillano di più). L'articolo ha un HTML un
+po' più lungo perché ha più testo. Nessun peggioramento strutturale: nessuna
+libreria, font o script nuovo, rendering invariato.
+
+### 9.7 Non eseguibili da qui
+
+Rich Results Test e Schema Markup Validator (servono URL pubblici aggiornati);
+PageSpeed Insights (quota dell'API esaurita: usato Lighthouse); Search
+Console, Cloudflare, VPS e Google Business Profile (nessun accesso); Docker e
+PostgreSQL 17 (sostituiti da PostgreSQL 16 locale); prove su telefoni veri.
+
+---
+
+## 10. Deploy e rollback
+
+**Prima**: leggi il §8.1 di [`08`](08-google-business-profile.md) e il §1 di
+questo documento; nessuna di queste decisioni blocca il deploy.
+
+1. **Backup** sulla VPS: `./scripts/backup.sh` (lo fa anche `update.sh`).
+2. **Porta il codice sul branch di produzione** senza riscrivere la storia:
+   il branch di lavoro è un fast-forward di `claude/private-cocktail-bar-roma-3my869`.
+   Da GitHub: apri una pull request da `ccr-0e2fc5c7-h9xvex` verso quel
+   branch e uniscila con *Rebase and merge*; oppure, da un computer con il
+   repository: `git push origin ccr-0e2fc5c7-h9xvex:claude/private-cocktail-bar-roma-3my869`.
+3. **Se vuoi vedere prima cosa cambia nei testi**: metti
+   `CONTENT_UPDATE_ON_START=false` in `.env`, aggiorna, poi
+   `docker compose exec app node dist-scripts/content-update.cjs --dry`, leggi
+   l'elenco e applica senza `--dry`. Altrimenti parte da solo all'avvio.
+4. **Aggiorna**: `./scripts/update.sh` (backup, `git pull --ff-only`,
+   build, riavvio). All'avvio il container applica la migrazione `0004`
+   (due colonne nuove con default) e `content.update.v4`.
+5. **Cosa cercare nei log**: `docker compose logs app | grep content`. Ti
+   aspetti «SEO: titoli, pagine evento, articoli e domande aggiornati: …», una
+   riga per ogni campo toccato e, se ci sono, i campi «lasciati come sono,
+   perché modificati da te»: rileggili.
+6. **Verifica**:
+   - `docker compose exec -e BASE_URL=http://127.0.0.1:3000 app node dist-scripts/seo-check.cjs`
+   - da un computer con il progetto: `BASE_URL=https://cordiale.susyy.org npm run seo:check`
+   - `curl -I https://cordiale.susyy.org/it/barman-a-domicilio-roma` → `308`,
+     `location: …/it`; `curl https://cordiale.susyy.org/robots.txt` → senza
+     `Host:`; la sitemap con 32 URL e `x-default`.
+   - poi i passi di Search Console del §11.2.
+
+**Tornare indietro**, nell'ordine:
+
+1. **Prima i testi**, con l'immagine ancora aggiornata:
+   `docker compose exec app node dist-scripts/content-update.cjs --restore`
+   (rimette i testi di prima, tranne quelli modificati nel frattempo, che
+   elenca). La versione precedente del codice non conosce questo passaggio e
+   non saprebbe annullarlo.
+2. **Poi il codice**: `git revert` dei commit (dal più recente) sul branch di
+   produzione, e di nuovo `./scripts/update.sh`. La migrazione `0004` è
+   additiva: il codice vecchio ignora le colonne nuove, non serve toccare il
+   database.
+3. **Dati**: in ogni caso c'è il backup del punto 1.
+
+---
+
+## 11. Azioni del proprietario, in ordine di impatto
+
+### 11.1 Contatti veri (NAP)
+
+In *Testi e contatti*: **Contatti** (telefono +39…, WhatsApp solo cifre,
+email, meglio sul dominio del sito), **Social** (profili veri; vuoto =
+nascosto), **Brand** (lascia «Cordiale»). Appena salvati compaiono in header,
+footer, barra mobile, pagine del preventivo, conferma e collaboriamo, con i
+link `tel:` e `wa.me` già tracciati, e nei dati strutturati. Oggi mancano:
+`PHONE_NUMBER_HERE`, `WHATSAPP_NUMBER_HERE`, `EMAIL_HERE`,
+`INSTAGRAM_URL_HERE`, `TIKTOK_URL_HERE`, e per privacy e cookie
+`LEGAL_NAME_HERE`, `ADDRESS_HERE`, `VAT_NUMBER_HERE`. Nello stesso gruppo, in
+*Chi sono*, c'è il nuovo campo con il tuo nome come vuoi che compaia a Google.
+
+### 11.2 Search Console (e Bing)
+
+1. *Sitemap*: invia di nuovo `https://cordiale.susyy.org/sitemap.xml`.
+2. *Controllo URL* → *Testa URL live*, poi *Richiedi indicizzazione*, in
+   quest'ordine (la quota giornaliera è limitata): home `/it`, `/it/pacchetti`,
+   le cinque pagine evento, `/it/journal/quanto-costa-cocktail-bar-a-domicilio-roma`,
+   poi `/en`.
+3. Aggiungi una proprietà **con prefisso URL** `https://cordiale.susyy.org/`,
+   accanto a quella di dominio, per leggere i dati del solo sito.
+4. Dopo 1–2 settimane: report *Pagine* (motivi di esclusione: «Rilevata» o
+   «Scansionata, ma attualmente non indicizzata» si sbloccano con contenuto,
+   link interni e segnali esterni, non con altre richieste), *Statistiche di
+   scansione* (stato dell'host: nessun errore di connessione o di DNS),
+   *Prestazioni* per pagina e per query.
+5. **Rich Results Test** e **Schema Markup Validator** su home, una pagina
+   evento, un articolo e la pagina FAQ: ti aspetti dati validi; nessun rich
+   result FAQ (Google li mostra solo a siti governativi e sanitari) e nessun
+   rich result LocalBusiness (manca l'indirizzo, per scelta).
+6. **Bing Webmaster Tools**: importa la proprietà da Search Console e invia la
+   sitemap.
+
+### 11.3 Google Business Profile
+
+Leggi prima il §8.1 di [`08-google-business-profile.md`](08-google-business-profile.md):
+per le regole attuali, un'attività che serve alcol senza una sede aperta al
+pubblico non è ammessa come attività a domicilio. Chiedi a Google prima di
+creare la scheda. Se è ammessa, lì trovi la procedura completa (tipo,
+indirizzo nascosto, 20 aree, nome, categoria, descrizione già pronta, servizi,
+verifica, recensioni) e poi Bing Places e Apple Business Connect.
+
+### 11.4 Citazioni, profili e collaborazioni
+
+Una azione a settimana, la qualità prima della quantità. Niente link
+comprati, reti di siti o scambi di link in massa.
+
+| Dove | Perché | Cosa pubblicare | Chi |
+|---|---|---|---|
+| Instagram | Il canale dove arriva la maggior parte delle persone | Bio con il link alla home e gli UTM (`?utm_source=instagram&utm_medium=bio`), foto e video veri delle serate | Samuele |
+| ProntoPro, Cronoshare | Si posizionano su «barman a domicilio Roma» | Profilo con la descrizione dei fatti (la stessa del §8.2 di `08`), zona, foto vere; rispondere alle richieste | Samuele |
+| Matrimonio.com | Domina le ricerche sui matrimoni | Scheda fornitore nella categoria più vicina al bar per matrimoni, con le note oneste (bicchieri, bancone) | Samuele |
+| Facebook, TikTok | Citazioni coerenti, contenuti brevi | Stesso nome, stessa zona, stesso link | Samuele |
+| PagineGialle | Citazione locale | Nome, zona, telefono identici | Samuele |
+| Location, wedding planner, catering, fotografi, DJ | Link veri da siti del settore | Una menzione o una pagina partner, **solo dopo aver lavorato insieme** | Samuele, con loro |
+| Scuola e corsi frequentati | Link di fiducia | Pagina ex allievi, se esiste | Samuele |
+| Associazioni studentesche | Lauree | Contatto in vista delle sessioni | Samuele |
+| Blog ed eventi locali | Una storia vera | Il ragazzo di 21 anni che porta il ritmo delle navi alle feste di Roma (Costa nominata solo se il contratto lo consente) | Samuele |
+
+### 11.5 Cloudflare (controlli, senza modificare il sito)
+
+I menu di Cloudflare cambiano nome spesso: i percorsi sono indicativi.
+
+- [ ] **Security → Bots**: *Bot Fight Mode* spento, oppure verifica che i bot
+      verificati non ricevano challenge. Oggi Cloudflare inserisce in ogni
+      pagina lo script delle *JavaScript detections*
+      (`/cdn-cgi/challenge-platform/…`): segno che una protezione dai bot è
+      attiva.
+- [ ] **Security → WAF → Custom rules**: nessuna regola che blocchi o sfidi i
+      bot noti; se il piano lo consente, una regola di salto per
+      `cf.client.bot`.
+- [ ] **Security → Events**: filtra per Googlebot (user agent o «verified
+      bot»): non devono comparire blocchi né challenge.
+- [ ] **Zero Trust → Access → Applications**: Access solo su `/admin`
+      (facoltativo). **Mai** su pagine pubbliche, `/_next/*`, `/images/*`,
+      `/uploads/*`, `/api/requests`, `/robots.txt`, `/sitemap.xml`.
+- [ ] **Crawler di IA** (*Block AI bots*, *AI Crawl Control*, robots.txt
+      gestito da Cloudflare): Googlebot e Bingbot sempre ammessi; GPTBot e
+      simili sono una tua scelta. Se attivi il robots.txt gestito, controlla
+      dopo che `https://cordiale.susyy.org/robots.txt` contenga ancora la riga
+      `Sitemap`.
+- [ ] **Speed → Optimization**: *Rocket Loader* spento (rompe l'idratazione
+      di React).
+- [ ] **Caching**: nessuna regola che metta in cache l'HTML (oggi
+      `cf-cache-status: DYNAMIC`, corretto).
+- [ ] **SSL/TLS → Edge Certificates**: *Always Use HTTPS* acceso (oggi
+      `http://` → 301, corretto).
+- [ ] **Dominio principale**: `https://susyy.org` risponde **522** dopo 20 s.
+      Sistema l'origine o fallo rispondere in modo pulito (per esempio con un
+      redirect, *Rules → Redirect Rules*).
+- [ ] **Uptime**: un monitoraggio su `https://cordiale.susyy.org/api/health`
+      (Cloudflare Health Checks o un servizio esterno). Se il tunnel cade,
+      Google trova il sito irraggiungibile.
+
+### 11.6 Il dominio (decisione tua)
+
+**Perché valutarlo adesso**: il sito è giovane e quasi senza storia, quindi
+oggi una migrazione costa poco; dopo aver costruito profili, recensioni e
+link costerà molto di più.
+
+| | Restare su `cordiale.susyy.org` | Dominio dedicato (es. un `.it` con il marchio) |
+|---|---|---|
+| Fiducia e clic nei risultati | Un sottodominio di un nome che non c'entra; il dominio principale oggi dà errore 522 | Un indirizzo che dice chi sei |
+| Coerenza con profili e directory | Va bene, ma lega tutto a `susyy.org` | Lo stesso nome ovunque, anche nell'email |
+| Link e segnali | Si accumulano su un sottodominio | Restano tuoi anche se cambi hosting |
+| Costo | Nessuno | Il dominio, una configurazione, un periodo di assestamento su Google |
+
+**Se decidi di migrare**:
+
+1. Registra il dominio e aggiungilo a Cloudflare.
+2. Aggiungi l'hostname al tunnel e imposta `SITE_URL` sul nuovo dominio
+   (`docker compose up -d`): canonical, hreflang, sitemap, robots.txt e dati
+   strutturati seguono da soli. Il codice è indipendente dal dominio.
+3. Redirect **301 URL per URL** dal vecchio host al nuovo, con lo stesso
+   percorso (una *Redirect Rule* di Cloudflare su `cordiale.susyy.org` che
+   conserva percorso e query).
+4. Search Console: verifica il nuovo dominio, poi lo strumento *Cambio di
+   indirizzo* (vale per migrazioni tra domini; se non fosse applicabile al
+   sottodominio, bastano i 301 e la nuova sitemap); invia la nuova sitemap.
+5. Aggiorna scheda Google (se ammessa), Instagram, TikTok, Facebook, directory
+   e firme email.
+6. Lancia `seo:check` sul nuovo indirizzo.
+
+### 11.7 Foto, prezzi, zone, recensioni
+
+- **Foto vere** (dal pannello *Media*, con il consenso delle persone
+  riconoscibili): almeno una per pagina evento (campo «Immagine hero») e per
+  articolo («Immagine di copertina»), con un `alt` che descrive cosa si vede e
+  un nome file parlante (es. `bancone-terrazza-trastevere.jpg`). Il codice le
+  mostra appena il file esiste, con priorità solo sull'immagine principale.
+  Con 8–10 foto vere e didascalie, togli il `noindex` della galleria (*Pagine →
+  Galleria → SEO e indirizzo*). Una sitemap delle immagini ha senso solo allora.
+- **Prezzi**: appena decisi, si aggiornano l'articolo sui costi (con cifre
+  vere), le formule (si riattivano dal pannello) e `priceRange`/`offers` nei
+  dati strutturati.
+- **Zone**: i comuni che servi davvero, la trasferta e la distanza massima
+  vanno in *Testi e contatti → Il servizio → Dove lavori*; poi possono
+  entrare in `areaServed`.
+- **Recensioni**: la procedura e i messaggi pronti sono nel §8.3 di `08`.
+
+### 11.8 Decisioni aperte
+
+Vedi §1, «Approvazioni», e i punti aperti del §13.
+
+---
+
+## 12. Piano editoriale a 12 mesi
+
+Uno o due articoli al mese, scritti solo con quello che Samuele sa davvero. I
+temi estivi escono tra gennaio e marzo (il picco delle feste è
+maggio–settembre), le lauree prima delle sessioni, Natale e Capodanno entro
+settembre. Ogni articolo porta, con link nel testo, alla sua pagina di
+servizio.
+
+| Mese | Articolo | Keyword principale | Intenzione | Porta a | Da chiedere a Samuele |
+|---|---|---|---|---|---|
+| Dic 2026 | Aggiornamento: quanto costa un barman per una festa privata a Roma, con cifre vere | quanto costa un barman per una festa privata | Prezzo | Servizio, home | I prezzi (o le fasce), cosa è incluso, minimo, acconto |
+| Gen 2027 | Festa in terrazza o in villa d'estate a Roma: caldo, ghiaccio, bar | festa in terrazza come organizzarla | Organizzare | Feste private | Feste in villa o in piscina le fa? Cosa serve sul posto (corrente, acqua) |
+| Feb 2027 | Il bar per una festa di 18 anni: alcol, minorenni, analcolici | open bar festa 18 anni | Organizzare | Diciottesimi | Gli analcolici che prepara davvero |
+| Mar 2027 | Open bar al matrimonio: come funziona e cosa chiedere | open bar matrimonio come funziona | Decidere | Matrimoni | Ospiti massimi da solo, durata, coordinamento con catering |
+| Mar 2027 | Aggiornamento: quanti cocktail, quanto ghiaccio, quante bottiglie | quanto ghiaccio per 50 persone | Calcolare | Feste private | Conferma delle quantità (base per un eventuale calcolatore) |
+| Apr 2027 | Cocktail analcolici per feste, quelli che piacciono davvero | cocktail analcolici per feste | Ispirazione | Carta, diciottesimi | Le ricette che usa |
+| Mag 2027 | Festa di laurea a casa o in terrazza: brindisi, drink, quantità | come organizzare una festa di laurea | Organizzare | Lauree | Durata tipica, come gestisce i due tempi |
+| Giu 2027 | Cocktail per una festa di compleanno: come scegliere la lista | cocktail per feste di compleanno | Ispirazione | Feste private, carta | La carta confermata |
+| Lug 2027 | (EN) How to hire a private bartender in Rome | hire a private bartender Rome | Decidere | `/en`, servizio EN | Prezzi, zone, lingue in cui lavora |
+| Set 2027 | Natale e Capodanno in casa: il bar delle feste | cocktail per Capodanno, festa di Natale a casa | Organizzare | Feste private (e aziendali) | Se a dicembre è a Roma |
+| Ott 2027 | Aggiornamento: open bar a domicilio, cosa chiedere prima di scegliere | open bar a domicilio Roma | Decidere | Servizio | Cosa è cambiato nel servizio |
+| Nov 2027 | (EN) Hen party or villa party in Rome with a bartender — **solo se lo fa** | hen party Rome | Organizzare | Feste private EN | Se fa addii al nubilato |
+
+Da valutare come P3: un **calcolatore delle quantità** (ospiti, ore, stagione
+→ drink, bottiglie, ghiaccio, bicchieri), solo se Samuele conferma i numeri:
+risponde a molte ricerche informative ed è il tipo di risorsa che altri siti
+linkano.
+
+---
+
+## 13. Stato dei problemi e domande aperte
+
+| # | Problema | Stato |
+|---|---|---|
+| T1 | Hreflang incoerenti | **Risolto** |
+| T2 | 404 con canonical e hreflang della home | **Risolto** |
+| T3 | JSON-LD dell'attività | **Risolto** nel codice; telefono, email, profili e foto arrivano con i dati veri |
+| T4 | FAQ duplicate | **Risolto** |
+| T5 | `lastmod` inaffidabile | **Risolto** |
+| T6 | Template del title | **Risolto** (`%s \| Cordiale`; un template salvato dal pannello con un testo diverso resta e viene elencato nei log) |
+| T7 | `Host:` in robots.txt | **Risolto** |
+| T8 | Favicon alla radice | **Risolto** |
+| T9 | Prefisso di lingua maiuscolo | **Risolto** |
+| T10 | `susyy.org` risponde 522 | **Aperto**: proprietario, Cloudflare (§11.5) |
+| T11 | Canonical personalizzato e hreflang | **Risolto** |
+| C1 | Cannibalizzazione | **Risolto**: landing consolidata, title differenziati |
+| C2 | Pagine sottili, title e description deboli | **Parziale**: title e description risolti, pagine più complete; per arrivare alle lunghezze indicative servono informazioni vere (§7) |
+| C3 | Immagini assenti o stock | **Aperto**: servono foto vere; il codice è pronto |
+| C4 | NAP assente | **Aperto**: servono i contatti (§11.1); il codice è pronto |
+| C5 | Link interni scarsi | **Risolto** |
+| C6 | Nessuna cifra sui costi | **Parziale**: voci, fattori ed esclusioni spiegati; le cifre arrivano con i prezzi |
+| C7 | Slug `/pacchetti` | **Aperto per scelta**: default «non cambiarlo» applicato |
+| C8 | «Cocktail bar» nei title inglesi | **Risolto** |
+| N1 | 404 come shell d'errore di Next | **Documentato**: comportamento del framework, nessun impatto SEO |
+| N2 | Scheda SEO delle pagine del codice ignorata | **Risolto** |
+| N3 | Immagine social stock nel database | **Risolto** (con `content.update.v4`) |
+| N4 | Dimensioni dell'immagine social dichiarate a caso | **Risolto** |
+| N5 | `Vary` sulla radice | **Risolto** |
+| N6 | *Affida al Page Builder* non cambia la pagina pubblica | **Aperto**: fuori dalla SEO; correggerlo cambierebbe pagine pubblicate. Decidi se vuoi che venga sistemato |
+| N7 | Provenienza delle richieste persa se non si arriva sul modulo | **Risolto** (`4cbafb6`) |
+| N8 | Scheda Google per un'attività con alcol senza sede | **Aperto**: da chiarire con Google (§11.3) |
+
+**Domande aperte**: quelle del §1 (contatti, zone, prezzi, scheda Google,
+Search Console, dominio, logistica, periodi a Roma, carta, tipi di evento,
+foto e testimonianze, Cloudflare, Costa Crociere), più due nuove:
+
+- vuoi che la pagina costruita nel Page Builder sostituisca davvero la pagina
+  del codice quando premi *Affida questa pagina al Page Builder* (N6)?
+- Google ammette la scheda per il tuo caso (N8)?
+
+---
+
+## 14. Piano a 90 giorni e KPI
+
+**Settimane 1–2**
+
+- Deploy (§10), `seo:check` sul sito online, Search Console (§11.2), controlli
+  Cloudflare (§11.5).
+- Contatti veri nel pannello (§11.1).
+- La domanda a Google sulla scheda (§11.3); Bing Webmaster Tools.
+
+**Settimane 3–6**
+
+- Un profilo a settimana: Instagram con UTM, ProntoPro, Cronoshare,
+  Matrimonio.com (§11.4).
+- Le prime foto vere; la decisione sui prezzi → articolo sui costi.
+- La procedura delle recensioni dopo ogni evento (§8.3 di `08`).
+
+**Settimane 7–12**
+
+- I primi articoli del piano (§12): la festa in terrazza o in villa a gennaio,
+  i diciottesimi a febbraio.
+- Le prime collaborazioni vere con location e planner.
+- Revisione mensile dei KPI.
+
+**KPI, ogni mese**
+
+| KPI | Dove | Oggi |
+|---|---|---|
+| URL indicizzati sul totale della sitemap | Search Console → Pagine | Confermata solo `/it`; la sitemap passa da 36 a 32 URL |
+| Impressioni, clic e posizione media sulle query obiettivo (barman/bartender a domicilio, per feste private, matrimonio, 18 anni, laurea; private bartender Rome) | Search Console → Prestazioni, filtro per query e per pagina | Da misurare dopo il deploy |
+| Visualizzazioni, chiamate e richieste dalla scheda | Google Business Profile (se ammessa) | Nessuna scheda |
+| Richieste dal modulo con provenienza organica | Pannello → Richieste → Provenienza (`utm_source=google`, referrer `google.*`) | Da misurare; da ora la provenienza è affidabile |
+| Richieste totali e tasso di conversione | Pannello → dashboard | — |
+
+---
+
+## 15. Limiti e rischi
+
+- **Nessuna garanzia di posizionamento.** Questo lavoro rende il sito chiaro e
+  coerente per Google; la posizione dipende anche da segnali esterni.
+- **Tempi**: per query competitive e un dominio giovane, mesi, non settimane.
+  I marketplace e le aziende di catering occupano oggi i primi risultati.
+- **Stagionalità**: le richieste si concentrano tra maggio e settembre;
+  quello che si pubblica in inverno lavora per l'estate.
+- **Dipendenza dalle informazioni del proprietario**: contatti, prezzi, zone,
+  foto e recensioni sono le leve più forti, e non sono nel codice.
+- **Scheda Google**: con le regole attuali potrebbe non essere ammessa (N8),
+  togliendo uno dei canali più forti per le attività locali.
+- **Contenuti**: le pagine evento sono più complete ma restano sotto le
+  lunghezze indicative finché mancano informazioni vere.
+- **Ambiente di test**: PostgreSQL 16 al posto del 17, niente Docker, niente
+  Cloudflare davanti al sito locale; il sito online è stato letto solo in GET.
+  La verifica dopo il deploy (§10, punto 6) chiude il cerchio.
+- **Next 15.5**: la 404 servita come shell d'errore (N1) dipende dal
+  framework; un aggiornamento futuro di Next potrebbe cambiarla.

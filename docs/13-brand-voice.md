@@ -209,7 +209,7 @@ Google e nessun link si rompe.
 | Cocktail | Esclusi i drink «della casa» inventati. Restano classici e analcolici, da confermare. |
 | Chi sono (`/chi-siamo`) | Testo nuovo fatto solo dei suoi fatti; formazione in elenco; come lavora. |
 | Domande frequenti | Otto domande, solo risposte vere. Escono fattura, assicurazione e prezzi. |
-| Sei pagine per tipo di evento | Restano per farlo trovare. Prima persona, senza promesse che oggi non può mantenere. |
+| Cinque pagine per tipo di evento | Restano per farlo trovare. Prima persona, senza promesse che oggi non può mantenere. Dal 29 novembre 2026 ognuna ha sezioni e domande proprie; la sesta, «barman a domicilio», è confluita nella home ([`15-seo-audit-e-report.md`](15-seo-audit-e-report.md)). |
 | Journal | Tre articoli, riscritti in prima persona e senza dati inventati. Fuori dal menu principale, nel piè di pagina. |
 | Collaboriamo | Resta, senza assicurazione e senza listini. |
 | Galleria | Foto stock temporanee, presentate come «un'idea dell'atmosfera». |
@@ -297,6 +297,12 @@ precedente: il seed inserisce solo, non aggiorna. Per questo c'è
   sono elencati nei log. Ha la sua riga, `content.update.v3`, e quindi parte
   una volta sola anche dove il primo passaggio è già stato fatto. `--restore`
   annulla l'ultimo passaggio applicato.
+- **Terzo passaggio (29 novembre 2026, SEO)** — `content.update.v4`: title e
+  descrizioni, pagine evento e articoli riscritti con domande proprie e link
+  interni, l'immagine social, la galleria fuori da Google finché non ha foto
+  vere, la pagina «barman a domicilio» spenta. Stessa regola, con i valori di
+  partenza in `scripts/content/seo-v4-baseline.json`; dettagli in
+  [`15-seo-audit-e-report.md`](15-seo-audit-e-report.md).
 
 ```bash
 # In locale
