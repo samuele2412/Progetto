@@ -27,8 +27,8 @@ export async function JournalIndexPage({ locale }: { locale: Locale }) {
         title="Journal"
         intro={
           locale === 'en'
-            ? 'Practical notes on organising the bar for a party: costs, quantities, what actually goes wrong.'
-            : 'Note pratiche su come si organizza il bar di una festa: costi, quantità, quello che va storto davvero.'
+            ? 'Practical notes on organising the bar for a party: what a private bartender costs, how many drinks you need, what actually goes wrong. I write them myself, from what I’ve learnt behind the bar.'
+            : 'Note pratiche su come si organizza il bar di una festa: quanto costa un barman, quanto bere serve, quello che va storto davvero. Le scrivo io, con quello che ho imparato dietro al bancone.'
         }
         compact
       />

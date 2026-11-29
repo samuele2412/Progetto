@@ -9,8 +9,8 @@ import { JsonLd } from '@/components/JsonLd';
 import { CheckIcon } from '@/components/icons';
 import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
-import { getAddons, getFaqs, getPackages } from '@/lib/queries';
-import { path } from '@/lib/routes';
+import { getAddons, getFaqs, getNavigationLandings, getPackages, getPostBySlug } from '@/lib/queries';
+import { journalPath, landingNavLabel, landingPath, path } from '@/lib/routes';
 import { absoluteUrl, serviceJsonLd, serviceName } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 
@@ -24,16 +24,28 @@ import { getSettings } from '@/lib/settings';
  * they are switched on in the panel — the sections below render only when
  * there is something to show.
  */
+/** The article on what a quote contains, linked under «Quanto costa». */
+const PRICE_ARTICLE_SLUG = 'quanto-costa-cocktail-bar-a-domicilio-roma';
+
 export async function PackagesPage({ locale }: { locale: Locale }) {
-  const [settings, packages, addons, faqs] = await Promise.all([
+  const [settings, packages, addons, faqs, landings, priceArticle] = await Promise.all([
     getSettings(),
     getPackages(),
     getAddons(),
     getFaqs('pricing'),
+    getNavigationLandings(),
+    getPostBySlug(PRICE_ARTICLE_SLUG),
   ]);
   const copy = d(locale);
   const service = settings.service;
   const bring = tList(service.bringItems, locale);
+  const notIncluded = tList(service.notIncludedItems, locale);
+  const areaBody = t(service.areaBody, locale);
+  // The party pages, so the page that explains the service leads to each of them.
+  const occasions = landings.map((landing) => ({
+    label: landingNavLabel(t(landing.heroTitle, locale), locale),
+    href: landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale),
+  }));
   // `??` only catches undefined: an English list saved as empty from the panel
   // would render an empty block instead of falling back to Italian.
   const steps = service.steps[locale]?.length ? service.steps[locale] : service.steps.it;
@@ -76,12 +88,69 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
         </div>
       </section>
 
+      {/* What is not part of the service today, said before the price: the
+          list style is the home's facts list (section IV). */}
+      {notIncluded.length > 0 && (
+        <section className="section border-t border-[var(--hairline)]">
+          <div className="container-page grid gap-5 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+            <h2 className="display-2">{t(service.notIncludedTitle, locale)}</h2>
+            <ul className="border-t border-[var(--hairline-strong)] lg:mt-2">
+              {notIncluded.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-baseline gap-4 border-b border-[var(--hairline)] py-3.5 text-[0.9375rem] text-ink-2"
+                >
+                  <span aria-hidden className="h-px w-4 shrink-0 translate-y-[-0.3em] bg-brass" />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
       <section className="section border-t border-[var(--hairline)] bg-paper-2">
         <div className="container-page grid gap-5 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
           <h2 className="display-2">{t(service.priceTitle, locale)}</h2>
-          <p className="lede lg:pt-2">{t(service.priceBody, locale)}</p>
+          <div className="lg:pt-2">
+            <p className="lede">{t(service.priceBody, locale)}</p>
+            {priceArticle && (
+              <Link
+                href={journalPath(locale === 'en' ? priceArticle.slugEn : priceArticle.slugIt, locale)}
+                className="link-more mt-6"
+              >
+                <span className="label">{copy.cta.priceArticle}</span> <span aria-hidden className="arrow">→</span>
+              </Link>
+            )}
+          </div>
         </div>
       </section>
+
+      {/* Where he works, and the parties the service is for. */}
+      {(areaBody || occasions.length > 0) && (
+        <section className="section border-t border-[var(--hairline)]">
+          <div className="container-page grid gap-5 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+            <h2 className="display-2">{t(service.areaTitle, locale)}</h2>
+            <div className="lg:pt-2">
+              {areaBody && <p className="lede">{areaBody}</p>}
+              {occasions.length > 0 && (
+                <p className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
+                  <span>{copy.nav.occasions}</span>
+                  {occasions.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      className="tap-target link-line text-ink-2 transition-colors hover:text-ink"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </p>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {packages.length > 0 && (
         <section className="section">

@@ -87,6 +87,16 @@ export type SiteSettings = {
     drinksBody: L;
     priceTitle: L;
     priceBody: L;
+    /**
+     * What the service does not include today, said plainly on the service
+     * page (docs/13-brand-voice.md, «Promesse che oggi non può mantenere»):
+     * better read here than discovered after the quote.
+     */
+    notIncludedTitle: L;
+    notIncludedItems: LL;
+    /** Where he works: only places and conditions he has confirmed. */
+    areaTitle: L;
+    areaBody: L;
     stepsTitle: L;
     steps: LPairs;
   };
@@ -251,9 +261,11 @@ export const defaultSettings: SiteSettings = {
       it: 'Il cocktail bar, a casa tua.',
       en: 'The cocktail bar, at your place.',
     },
+    // The first paragraph of the home: what he does in the words people
+    // search («a domicilio»), while the heading above keeps the brand's.
     subtitle: {
-      it: 'Cocktail su misura, preparati sul momento. Arrivo con quello che serve per fare da bere, compro io le bottiglie e preparo i drink pensando a te e ai tuoi ospiti.',
-      en: 'Made-to-measure cocktails, mixed on the spot. I arrive with what it takes to make the drinks, buy the bottles myself and mix with you and your guests in mind.',
+      it: 'Cocktail su misura, preparati sul momento: faccio il bartender a domicilio, per feste ed eventi. Arrivo con quello che serve per fare da bere, compro io le bottiglie e preparo i drink pensando a te e ai tuoi ospiti.',
+      en: 'Made-to-measure cocktails, mixed on the spot: I’m a private bartender for parties and events. I arrive with what it takes to make the drinks, buy the bottles myself and mix with you and your guests in mind.',
     },
     primaryCta: { it: 'Richiedi un preventivo gratuito', en: 'Request a free quote' },
     secondaryCta: { it: 'Scopri il servizio', en: 'See how it works' },
@@ -346,6 +358,26 @@ export const defaultSettings: SiteSettings = {
       it: 'Ogni festa è diversa: dipende da quante persone siete, da cosa bevete e dal posto. Per questo faccio ogni preventivo su misura. È gratuito e non impegna.',
       en: 'Every party is different: it depends on how many of you there are, what you drink and where it is. That is why every quote is made to measure. It is free and commits you to nothing.',
     },
+    notIncludedTitle: { it: 'Cosa oggi non è incluso', en: 'What is not included, for now' },
+    notIncludedItems: {
+      it: [
+        'Il bancone: lavoro su un tavolo o un piano che trovo sul posto',
+        'I bicchieri di vetro: uso bicchieri monouso',
+        'La fattura: oggi non ho la partita IVA',
+        'Un secondo bartender: di solito lavoro da solo, e per le feste molto grandi valutiamo insieme se serve un aiuto',
+      ],
+      en: [
+        'A bar counter: I work at a table or a counter I find on site',
+        'Glassware: I use disposable cups',
+        'An invoice: I don’t have an Italian VAT number for now',
+        'A second bartender: I usually work alone, and for very large parties we decide together whether an extra pair of hands is needed',
+      ],
+    },
+    areaTitle: { it: 'Dove lavoro', en: 'Where I work' },
+    areaBody: {
+      it: 'A Roma e in provincia: in casa, in terrazza, in giardino o in un locale preso per l’occasione. Se la festa è più lontano, scrivimi e vediamo.',
+      en: 'In Rome and its province: at home, on a terrace, in a garden or in a venue hired for the occasion. If the party is further away, get in touch and we’ll see.',
+    },
     stepsTitle: { it: 'Come si procede', en: 'What happens next' },
     steps: {
       it: [
@@ -425,8 +457,8 @@ export const defaultSettings: SiteSettings = {
     },
     cocktailsTitle: { it: 'La carta', en: 'The list' },
     cocktailsIntro: {
-      it: 'Qualche idea da cui partire. Se cerchi qualcosa che non c’è, chiedimelo: di solito parto da quello che bevi tu.',
-      en: 'A few ideas to start from. If what you want isn’t here, just ask: I usually start from what you already drink.',
+      it: 'I cocktail da cui partire per la tua festa: classici, freschi e analcolici. Se cerchi qualcosa che non c’è, chiedimelo: di solito parto da quello che bevi tu.',
+      en: 'Cocktails to start from for your party: classics, fresh drinks and alcohol-free ones. If what you want isn’t here, just ask: I usually start from what you already drink.',
     },
     galleryTitle: { it: 'Galleria', en: 'Gallery' },
     galleryIntro: {
@@ -527,8 +559,8 @@ export const defaultSettings: SiteSettings = {
   partners: {
     title: { it: 'Location, planner, catering', en: 'Venues, planners, caterers' },
     intro: {
-      it: 'Se organizzi eventi per lavoro, posso essere il bartender delle tue serate. Arrivo con la mia attrezzatura e mi adeguo ai tuoi orari e al tuo modo di lavorare con i clienti.',
-      en: 'If you organise events for a living, I can be the bartender at your events. I arrive with my own kit and fit around your timings and the way you work with your clients.',
+      it: 'Se organizzi eventi a Roma e provincia per lavoro, location, wedding planner o catering, posso essere il bartender delle tue serate. Arrivo con la mia attrezzatura e mi adeguo ai tuoi orari e al tuo modo di lavorare con i clienti.',
+      en: 'If you organise events in Rome for a living, as a venue, a wedding planner or a caterer, I can be the bartender at your events. I arrive with my own kit and fit around your timings and the way you work with your clients.',
     },
     bullets: {
       it: [
@@ -536,12 +568,14 @@ export const defaultSettings: SiteSettings = {
         'Attrezzatura, ghiaccio e bottiglie li porto io',
         'Drink scelti sui gusti dei tuoi ospiti',
         'Disponibile tra un imbarco e l’altro: scrivimi per tempo',
+        'Oggi non emetto fattura: se ti serve, dimmelo subito',
       ],
       en: [
         'Timings and space agreed with you before the event',
         'I bring the kit, the ice and the bottles',
         'Drinks chosen around your guests’ tastes',
         'Available between contracts at sea: get in touch early',
+        'I can’t issue invoices for now: if you need one, tell me straight away',
       ],
     },
     ctaLabel: { it: 'Scrivimi come professionista', en: 'Get in touch as a professional' },
@@ -553,9 +587,10 @@ export const defaultSettings: SiteSettings = {
 
   requestForm: {
     title: { it: 'Raccontami la tua festa', en: 'Tell me about your party' },
+    // What happens after «Invia», without a reply time he cannot promise.
     intro: {
-      it: 'Poche domande veloci: la festa, i dettagli che vuoi darmi e come ricontattarti.',
-      en: 'A few quick questions: the party, any details you want to add, and how to reach you.',
+      it: 'Poche domande veloci: la festa, i dettagli che vuoi darmi e come ricontattarti. Dopo l’invio la richiesta la leggo io e ti rispondo appena posso, anche se sono a bordo. Nessuna data si conferma in automatico.',
+      en: 'A few quick questions: the party, any details you want to add, and how to reach you. Once it’s sent I read the request myself and reply as soon as I can, even if I’m on board. No date is confirmed automatically.',
     },
     submitLabel: { it: 'Invia la richiesta', en: 'Send the request' },
     reassurance: {
@@ -571,14 +606,18 @@ export const defaultSettings: SiteSettings = {
 
   seo: {
     siteName: 'Cordiale',
+    // The home page's <title>, used whole (the template is not applied): the
+    // service in the words people search, the brand last. «Feste private»
+    // belongs to the private-parties page, which answers that search.
     defaultTitle: {
-      it: 'Cordiale · Samuele, bartender per feste private a Roma',
-      en: 'Cordiale · Samuele, private party bartender in Rome',
+      it: 'Barman e cocktail bar a domicilio a Roma | Cordiale',
+      en: 'Private bartender & mobile cocktail bar in Rome | Cordiale',
     },
-    titleTemplate: { it: '%s | Cordiale Roma', en: '%s | Cordiale Rome' },
+    // «Roma» is already in every title that needs it.
+    titleTemplate: { it: '%s | Cordiale', en: '%s | Cordiale' },
     defaultDescription: {
-      it: 'Cocktail bar a domicilio a Roma e provincia: sono Samuele, bartender da quando avevo 16 anni. Porto attrezzatura, ghiaccio e bottiglie. Preventivo gratuito.',
-      en: 'A cocktail bar at your party in Rome: I’m Samuele, a bartender since I was 16. I bring the kit, the ice and the bottles. Free, no-obligation quote.',
+      it: 'Barman a domicilio a Roma e provincia: sono Samuele, bartender da quando avevo 16 anni. Porto attrezzi, ghiaccio e bottiglie. Preventivo gratuito.',
+      en: 'A private bartender at your party in Rome: I’m Samuele, behind the bar since I was 16. I bring the kit, the ice and the bottles. Free, no-obligation quote.',
     },
     ogImagePath: '/images/og/og-default.jpg',
     // Subjects, not queries: what he studied and does (docs/13-brand-voice.md).

@@ -9,19 +9,34 @@ import type { LandingPage } from '@/db/schema';
 import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
 import { renderMarkdown } from '@/lib/markdown';
-import { getFaqs, getLandingPages, getPackages } from '@/lib/queries';
-import { landingPath, path } from '@/lib/routes';
+import { getFaqs, getLandingPages, getNavigationLandings, getPackages } from '@/lib/queries';
+import { landingNavLabel, landingPath, path } from '@/lib/routes';
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { typeset, whatsappLink } from '@/lib/utils';
 
+/**
+ * The parties closest to each one, for the «Altre occasioni» row under the
+ * text: someone reading about a graduation is more likely to be planning an
+ * 18th than a corporate dinner. A page not listed here (one created in the
+ * panel) gets the first other pages in menu order.
+ */
+const RELATED: Record<string, string[]> = {
+  'feste-private': ['laurea', 'diciottesimo', 'matrimonio'],
+  matrimonio: ['feste-private', 'aziendale'],
+  diciottesimo: ['feste-private', 'laurea'],
+  laurea: ['feste-private', 'diciottesimo'],
+  aziendale: ['matrimonio', 'feste-private'],
+};
+
 export async function LandingPageView({ locale, landing }: { locale: Locale; landing: LandingPage }) {
   const topic = landing.faqTopic || 'general';
-  const [settings, packages, faqs, landings] = await Promise.all([
+  const [settings, packages, faqs, landings, navLandings] = await Promise.all([
     getSettings(),
     getPackages(),
     getFaqs(topic),
     getLandingPages(),
+    getNavigationLandings(),
   ]);
   const copy = d(locale);
   const whatsappHref = whatsappLink(settings.contact.whatsapp, t(settings.contact.whatsappMessage, locale));
@@ -40,6 +55,17 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
   const ownsTopic = topic !== 'general' && landings.find((entry) => entry.faqTopic === topic)?.id === landing.id;
   const shownFaqs = ownsTopic ? faqs : faqs.slice(0, 4);
   const url = absoluteUrl(landingPath(slug, locale));
+  // Two or three related parties, only among the pages linked from the site.
+  const others = navLandings.filter((entry) => entry.id !== landing.id);
+  const preferred = (RELATED[landing.key] ?? [])
+    .map((key) => others.find((entry) => entry.key === key))
+    .filter((entry): entry is LandingPage => Boolean(entry));
+  const related = [...preferred, ...others.filter((entry) => !preferred.includes(entry))]
+    .slice(0, preferred.length >= 2 ? preferred.length : 3)
+    .map((entry) => ({
+      label: landingNavLabel(t(entry.heroTitle, locale), locale),
+      href: landingPath(locale === 'en' ? entry.slugEn : entry.slugIt, locale),
+    }));
 
   return (
     <>
@@ -97,9 +123,21 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
 
       <section className="section">
         <div className={`container-page grid gap-14 lg:gap-20 ${recommended ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
-          <article className="prose-cordiale max-w-2xl">
-            {renderMarkdown(t(landing.body, locale))}
-          </article>
+          <div className="max-w-2xl">
+            <article className="prose-cordiale">{renderMarkdown(t(landing.body, locale))}</article>
+
+            {/* The same row as the home's other occasions. */}
+            {related.length > 0 && (
+              <p className="mt-14 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
+                <span>{copy.nav.otherOccasions}</span>
+                {related.map((link) => (
+                  <Link key={link.href} href={link.href} className="tap-target link-line text-ink-2 transition-colors hover:text-ink">
+                    {link.label}
+                  </Link>
+                ))}
+              </p>
+            )}
+          </div>
 
           {recommended && (
             <aside className="h-fit lg:sticky lg:top-28">

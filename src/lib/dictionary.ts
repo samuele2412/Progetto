@@ -23,6 +23,8 @@ export const dictionary = {
     faqShort: { it: 'FAQ', en: 'FAQ' },
     /** On the home, before the party pages that have no picture of their own. */
     otherOccasions: { it: 'Altre occasioni:', en: 'Other occasions:' },
+    /** On the service page, before the party pages. */
+    occasions: { it: 'Le occasioni:', en: 'Occasions:' },
     menu: { it: 'Apri il menu', en: 'Open menu' },
     close: { it: 'Chiudi il menu', en: 'Close menu' },
     quickActions: { it: 'Azioni rapide', en: 'Quick actions' },
@@ -46,6 +48,8 @@ export const dictionary = {
     seeCocktails: { it: 'Vedi la carta', en: 'See the list' },
     seeGallery: { it: 'Vedi la galleria', en: 'See the gallery' },
     allQuestions: { it: 'Tutte le domande', en: 'All the questions' },
+    /** Under «Quanto costa» on the service page: the article on what a quote contains. */
+    priceArticle: { it: 'Cosa c’è dentro un preventivo', en: 'What goes into a quote' },
     /** Under a party's questions on the FAQ page: on to that party's page. */
     occasionPage: { it: 'Vai alla pagina', en: 'Go to the page' },
     readMore: { it: 'Continua a leggere', en: 'Read more' },
