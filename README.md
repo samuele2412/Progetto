@@ -449,6 +449,15 @@ docker compose exec app node dist-scripts/content-update.cjs --restore  # annull
 Per decidere tu quando applicarlo, metti `CONTENT_UPDATE_ON_START=false` in
 `.env` prima di aggiornare e lancialo a mano senza `--dry`.
 
+**Il lavoro SEO (29 novembre 2026)** aggiunge un terzo passaggio,
+`content.update.v4`, con la stessa regola: nuovi title e description, pagine
+evento e articoli riscritti con domande proprie e link interni, l'immagine
+social riportata a `og-default.jpg`, la galleria fuori da Google finché non ha
+foto vere, la pagina `/barman-a-domicilio-roma` spenta (ora reindirizza alla
+home). I log elencano ogni campo toccato, una riga per modifica
+(`docker compose logs app | grep content`). Dettagli, verifica e ritorno
+indietro in [`docs/15-seo-audit-e-report.md`](docs/15-seo-audit-e-report.md).
+
 A mano, se si preferisce:
 
 ```bash
@@ -468,7 +477,28 @@ docker compose logs -f app
 | Giornaliera | Backup automatico (cron) |
 | Settimanale | Guardare la dashboard: richieste, conversione |
 | Mensile | Pulizia GDPR dei lead scaduti; aggiornamenti di sistema |
+| Mensile | Controllo SEO (`seo:check`, qui sotto) e Search Console |
 | Trimestrale | Provare un ripristino su una macchina di prova. Un backup mai ripristinato è un'ipotesi, non un backup |
+
+**Controllo SEO** — legge la sitemap e, per ogni pagina, controlla stato 200,
+un solo H1, title e description (presenti, unici, di lunghezza giusta),
+canonical, hreflang `it`/`en`/`x-default` reciproci e uguali alla sitemap,
+dati strutturati (validi, con i tipi attesi, nessuna FAQ marcata due volte),
+segnaposto visibili, link interni senza redirect né 404, `alt` delle immagini.
+Poi i redirect delle pagine consolidate, la 404 e robots.txt. Fa solo
+richieste GET, quindi si può lanciare anche sul sito online:
+
+```bash
+# dal server, dentro il container (controlla l'app, senza passare da Cloudflare)
+docker compose exec -e BASE_URL=http://127.0.0.1:3000 app node dist-scripts/seo-check.cjs
+
+# da un computer con il progetto e Node (passa da Cloudflare, come Google)
+BASE_URL=https://cordiale.susyy.org npm run seo:check
+```
+
+Esce con un codice d'errore e l'elenco dei problemi, pagina per pagina, se
+qualcosa non va. Se una pagina creata dal pannello ha un title troppo lungo o
+una description mancante, è qui che lo vedi.
 
 **Pulizia GDPR** — elimina le richieste non convertite più vecchie di
 `RETENTION_MONTHS`, quelle convertite oltre `RETENTION_MONTHS_COMPLETED`
@@ -694,6 +724,8 @@ Le decisioni di prodotto e di mercato sono documentate, non improvvisate:
 | [`docs/11-roadmap.md`](docs/11-roadmap.md) | Cosa fare dopo, e cosa non fare |
 | [`docs/12-page-builder.md`](docs/12-page-builder.md) | Come si usa il Page Builder: pagine, sezioni, bozze, pubblicazione |
 | [`docs/13-brand-voice.md`](docs/13-brand-voice.md) | Chi è Samuele, come parla il sito, cosa non promettere, le informazioni ancora mancanti |
+| [`docs/14-prompt-seo.md`](docs/14-prompt-seo.md) | Il brief del lavoro SEO di novembre 2026 |
+| [`docs/15-seo-audit-e-report.md`](docs/15-seo-audit-e-report.md) | Audit, piano, modifiche, test e azioni per il proprietario del lavoro SEO |
 | [`docs/photo-sources.md`](docs/photo-sources.md) | Le fotografie temporanee: da dove vengono, con che licenza, come sostituirle |
 
 ---
