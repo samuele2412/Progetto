@@ -2,11 +2,13 @@ import type { Metadata } from 'next';
 import { env } from './env';
 import { defaultLocale, locales, ogLocale, type Locale } from './i18n';
 import { imageDimensions, mediaExists } from './media-files';
+import { path } from './routes';
+import { isPlaceholder } from './utils';
 import type { SiteSettings } from '@/content/settings';
 
 /** Absolute URL for a root-relative path. */
-export function absoluteUrl(path: string): string {
-  return `${env.SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
+export function absoluteUrl(target: string): string {
+  return `${env.SITE_URL}${target.startsWith('/') ? target : `/${target}`}`;
 }
 
 /**
@@ -124,6 +126,7 @@ export function buildMetadata(options: {
   };
 }
 
+
 /* -------------------------------------------------------------------------- */
 /* JSON-LD                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -131,83 +134,167 @@ export function buildMetadata(options: {
 type Json = Record<string, unknown>;
 
 /**
- * LocalBusiness with `areaServed` rather than a street address: this is a
- * service that travels to the client, and publishing a home address would be
- * both wrong for Google and unnecessary exposure for the owner.
- * See docs/08-google-business-profile.md before claiming a GBP listing.
+ * Stable identifiers for the entities every page talks about. Each page's
+ * blocks refer to them by `@id`, and the layout declares all three on every
+ * page (siteGraphJsonLd), so a reference always resolves within the page.
  */
-export function localBusinessJsonLd(settings: SiteSettings, locale: Locale): Json {
-  const contactPoints: Json[] = [];
-  if (!settings.contact.phone.endsWith('_HERE')) {
-    contactPoints.push({
-      '@type': 'ContactPoint',
-      telephone: settings.contact.phone,
-      contactType: 'customer service',
-      areaServed: 'IT',
-      availableLanguage: ['Italian', 'English'],
-    });
-  }
+export const ids = {
+  website: () => `${env.SITE_URL}/#website`,
+  business: () => `${env.SITE_URL}/#business`,
+  person: () => `${env.SITE_URL}/#samuele`,
+};
 
-  const sameAs = [settings.social.instagram, settings.social.tiktok, settings.social.facebook].filter(
-    (url) => url && !url.endsWith('_HERE'),
-  );
-
-  return {
-    '@context': 'https://schema.org',
-    '@type': ['LocalBusiness', 'BarOrPub'],
-    '@id': `${env.SITE_URL}/#business`,
-    name: settings.brand.name,
-    description: settings.seo.defaultDescription[locale],
-    url: env.SITE_URL,
-    image: absoluteUrl(settings.seo.ogImagePath),
-    ...(settings.contact.email.endsWith('_HERE') ? {} : { email: settings.contact.email }),
-    ...(settings.contact.phone.endsWith('_HERE') ? {} : { telephone: settings.contact.phone }),
-    // No priceRange: prices are not set yet, and a price band in structured
-    // data is a public claim like any other. Optional for Google; add it back
-    // once there is a real one.
-    currenciesAccepted: 'EUR',
-    areaServed: [
-      { '@type': 'City', name: 'Roma' },
-      { '@type': 'AdministrativeArea', name: 'Città metropolitana di Roma Capitale' },
-    ],
-    knowsAbout: settings.seo.focusKeywords[locale].split(',').map((k) => k.trim()),
-    ...(contactPoints.length ? { contactPoint: contactPoints } : {}),
-    ...(sameAs.length ? { sameAs } : {}),
-  };
+/** Rome and its metropolitan city, with their Wikidata entries (Q220, Q18288160). */
+function areaServed(): Json[] {
+  return [
+    { '@type': 'City', name: 'Roma', sameAs: 'https://www.wikidata.org/wiki/Q220' },
+    {
+      '@type': 'AdministrativeArea',
+      name: 'Città metropolitana di Roma Capitale',
+      sameAs: 'https://www.wikidata.org/wiki/Q18288160',
+    },
+  ];
 }
 
+/** "a, b, c" → ["a", "b", "c"], without empty items. */
+function list(value: string): string[] {
+  return value
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+/**
+ * The three entities every page shares, as one graph: the website, the
+ * business and the person behind it.
+ *
+ * - `LocalBusiness` alone: `BarOrPub` described a venue people walk into, and
+ *   this is a service that travels to the client. No street address on
+ *   purpose (publishing a home address would be wrong for Google and needless
+ *   exposure for the owner), which also means no LocalBusiness rich result —
+ *   the markup is here to say who this is and where he works, not for a card.
+ * - Telephone, email and profiles only once they are real: the shipped
+ *   placeholders are filtered out, so nothing invented reaches Google.
+ * - `image` only for a photograph uploaded as real in the media library; the
+ *   temporary stock pictures never stand for his work.
+ * - No `priceRange`, no `openingHours`, no `aggregateRating`: none exists yet,
+ *   and reviews written by the business itself are not allowed for this type.
+ */
+export function siteGraphJsonLd(
+  settings: SiteSettings,
+  locale: Locale,
+  options: { businessImage?: string; personImage?: string } = {},
+): Json {
+  const phone = isPlaceholder(settings.contact.phone) ? '' : settings.contact.phone;
+  const email = isPlaceholder(settings.contact.email) ? '' : settings.contact.email;
+  const sameAs = [settings.social.instagram, settings.social.tiktok, settings.social.facebook].filter(
+    (url) => !isPlaceholder(url) && /^https?:\/\//i.test(url),
+  );
+  const home = absoluteUrl(`/${defaultLocale}`);
+  const topics = list(settings.seo.focusKeywords[locale] || settings.seo.focusKeywords.it);
+
+  const website: Json = {
+    '@type': 'WebSite',
+    '@id': ids.website(),
+    name: settings.seo.siteName,
+    url: home,
+    inLanguage: locales.map((code) => hreflang[code]),
+    publisher: { '@id': ids.business() },
+  };
+
+  const business: Json = {
+    '@type': 'LocalBusiness',
+    '@id': ids.business(),
+    name: settings.brand.name,
+    url: home,
+    description: settings.seo.defaultDescription[locale] || settings.seo.defaultDescription.it,
+    logo: { '@type': 'ImageObject', url: absoluteUrl('/apple-icon.png'), width: 180, height: 180 },
+    ...(options.businessImage ? { image: absoluteUrl(options.businessImage) } : {}),
+    ...(phone ? { telephone: phone } : {}),
+    ...(email ? { email } : {}),
+    ...(phone
+      ? {
+          contactPoint: {
+            '@type': 'ContactPoint',
+            telephone: phone,
+            contactType: 'customer service',
+            availableLanguage: ['Italian', 'English'],
+          },
+        }
+      : {}),
+    areaServed: areaServed(),
+    currenciesAccepted: 'EUR',
+    founder: { '@id': ids.person() },
+    ...(topics.length ? { knowsAbout: topics } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+
+  const person: Json = {
+    '@type': 'Person',
+    '@id': ids.person(),
+    name: settings.about.personName.trim() || 'Samuele',
+    jobTitle: 'Bartender',
+    worksFor: { '@id': ids.business() },
+    url: absoluteUrl(path('about', defaultLocale)),
+    ...(options.personImage ? { image: absoluteUrl(options.personImage) } : {}),
+  };
+
+  return { '@context': 'https://schema.org', '@graph': [website, business, person] };
+}
+
+/**
+ * The service itself, by its name: what the home page and the service page
+ * describe. Not the <title> of either page, which is written for a results
+ * page and changes with the wording of the day.
+ */
+export const serviceName: Record<Locale, string> = {
+  it: 'Bartender a domicilio a Roma e provincia',
+  en: 'Private bartender in Rome and its province',
+};
+
+/** What the service is called, in the language of the page. */
+const serviceTypeLabel: Record<Locale, string> = {
+  it: 'Servizio di bartender a domicilio',
+  en: 'Private bartending service',
+};
+
 export function serviceJsonLd(options: {
+  /** The service's own name — the page heading, not the <title>. */
   name: string;
   description: string;
   url: string;
-  settings: SiteSettings;
+  locale: Locale;
   offers?: { name: string; price: number; description: string }[];
 }): Json {
+  // Only formats with a real price: an offer without one says nothing, and a
+  // made-up figure in structured data is a public claim like any other.
+  const priced = (options.offers ?? []).filter((offer) => offer.price > 0);
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
+    '@id': `${options.url}#service`,
     name: options.name,
     description: options.description,
     url: options.url,
-    serviceType: 'Cocktail catering',
-    provider: { '@id': `${env.SITE_URL}/#business` },
-    areaServed: { '@type': 'City', name: 'Roma' },
-    ...(options.offers?.length
+    serviceType: serviceTypeLabel[options.locale],
+    provider: { '@id': ids.business() },
+    areaServed: areaServed(),
+    ...(priced.length
       ? {
           hasOfferCatalog: {
             '@type': 'OfferCatalog',
             name: options.name,
-            itemListElement: options.offers.map((offer) => ({
+            itemListElement: priced.map((offer) => ({
               '@type': 'Offer',
               name: offer.name,
               description: offer.description,
               priceCurrency: 'EUR',
-              ...(offer.price > 0 ? { price: String(offer.price), priceSpecification: {
+              priceSpecification: {
                 '@type': 'UnitPriceSpecification',
                 price: String(offer.price),
                 priceCurrency: 'EUR',
-                unitText: 'per guest',
-              } } : {}),
+                unitText: options.locale === 'en' ? 'per guest' : 'a ospite',
+              },
             })),
           },
         }
@@ -215,11 +302,20 @@ export function serviceJsonLd(options: {
   };
 }
 
-export function faqJsonLd(items: { question: string; answer: string }[]): Json | null {
+/**
+ * One FAQPage per set of questions. The same question must be marked up in one
+ * place only on the whole site: the general and pricing questions on the FAQ
+ * page, each party's own questions on that party's page (see FaqPage and
+ * LandingPageView). Expect no rich result from it — Google shows FAQ results
+ * only for government and health sites now — it is here to state the answers.
+ */
+export function faqJsonLd(items: { question: string; answer: string }[], url: string): Json | null {
   if (!items.length) return null;
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    url,
     mainEntity: items.map((item) => ({
       '@type': 'Question',
       name: item.question,
@@ -229,9 +325,11 @@ export function faqJsonLd(items: { question: string; answer: string }[]): Json |
 }
 
 export function breadcrumbJsonLd(trail: { name: string; path: string }[]): Json {
+  const last = trail[trail.length - 1];
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
+    '@id': `${absoluteUrl(last.path)}#breadcrumb`,
     itemListElement: trail.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
@@ -247,30 +345,43 @@ export function articleJsonLd(options: {
   url: string;
   imagePath: string;
   publishedTime: string;
+  modifiedTime: string;
+  locale: Locale;
   authorName: string;
 }): Json {
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: options.headline,
+    '@type': 'BlogPosting',
+    '@id': `${options.url}#article`,
+    headline: options.headline.slice(0, 110),
     description: options.description,
     image: absoluteUrl(options.imagePath),
     datePublished: options.publishedTime,
-    dateModified: options.publishedTime,
-    author: { '@type': 'Organization', name: options.authorName },
-    publisher: { '@id': `${env.SITE_URL}/#business` },
+    dateModified: options.modifiedTime,
+    inLanguage: hreflang[options.locale],
+    author: {
+      '@type': 'Person',
+      '@id': ids.person(),
+      name: options.authorName,
+      url: absoluteUrl(path('about', defaultLocale)),
+    },
+    publisher: { '@id': ids.business() },
+    isPartOf: { '@id': ids.website() },
     mainEntityOfPage: options.url,
   };
 }
 
-export function webSiteJsonLd(settings: SiteSettings): Json {
+/** «Chi sono»: the page is about the person in the site graph. */
+export function aboutPageJsonLd(options: { url: string; name: string; description: string; locale: Locale }): Json {
   return {
     '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': `${env.SITE_URL}/#website`,
-    name: settings.seo.siteName,
-    url: env.SITE_URL,
-    inLanguage: ['it-IT', 'en-GB'],
-    publisher: { '@id': `${env.SITE_URL}/#business` },
+    '@type': 'AboutPage',
+    '@id': `${options.url}#webpage`,
+    url: options.url,
+    name: options.name,
+    description: options.description,
+    inLanguage: hreflang[options.locale],
+    isPartOf: { '@id': ids.website() },
+    mainEntity: { '@id': ids.person() },
   };
 }

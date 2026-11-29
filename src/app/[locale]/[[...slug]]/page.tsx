@@ -13,12 +13,13 @@ import { PartnersPage } from '@/components/pages/PartnersPage';
 import { RequestPage } from '@/components/pages/RequestPage';
 import { ThanksPage } from '@/components/pages/ThanksPage';
 import { CmsPage } from '@/components/builder/CmsPage';
+import { JsonLd } from '@/components/JsonLd';
 import { getPublishedPageBySlug } from '@/lib/cms';
 import { d } from '@/lib/dictionary';
 import { isLocale, t, type Locale } from '@/lib/i18n';
 import { getLandingBySlug, getPostBySlug } from '@/lib/queries';
 import { path, routeKeyForSlug, routeSlugs, type RouteKey } from '@/lib/routes';
-import { buildMetadata } from '@/lib/seo';
+import { breadcrumbJsonLd, buildMetadata } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 
 type PageParams = { locale: string; slug?: string[] };
@@ -90,6 +91,38 @@ function summarise(text: string, limit: number): string {
   const cut = flat.slice(0, limit);
   const lastSpace = cut.lastIndexOf(' ');
   return `${(lastSpace > limit * 0.6 ? cut.slice(0, lastSpace) : cut).replace(/[,;:.\s]+$/, '')}…`;
+}
+
+/**
+ * The name each coded page has in a breadcrumb: the same words as the menu and
+ * the footer that lead to it. The home, the thank-you page and the legal pages
+ * have none — the first is the root, the others are kept out of the index.
+ */
+function crumbName(key: RouteKey, locale: Locale): string | null {
+  const copy = d(locale);
+  const names: Partial<Record<RouteKey, string>> = {
+    packages: copy.nav.packages,
+    cocktails: copy.nav.cocktails,
+    gallery: copy.nav.gallery,
+    about: copy.nav.about,
+    partners: copy.nav.partners,
+    faq: copy.nav.faq,
+    request: copy.cta.quote,
+    journal: copy.nav.journal,
+  };
+  return names[key] ?? null;
+}
+
+async function Breadcrumb({ locale, name, href }: { locale: Locale; name: string; href: string }) {
+  const settings = await getSettings();
+  return (
+    <JsonLd
+      data={breadcrumbJsonLd([
+        { name: settings.brand.name, path: path('home', locale) },
+        { name, path: href },
+      ])}
+    />
+  );
 }
 
 export async function generateMetadata({
@@ -275,12 +308,24 @@ export default async function Page({
   if (resolved.kind === 'cms') {
     const found = await getPublishedPageBySlug(resolved.slug, locale);
     if (!found) notFound();
+    // CmsPage publishes its own breadcrumb.
     return <CmsPage locale={locale} page={found.content} slug={resolved.slug} />;
   }
 
+  const name = crumbName(resolved.key, locale);
+  const content = await routeContent(resolved.key, locale, searchParams);
+  return (
+    <>
+      {content}
+      {name && <Breadcrumb locale={locale} name={name} href={path(resolved.key, locale)} />}
+    </>
+  );
+}
+
+async function routeContent(key: RouteKey, locale: Locale, searchParams: Promise<SearchParams>) {
   const query = await searchParams;
 
-  switch (resolved.key) {
+  switch (key) {
     case 'home':
       return <HomePage locale={locale} />;
     case 'packages':

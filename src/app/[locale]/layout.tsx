@@ -7,7 +7,8 @@ import { JsonLd } from '@/components/JsonLd';
 import { SiteShell } from '@/components/site/SiteShell';
 import { Analytics } from '@/components/site/Analytics';
 import { htmlLang, isLocale, locales, t } from '@/lib/i18n';
-import { localBusinessJsonLd, webSiteJsonLd } from '@/lib/seo';
+import { getRealPhotoPaths } from '@/lib/queries';
+import { siteGraphJsonLd } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { THEME_COOKIE, parseTheme, themeColor } from '@/lib/theme';
 
@@ -70,7 +71,9 @@ export default async function LocaleLayout({
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
 
-  const [settings, theme] = await Promise.all([getSettings(), readTheme()]);
+  const [settings, theme, realPhotos] = await Promise.all([getSettings(), readTheme(), getRealPhotoPaths()]);
+  // A picture stands for the business or for him only once it is his own.
+  const real = (src: string) => (realPhotos.has(src) ? src : undefined);
 
   return (
     <html lang={htmlLang[locale]} data-theme={theme}>
@@ -84,8 +87,12 @@ export default async function LocaleLayout({
         <SiteShell locale={locale} theme={theme}>
           {children}
         </SiteShell>
-        <JsonLd data={localBusinessJsonLd(settings, locale)} />
-        <JsonLd data={webSiteJsonLd(settings)} />
+        <JsonLd
+          data={siteGraphJsonLd(settings, locale, {
+            businessImage: real(settings.hero.imagePath),
+            personImage: real(settings.about.imagePath),
+          })}
+        />
         <Analytics />
       </body>
     </html>

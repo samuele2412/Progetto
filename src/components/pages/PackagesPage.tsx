@@ -11,7 +11,7 @@ import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
 import { getAddons, getFaqs, getPackages } from '@/lib/queries';
 import { path } from '@/lib/routes';
-import { absoluteUrl, faqJsonLd, serviceJsonLd } from '@/lib/seo';
+import { absoluteUrl, serviceJsonLd, serviceName } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 
 /**
@@ -147,12 +147,13 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
 
       <JsonLd
         data={serviceJsonLd({
-          name: `${settings.brand.name} — ${t(settings.brand.descriptor, locale)}`,
+          name: serviceName[locale],
           description: t(service.pageIntro, locale),
           url: absoluteUrl(path('packages', locale)),
-          settings,
-          // Offers only for formats that really exist: the catalogue used to
-          // be built from estimates, and structured data is a public claim.
+          locale,
+          // Offers only for formats that really exist and carry a price: the
+          // catalogue used to be built from estimates, and structured data is
+          // a public claim.
           offers: packages.map((pkg) => ({
             name: t(pkg.name, locale),
             price: pkg.pricePerGuestFrom,
@@ -160,9 +161,8 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
           })),
         })}
       />
-      <JsonLd
-        data={faqJsonLd(faqs.map((faq) => ({ question: t(faq.question, locale), answer: t(faq.answer, locale) })))}
-      />
+      {/* The pricing questions are shown here but marked up on the FAQ page
+          only: the same question marked twice is a duplicate to Google. */}
     </>
   );
 }

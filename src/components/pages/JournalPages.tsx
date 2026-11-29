@@ -90,6 +90,10 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
   const slug = locale === 'en' ? post.slugEn : post.slugIt;
   const body = t(post.body, locale);
   const others = posts.filter((item) => item.id !== post.id).slice(0, 2);
+  const published = new Date(post.publishedAt);
+  // The last real change: saved from the panel or by a content update. Never
+  // before the publication date, which the panel lets the owner move.
+  const modified = new Date(Math.max(published.getTime(), new Date(post.updatedAt).getTime()));
 
   return (
     <>
@@ -167,8 +171,11 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
           // Never a cover that is not there yet: the structured data would
           // name a 404 as the article's image.
           imagePath: mediaExists(post.coverImagePath) ? post.coverImagePath : settings.seo.ogImagePath,
-          publishedTime: new Date(post.publishedAt).toISOString(),
-          authorName: settings.brand.name,
+          publishedTime: published.toISOString(),
+          modifiedTime: modified.toISOString(),
+          locale,
+          // He writes them: the author is the person, not the brand.
+          authorName: settings.about.personName.trim() || 'Samuele',
         })}
       />
       <JsonLd

@@ -8,7 +8,7 @@ import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
 import { getFaqs, getFeaturedCocktails, getNavigationLandings } from '@/lib/queries';
 import { landingNavLabel, landingPath, path } from '@/lib/routes';
-import { absoluteUrl, serviceJsonLd } from '@/lib/seo';
+import { absoluteUrl, serviceJsonLd, serviceName } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { cn, typeset } from '@/lib/utils';
 
@@ -541,10 +541,10 @@ export async function HomePage({ locale }: { locale: Locale }) {
 
       <JsonLd
         data={serviceJsonLd({
-          name: t(settings.seo.defaultTitle, locale),
+          name: serviceName[locale],
           description: t(settings.seo.defaultDescription, locale),
           url: absoluteUrl(path('home', locale)),
-          settings,
+          locale,
         })}
       />
     </>

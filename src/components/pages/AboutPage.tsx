@@ -1,8 +1,11 @@
 import { FinalCta } from '@/components/blocks/FinalCta';
 import { PageHero } from '@/components/blocks/PageHero';
+import { JsonLd } from '@/components/JsonLd';
 import { Media } from '@/components/Media';
 import { CheckIcon } from '@/components/icons';
 import { t, tList, type Locale } from '@/lib/i18n';
+import { path } from '@/lib/routes';
+import { aboutPageJsonLd, absoluteUrl } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { isPlaceholder } from '@/lib/utils';
 
@@ -78,6 +81,16 @@ export async function AboutPage({ locale }: { locale: Locale }) {
       )}
 
       <FinalCta locale={locale} />
+
+      {/* The page is about the person declared in the site graph (layout). */}
+      <JsonLd
+        data={aboutPageJsonLd({
+          url: absoluteUrl(path('about', locale)),
+          name: t(about.title, locale),
+          description: paragraphs(t(about.body, locale))[0] ?? '',
+          locale,
+        })}
+      />
     </>
   );
 }

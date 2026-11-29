@@ -150,6 +150,12 @@ export type SiteSettings = {
     /** Describes what the photo shows — not who it is meant to be. */
     imageAlt: L;
     signature: string;
+    /**
+     * His name as he wants it to appear to Google: the `Person` in the
+     * structured data, author of the articles. First name only until he says
+     * otherwise.
+     */
+    personName: string;
   };
   partners: {
     title: L;
@@ -172,7 +178,12 @@ export type SiteSettings = {
     titleTemplate: L;
     defaultDescription: L;
     ogImagePath: string;
-    /** Comma-separated, used only for the LocalBusiness knowsAbout field. */
+    /**
+     * The subjects he knows, comma-separated: the `knowsAbout` of the business
+     * in the structured data, and nothing else. Topics, not search keywords —
+     * it used to hold «barman a domicilio Roma», which is a query, not a
+     * subject. The key keeps its old name so a saved value is not lost.
+     */
     focusKeywords: L;
   };
   legal: {
@@ -510,6 +521,7 @@ export const defaultSettings: SiteSettings = {
       en: 'Hands finishing a cocktail with fresh mint and crushed ice',
     },
     signature: '',
+    personName: 'Samuele',
   },
 
   partners: {
@@ -569,9 +581,10 @@ export const defaultSettings: SiteSettings = {
       en: 'A cocktail bar at your party in Rome: I’m Samuele, a bartender since I was 16. I bring the kit, the ice and the bottles. Free, no-obligation quote.',
     },
     ogImagePath: '/images/og/og-default.jpg',
+    // Subjects, not queries: what he studied and does (docs/13-brand-voice.md).
     focusKeywords: {
-      it: 'barman a domicilio Roma, bartender per feste private Roma, cocktail bar a domicilio Roma, cocktail catering Roma',
-      en: 'private bartender Rome, party bartender Rome, mobile cocktail bar Rome, cocktail catering Rome',
+      it: 'cocktail classici, cocktail sour, drink analcolici, mixology, servizio bar per feste ed eventi',
+      en: 'classic cocktails, sour cocktails, alcohol-free drinks, mixology, bar service for parties and events',
     },
   },
 

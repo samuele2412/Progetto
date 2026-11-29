@@ -9,17 +9,19 @@ import type { LandingPage } from '@/db/schema';
 import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
 import { renderMarkdown } from '@/lib/markdown';
-import { getFaqs, getPackages } from '@/lib/queries';
+import { getFaqs, getLandingPages, getPackages } from '@/lib/queries';
 import { landingPath, path } from '@/lib/routes';
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { typeset, whatsappLink } from '@/lib/utils';
 
 export async function LandingPageView({ locale, landing }: { locale: Locale; landing: LandingPage }) {
-  const [settings, packages, faqs] = await Promise.all([
+  const topic = landing.faqTopic || 'general';
+  const [settings, packages, faqs, landings] = await Promise.all([
     getSettings(),
     getPackages(),
-    getFaqs(landing.faqTopic || 'general'),
+    getFaqs(topic),
+    getLandingPages(),
   ]);
   const copy = d(locale);
   const whatsappHref = whatsappLink(settings.contact.whatsapp, t(settings.contact.whatsappMessage, locale));
@@ -29,9 +31,15 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
   const packageSlug = recommended?.slug;
   const highlights = tList(landing.highlights, locale);
   const slug = locale === 'en' ? landing.slugEn : landing.slugIt;
-  // Every landing shares the general questions now; four is enough on a page
-  // that exists to answer one kind of party, the rest are a link away.
-  const shownFaqs = faqs.slice(0, 4);
+  // A page with questions of its own (its FAQ topic) shows them all and marks
+  // them up: they belong to this party, and this is the one place on the site
+  // they are marked. A page still on the general questions shows four of them
+  // as plain text — their markup lives on the FAQ page, and the same question
+  // marked on seven pages was a duplicate seven times over. Two pages sharing a
+  // topic: the first one (by position) owns the markup.
+  const ownsTopic = topic !== 'general' && landings.find((entry) => entry.faqTopic === topic)?.id === landing.id;
+  const shownFaqs = ownsTopic ? faqs : faqs.slice(0, 4);
+  const url = absoluteUrl(landingPath(slug, locale));
 
   return (
     <>
@@ -112,11 +120,9 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
               <div className="mt-8">
                 <FaqList faqs={shownFaqs} locale={locale} />
               </div>
-              {faqs.length > shownFaqs.length && (
-                <Link href={path('faq', locale)} className="link-more mt-6">
-                  <span className="label">{copy.cta.seeAll}</span> <span aria-hidden className="arrow">→</span>
-                </Link>
-              )}
+              <Link href={path('faq', locale)} className="link-more mt-6">
+                <span className="label">{copy.cta.allQuestions}</span> <span aria-hidden className="arrow">→</span>
+              </Link>
             </div>
           </div>
         </section>
@@ -133,8 +139,8 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
         data={serviceJsonLd({
           name: t(landing.heroTitle, locale),
           description: t(landing.seoDescription, locale),
-          url: absoluteUrl(landingPath(slug, locale)),
-          settings,
+          url,
+          locale,
           offers: recommended
             ? [
                 {
@@ -146,9 +152,14 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
             : [],
         })}
       />
-      <JsonLd
-        data={faqJsonLd(shownFaqs.map((faq) => ({ question: t(faq.question, locale), answer: t(faq.answer, locale) })))}
-      />
+      {ownsTopic && (
+        <JsonLd
+          data={faqJsonLd(
+            shownFaqs.map((faq) => ({ question: t(faq.question, locale), answer: t(faq.answer, locale) })),
+            url,
+          )}
+        />
+      )}
       <JsonLd
         data={breadcrumbJsonLd([
           { name: settings.brand.name, path: path('home', locale) },

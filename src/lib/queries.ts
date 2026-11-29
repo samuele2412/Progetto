@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { and, asc, desc, eq, or } from 'drizzle-orm';
+import { and, asc, desc, eq, like, or } from 'drizzle-orm';
 import { db } from '@/db';
 import {
   addons,
@@ -9,6 +9,7 @@ import {
   faqs,
   galleryItems,
   landingPages,
+  mediaAssets,
   packages,
   posts,
   settings,
@@ -84,6 +85,14 @@ export const getEventTypes = cache(() =>
   ),
 );
 
+/** Every active question, for the FAQ page that groups them by topic. */
+export const getAllFaqs = cache(() =>
+  safe(
+    () => db.select().from(faqs).where(eq(faqs.active, true)).orderBy(asc(faqs.position), asc(faqs.id)),
+    'all faqs',
+  ),
+);
+
 export const getFaqs = cache((topic = 'general') =>
   safe(
     () =>
@@ -132,6 +141,24 @@ export const getNavigationLandings = cache(() =>
 export const getPosts = cache(() =>
   safe(() => db.select().from(posts).where(eq(posts.published, true)).orderBy(desc(posts.publishedAt)), 'posts'),
 );
+
+/**
+ * Paths of the photographs in the media library that are the owner's own: an
+ * upload not marked as a temporary stand-in. The structured data names a
+ * picture as the business's or his only from this set, so a stock photo is
+ * never presented to Google as one of his events.
+ */
+export const getRealPhotoPaths = cache(async (): Promise<Set<string>> => {
+  const rows = await safe(
+    () =>
+      db
+        .select({ path: mediaAssets.path })
+        .from(mediaAssets)
+        .where(and(eq(mediaAssets.isTemporary, false), like(mediaAssets.path, '/uploads/%'))),
+    'real photos',
+  );
+  return new Set(rows.map((row) => row.path));
+});
 
 /**
  * When each settings group was last written, by key. A group exists in the

@@ -46,6 +46,8 @@ export const dictionary = {
     seeCocktails: { it: 'Vedi la carta', en: 'See the list' },
     seeGallery: { it: 'Vedi la galleria', en: 'See the gallery' },
     allQuestions: { it: 'Tutte le domande', en: 'All the questions' },
+    /** Under a party's questions on the FAQ page: on to that party's page. */
+    occasionPage: { it: 'Vai alla pagina', en: 'Go to the page' },
     readMore: { it: 'Continua a leggere', en: 'Read more' },
     back: { it: 'Torna indietro', en: 'Go back' },
     backHome: { it: 'Torna alla home', en: 'Back to home' },
