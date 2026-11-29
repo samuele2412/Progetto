@@ -504,9 +504,27 @@ async function updateSeo(client: PoolClient): Promise<Log> {
   }
 
   /* ---- the parties' own questions: added, never overwritten ---------------- */
+  // A question this pass inserted and a `--restore` switched off comes back on
+  // with `--force`, as long as it still reads as inserted: re-inserting it was
+  // impossible (the question exists) and leaving it off left the party pages
+  // without their questions. One switched off by the owner is left alone.
+  const previous = await readLog(client, LOG_KEY_V4);
+  const insertedBefore = new Set(
+    previous?.restoredAt
+      ? previous.changes.filter((change) => change.kind === 'insert' && change.table === 'faqs').map((change) => change.id)
+      : [],
+  );
   const faqRows = await rows(client, 'faqs');
   const existingQuestions = new Set(faqRows.map((r) => (r.question as { it: string }).it));
   for (const seed of faqSeeds) {
+    const row = faqRows.find((r) => (r.question as { it: string }).it === seed.question.it);
+    if (row && !row.active && insertedBefore.has(row.id) && same(row.answer, seed.answer) && same(row.question, seed.question)) {
+      await setField(client, 'faqs', row.id, 'active', true);
+      // Logged as an insert, like the first time: a later --restore switches
+      // it off again and a later --force finds it here again.
+      changes.push({ kind: 'insert', table: 'faqs', id: row.id, after: { question: seed.question, answer: seed.answer } });
+      continue;
+    }
     if (existingQuestions.has(seed.question.it)) continue;
     const result = await client.query(
       'insert into faqs (position, active, topic, question, answer) values ($1, true, $2, $3::jsonb, $4::jsonb) returning id',
