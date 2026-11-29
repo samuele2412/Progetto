@@ -13,6 +13,7 @@ import { Header } from './Header';
 import { ConversionTracking } from './ConversionTracking';
 import { MobileActionBar } from './MobileActionBar';
 import { ScrollReveal } from './ScrollReveal';
+import { SourceTracker } from '@/components/request/SourceTracker';
 import type { SlugPair } from './LanguageSwitcher';
 
 /**
@@ -165,6 +166,14 @@ export async function SiteShell({
       />
 
       <ScrollReveal />
+
+      {/* Where the visit started — UTM, referrer, first page — recorded on the
+          first page of the session, whichever it is. It used to run on the
+          request page only, so a visitor who arrived on the home from Google
+          Business Profile or an Instagram bio link (both tagged with UTM, see
+          docs/06 and docs/08) and then opened the form was attributed to the
+          form page, with the campaign lost. Same data, sessionStorage only. */}
+      <SourceTracker />
 
       {/* Only shipped when there is somewhere to send the events. */}
       {analyticsEnabled && <ConversionTracking quotePaths={[path('request', 'it'), path('request', 'en')]} />}
