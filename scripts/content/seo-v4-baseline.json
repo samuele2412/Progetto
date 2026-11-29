@@ -1,0 +1,446 @@
+{
+  "revision": 4,
+  "description": "Valori di partenza del passaggio content.update.v4 (SEO, 29 novembre 2026): i testi pubblicati dalla versione precedente, campo per campo. Il passaggio sposta un campo al nuovo testo solo se nel database è ancora uguale a uno di questi.",
+  "settings": {
+    "seo": {
+      "defaultTitle": [
+        {
+          "it": "Cordiale · Samuele, bartender per feste private a Roma",
+          "en": "Cordiale · Samuele, private party bartender in Rome"
+        },
+        {
+          "it": "Cordiale — Private Cocktail Bar a Roma | Cocktail catering per eventi",
+          "en": "Cordiale — Private Cocktail Bar in Rome | Cocktail catering for events"
+        }
+      ],
+      "titleTemplate": [
+        {
+          "it": "%s | Cordiale Roma",
+          "en": "%s | Cordiale Rome"
+        }
+      ],
+      "defaultDescription": [
+        {
+          "it": "Sono Samuele, bartender da quando avevo 16 anni. Vengo alla tua festa a Roma e provincia con attrezzatura, ghiaccio e bottiglie. Preventivo gratuito.",
+          "en": "I’m Samuele, a bartender since I was 16. I come to your party in Rome with the kit, the ice and the bottles. Free, no-obligation quote."
+        },
+        {
+          "it": "Cocktail bar a domicilio a Roma e provincia: sono Samuele, bartender da quando avevo 16 anni. Porto attrezzatura, ghiaccio e bottiglie. Preventivo gratuito.",
+          "en": "A cocktail bar at your party in Rome: I’m Samuele, a bartender since I was 16. I bring the kit, the ice and the bottles. Free, no-obligation quote."
+        },
+        {
+          "it": "Un cocktail bar professionale al tuo evento a Roma e provincia: bartender, bancone, attrezzatura e bottiglie inclusi. Feste private, compleanni, lauree, matrimoni ed eventi aziendali. Richiedi un preventivo.",
+          "en": "A professional cocktail bar at your event in Rome: bartender, counter, equipment and bottles included. Private parties, birthdays, graduations, weddings and corporate events. Request a quote."
+        }
+      ],
+      "focusKeywords": [
+        {
+          "it": "barman a domicilio Roma, bartender per feste private Roma, cocktail bar a domicilio Roma, cocktail catering Roma",
+          "en": "private bartender Rome, party bartender Rome, mobile cocktail bar Rome, cocktail catering Rome"
+        },
+        {
+          "it": "cocktail bar a domicilio Roma, barman a domicilio Roma, cocktail catering Roma, open bar eventi privati",
+          "en": "private cocktail bar Rome, mobile bar hire Rome, cocktail catering Rome, private party bartender"
+        },
+        {
+          "it": "cocktail classici, cocktail sour, drink analcolici, mixology, servizio bar per feste ed eventi",
+          "en": "classic cocktails, sour cocktails, alcohol-free drinks, mixology, bar service for parties and events"
+        }
+      ],
+      "ogImagePath": [
+        "/images/og/og-default.jpg",
+        "/images/stock/hero-bancone.webp"
+      ]
+    },
+    "hero": {
+      "subtitle": [
+        {
+          "it": "Sono Samuele. Porto io attrezzatura, ghiaccio e bottiglie e preparo i drink sul posto.",
+          "en": "I’m Samuele. I bring the kit, the ice and the bottles, and make the drinks on the spot."
+        },
+        {
+          "it": "Cocktail su misura, preparati sul momento. Arrivo con quello che serve per fare da bere, compro io le bottiglie e preparo i drink pensando a te e ai tuoi ospiti.",
+          "en": "Made-to-measure cocktails, mixed on the spot. I arrive with what it takes to make the drinks, buy the bottles myself and mix with you and your guests in mind."
+        },
+        {
+          "it": "Bancone, bartender, attrezzatura e bottiglie. Arriviamo, montiamo, serviamo e a fine serata portiamo via tutto. Tu devi solo decidere chi invitare.",
+          "en": "Counter, bartender, kit and bottles. We arrive, set up, serve, and clear everything away at the end of the night. All you have to do is decide who to invite."
+        },
+        {
+          "it": "Porto io attrezzatura, ghiaccio e bottiglie. Tu pensi agli ospiti.",
+          "en": "I bring the kit, the ice and the bottles. You look after your guests."
+        },
+        {
+          "it": "Porto l’arte della miscelazione ai tuoi eventi privati, con cocktail preparati sul momento e un servizio pensato intorno a te.",
+          "en": "I bring the art of mixology to your private events, with cocktails made on the spot and a service designed around you."
+        },
+        {
+          "it": "Cocktail preparati al momento, un servizio bar su misura e tutta la libertà di goderti la tua festa.",
+          "en": "Cocktails made on the spot, a bar service built around you, and all the freedom to enjoy your own party."
+        }
+      ]
+    },
+    "home": {
+      "cocktailsIntro": [
+        {
+          "it": "Qualche idea da cui partire. Se cerchi qualcosa che non c’è, chiedimelo: di solito parto da quello che bevi tu.",
+          "en": "A few ideas to start from. If what you want isn’t here, just ask: I usually start from what you already drink."
+        },
+        {
+          "it": "Una selezione stretta, fatta bene. Scegli tu quali entrano nella carta della tua serata — o ne creiamo uno apposta.",
+          "en": "A short list, done properly. You pick which ones make it onto your night — or we create one just for you."
+        }
+      ]
+    },
+    "requestForm": {
+      "intro": [
+        {
+          "it": "Poche domande veloci: la festa, i dettagli che vuoi darmi e come ricontattarti.",
+          "en": "A few quick questions: the party, any details you want to add, and how to reach you."
+        },
+        {
+          "it": "Cinque domande veloci. Ti rispondiamo di persona, di solito entro 24 ore, con la formula consigliata e un prezzo chiuso.",
+          "en": "Five quick questions. We reply personally, usually within 24 hours, with a recommended format and a fixed price."
+        },
+        {
+          "it": "Poche domande veloci. Ti rispondo io, con una proposta pensata per la tua festa.",
+          "en": "A few quick questions. I’ll reply myself, with a proposal made for your party."
+        }
+      ]
+    },
+    "partners": {
+      "intro": [
+        {
+          "it": "Se organizzi eventi per lavoro, posso essere il bartender delle tue serate. Arrivo con la mia attrezzatura e mi adeguo ai tuoi orari e al tuo modo di lavorare con i clienti.",
+          "en": "If you organise events for a living, I can be the bartender at your events. I arrive with my own kit and fit around your timings and the way you work with your clients."
+        },
+        {
+          "it": "Lavoriamo volentieri come fornitore bar per chi organizza eventi di mestiere. Arriviamo autonomi, ci coordiniamo con la cucina e con il vostro timing, e non parliamo mai con il cliente scavalcandovi.",
+          "en": "We are happy to work as the bar supplier for people who organise events for a living. We arrive self-sufficient, we work to your timing and the kitchen’s, and we never go around you to talk to the client."
+        }
+      ],
+      "bullets": [
+        {
+          "it": [
+            "Orari e spazi concordati con te prima dell’evento",
+            "Attrezzatura, ghiaccio e bottiglie li porto io",
+            "Drink scelti sui gusti dei tuoi ospiti",
+            "Disponibile tra un imbarco e l’altro: scrivimi per tempo"
+          ],
+          "en": [
+            "Timings and space agreed with you before the event",
+            "I bring the kit, the ice and the bottles",
+            "Drinks chosen around your guests’ tastes",
+            "Available between contracts at sea: get in touch early"
+          ]
+        },
+        {
+          "it": [
+            "Listino dedicato e condizioni concordate per collaborazioni continuative",
+            "Documentazione, assicurazione e requisiti della location gestiti da noi",
+            "Disponibilità a sopralluogo congiunto e prova cocktail",
+            "Nessun materiale nostro esposto se non lo volete"
+          ],
+          "en": [
+            "Dedicated rates and agreed terms for ongoing partnerships",
+            "Paperwork, insurance and venue requirements handled on our side",
+            "Happy to do joint site visits and tasting sessions",
+            "No branding of ours on show unless you want it"
+          ]
+        }
+      ]
+    }
+  },
+  "landingPages": {
+    "barman-a-domicilio": {
+      "heroTitle": {
+        "it": "Barman a domicilio a Roma",
+        "en": "Private bartender in Rome"
+      },
+      "heroSubtitle": {
+        "it": "Vengo alla tua festa con attrezzatura, ghiaccio e bottiglie, e preparo i drink per te e i tuoi ospiti.",
+        "en": "I come to your party with the kit, the ice and the bottles, and make the drinks for you and your guests."
+      },
+      "highlights": {
+        "it": [
+          "Dietro al bancone da quando avevo 16 anni",
+          "Oggi anche barman sulle navi da crociera",
+          "Drink scelti sui tuoi gusti",
+          "Preventivo gratuito e senza impegno"
+        ],
+        "en": [
+          "Behind the bar since I was 16",
+          "Today also a bartender on cruise ships",
+          "Drinks chosen around your tastes",
+          "Free, no-obligation quote"
+        ]
+      },
+      "body": {
+        "it": "## Cosa vuol dire, in pratica\n\nMi chiami per la tua festa e arrivo con quello che serve per fare da bere: attrezzi, ghiaccio e bottiglie, che compro io. Lavoro su un tavolo o un piano che trovo da te, e per tutta la serata ai drink penso io.\n\nTu non devi fare la spesa, calcolare le quantità o passare la serata a versare.\n\n## Come lavoro\n\nParto dai gusti di chi ho davanti. Se mi dici cosa bevi di solito, ti preparo qualcosa di simile, ma più interessante. Lavoro veloce e con precisione: a bordo delle navi sono abituato a servire tante persone.",
+        "en": "## What it means in practice\n\nYou book me for your party and I arrive with what it takes to make the drinks: the tools, the ice and the bottles, which I buy. I work at a table or a counter I find at your place, and for the whole night the drinks are my job.\n\nYou don’t have to do the shopping, work out quantities or spend the night pouring.\n\n## How I work\n\nI start from the tastes of whoever is in front of me. Tell me what you usually drink and I’ll make you something similar, but more interesting. I work fast and precisely: on board the ships I’m used to serving a lot of people."
+      },
+      "seoTitle": {
+        "it": "Barman a domicilio a Roma per feste private",
+        "en": "Private bartender in Rome for parties"
+      },
+      "seoDescription": {
+        "it": "Barman a domicilio a Roma e provincia: porto attrezzatura, ghiaccio e bottiglie e preparo i drink alla tua festa. Preventivo gratuito e senza impegno.",
+        "en": "A private bartender in Rome: I bring the kit, the ice and the bottles and make the drinks at your party. Free, no-obligation quote."
+      },
+      "faqTopic": "general"
+    },
+    "feste-private": {
+      "heroTitle": {
+        "it": "Bartender per feste private a Roma",
+        "en": "Bartender for private parties in Rome"
+      },
+      "heroSubtitle": {
+        "it": "Compleanni, cene, serate in casa o in terrazza: ai drink penso io, tu stai con i tuoi ospiti.",
+        "en": "Birthdays, dinners, nights at home or on a terrace: I take care of the drinks, you stay with your guests."
+      },
+      "highlights": {
+        "it": [
+          "Drink scelti sui gusti tuoi e dei tuoi ospiti",
+          "Attrezzatura, ghiaccio e bottiglie inclusi",
+          "Un solo interlocutore, dalla prima domanda all’ultimo drink",
+          "Preventivo gratuito e senza impegno"
+        ],
+        "en": [
+          "Drinks chosen around your tastes and your guests’",
+          "Kit, ice and bottles included",
+          "One person to deal with, from your first question to the last drink",
+          "Free, no-obligation quote"
+        ]
+      },
+      "body": {
+        "it": "## Chi organizza, di solito, non si gode la festa\n\nFinisce dietro al tavolo delle bottiglie, a versare e a cercare il ghiaccio, invece di stare con i propri ospiti. È esattamente la parte di cui mi occupo io.\n\n## Come si svolge la serata\n\nArrivo con attrezzi, ghiaccio e bottiglie, mi sistemo su un tavolo o un piano e preparo i drink per tutta la sera. Quando il lavoro lo permette chiacchiero con gli ospiti: la festa deve essere leggera per tutti, anche per chi la organizza.\n\n## Cosa si beve\n\nSi parte da quello che piace a voi. Nella carta trovi qualche idea, ma se cerchi altro basta chiedere.",
+        "en": "## Whoever hosts usually misses the party\n\nThey end up behind the table of bottles, pouring and hunting for ice, instead of being with their guests. That is exactly the part I take care of.\n\n## How the night goes\n\nI arrive with the tools, the ice and the bottles, set up at a table or a counter and make the drinks all night. When there’s time I chat with the guests: a party should feel light for everyone, including whoever is hosting.\n\n## What gets drunk\n\nWe start from what you like. The list has a few ideas, but if you want something else, just ask."
+      },
+      "seoTitle": {
+        "it": "Cocktail bar per feste private a Roma",
+        "en": "Cocktail bar for private parties in Rome"
+      },
+      "seoDescription": {
+        "it": "Un bartender alla tua festa privata a Roma e provincia: compleanni, cene e serate in casa. Porto attrezzatura, ghiaccio e bottiglie. Preventivo gratuito.",
+        "en": "A bartender at your private party in Rome: birthdays, dinners and nights at home. I bring the kit, the ice and the bottles. Free quote."
+      },
+      "faqTopic": "general"
+    },
+    "matrimonio": {
+      "heroTitle": {
+        "it": "Bartender per matrimoni a Roma",
+        "en": "Bartender for weddings in Rome"
+      },
+      "heroSubtitle": {
+        "it": "Per l’aperitivo o per il dopocena, d’accordo con chi organizza la giornata.",
+        "en": "For the drinks reception or after dinner, agreed with whoever runs the day."
+      },
+      "highlights": {
+        "it": [
+          "Orari e spazi concordati con catering e wedding planner",
+          "Drink scelti sui gusti degli sposi",
+          "Attrezzatura, ghiaccio e bottiglie li porto io",
+          "Preventivo gratuito e su misura"
+        ],
+        "en": [
+          "Timings and space agreed with the caterer and the planner",
+          "Drinks chosen around the couple’s tastes",
+          "I bring the kit, the ice and the bottles",
+          "Free quote, made to measure"
+        ]
+      },
+      "body": {
+        "it": "## Quando serve il bar, a un matrimonio\n\nDi solito in due momenti: all’aperitivo, quando arrivano gli ospiti, e dopo la cena, quando si comincia a ballare. Possiamo scegliere uno dei due, o tutti e due.\n\n## Con chi organizza la giornata\n\nPrima del matrimonio mi accordo con il catering, la location o la wedding planner su orari e spazi. Il giorno stesso nessuno deve pensare al bar.\n\n## Una nota sui numeri\n\nA un matrimonio gli ospiti sono tanti. A bordo delle navi sono abituato a ritmi molto alti, ma per le feste più grandi valutiamo insieme se serve un aiuto.",
+        "en": "## When a wedding needs a bar\n\nUsually at two moments: the drinks reception, as guests arrive, and after dinner, when the dancing starts. We can choose one of the two, or both.\n\n## Working with whoever runs the day\n\nBefore the wedding I agree timings and space with the caterer, the venue or the planner. On the day itself, nobody has to think about the bar.\n\n## A note on numbers\n\nWeddings have a lot of guests. On board the ships I’m used to a very fast pace, but for the largest parties we decide together whether an extra pair of hands is needed."
+      },
+      "seoTitle": {
+        "it": "Cocktail bar per matrimoni a Roma",
+        "en": "Wedding cocktail bar in Rome"
+      },
+      "seoDescription": {
+        "it": "Un bartender per il tuo matrimonio a Roma e provincia: aperitivo e dopocena, in accordo con catering e wedding planner. Preventivo gratuito e su misura.",
+        "en": "A bartender for your wedding in Rome: drinks reception and after dinner, agreed with the caterer and the planner. Free quote, made to measure."
+      },
+      "faqTopic": "general"
+    },
+    "diciottesimo": {
+      "heroTitle": {
+        "it": "Bartender per diciottesimi a Roma",
+        "en": "Bartender for 18th birthdays in Rome"
+      },
+      "heroSubtitle": {
+        "it": "Una festa vera, con un bartender vero, e niente alcol a chi non ha ancora 18 anni.",
+        "en": "A real party with a real bartender, and no alcohol for anyone under 18."
+      },
+      "highlights": {
+        "it": [
+          "Niente alcol a chi non ha ancora 18 anni",
+          "Drink scelti sui gusti dei ragazzi",
+          "Attrezzatura, ghiaccio e bottiglie li porto io",
+          "Preventivo gratuito e senza impegno"
+        ],
+        "en": [
+          "No alcohol for anyone under 18",
+          "Drinks chosen around the guests’ tastes",
+          "I bring the kit, the ice and the bottles",
+          "Free, no-obligation quote"
+        ]
+      },
+      "body": {
+        "it": "## Due cose da tenere insieme\n\nIl festeggiato vuole una festa che sembri una festa vera. I genitori vogliono stare tranquilli. Si possono avere tutte e due.\n\n## La regola\n\nAi minorenni non servo alcol: lo vieta la legge e non faccio eccezioni, nemmeno con il permesso dei genitori. Se alla festa ci sono ospiti di età diverse, ne parliamo prima e decidiamo come organizzarci.\n\n## Il resto della serata\n\nArrivo con attrezzi, ghiaccio e bottiglie e mi occupo dei drink per tutta la sera, così chi organizza può godersi la festa.",
+        "en": "## Two things to keep together\n\nThe birthday boy or girl wants a party that feels like a real one. The parents want peace of mind. You can have both.\n\n## The rule\n\nI don’t serve alcohol to minors: the law forbids it and I make no exceptions, not even with parental consent. If the guests are of different ages, we talk about it beforehand and decide how to organise things.\n\n## The rest of the night\n\nI arrive with the tools, the ice and the bottles and take care of the drinks all night, so whoever is hosting can enjoy the party."
+      },
+      "seoTitle": {
+        "it": "Cocktail bar per diciottesimi a Roma",
+        "en": "Cocktail bar for 18th birthdays in Rome"
+      },
+      "seoDescription": {
+        "it": "Un bartender per il diciottesimo a Roma e provincia: drink sui gusti dei ragazzi e niente alcol ai minorenni. Preventivo gratuito e senza impegno.",
+        "en": "A bartender for an 18th birthday in Rome: drinks around the guests’ tastes and no alcohol for minors. Free, no-obligation quote."
+      },
+      "faqTopic": "general"
+    },
+    "laurea": {
+      "heroTitle": {
+        "it": "Bartender per feste di laurea a Roma",
+        "en": "Bartender for graduation parties in Rome"
+      },
+      "heroSubtitle": {
+        "it": "Dal brindisi alla fine della festa: ai drink penso io, tu festeggi.",
+        "en": "From the toast to the end of the party: I take care of the drinks, you celebrate."
+      },
+      "highlights": {
+        "it": [
+          "Dal brindisi alla fine della festa",
+          "Drink scelti sui gusti tuoi e dei tuoi amici",
+          "Attrezzatura, ghiaccio e bottiglie li porto io",
+          "Preventivo gratuito e senza impegno"
+        ],
+        "en": [
+          "From the toast to the end of the party",
+          "Drinks chosen around your tastes and your friends’",
+          "I bring the kit, the ice and the bottles",
+          "Free, no-obligation quote"
+        ]
+      },
+      "body": {
+        "it": "## Una festa in due tempi\n\nSpesso una laurea si festeggia due volte: prima il brindisi con la famiglia, poi la serata con gli amici. Posso seguire tutte e due le parti, o solo quella che ti serve.\n\n## Dove\n\nIn casa, in terrazza, in giardino o in un locale preso per l’occasione, a Roma e provincia. Lavoro su un tavolo o un piano che trovo sul posto.",
+        "en": "## A party in two halves\n\nA graduation is often celebrated twice: first the toast with the family, then the night with friends. I can cover both halves, or just the one you need.\n\n## Where\n\nAt home, on a terrace, in a garden or in a venue hired for the occasion, in Rome and its province. I work at a table or a counter I find on site."
+      },
+      "seoTitle": {
+        "it": "Cocktail bar per feste di laurea a Roma",
+        "en": "Cocktail bar for graduation parties in Rome"
+      },
+      "seoDescription": {
+        "it": "Un bartender per la tua festa di laurea a Roma e provincia: dal brindisi alla serata con gli amici. Porto attrezzatura, ghiaccio e bottiglie. Preventivo gratuito.",
+        "en": "A bartender for your graduation party in Rome: from the toast to the night with friends. I bring the kit, the ice and the bottles. Free quote."
+      },
+      "faqTopic": "general"
+    },
+    "aziendale": {
+      "heroTitle": {
+        "it": "Bartender per eventi aziendali a Roma",
+        "en": "Bartender for corporate events in Rome"
+      },
+      "heroSubtitle": {
+        "it": "Inaugurazioni, cene di Natale, serate di squadra: drink preparati al momento, e un solo referente.",
+        "en": "Openings, Christmas dinners, team nights: drinks made on the spot, and one person to deal with."
+      },
+      "highlights": {
+        "it": [
+          "Orari concordati prima e rispettati",
+          "Attrezzatura, ghiaccio e bottiglie li porto io",
+          "Un solo referente: io",
+          "Preventivo gratuito e su misura"
+        ],
+        "en": [
+          "Timings agreed in advance and kept",
+          "I bring the kit, the ice and the bottles",
+          "One person to deal with: me",
+          "Free quote, made to measure"
+        ]
+      },
+      "body": {
+        "it": "## Cosa mi serve sapere\n\nPer prepararti una proposta mi bastano data, luogo, numero di persone e orari. Ti rispondo io.\n\n## Come lavoro\n\nLavoro veloce e con precisione: sulle navi da crociera sono abituato a servire tante persone in poco tempo.\n\n## Una nota pratica\n\nSe per la tua azienda servono documenti particolari, dimmelo quando mi scrivi: vediamo subito se posso fornirli.",
+        "en": "## What I need to know\n\nTo put a proposal together I only need the date, the place, the number of people and the timings. I reply myself.\n\n## How I work\n\nI work fast and precisely: on cruise ships I’m used to serving a lot of people in a short time.\n\n## A practical note\n\nIf your company needs particular paperwork, tell me when you get in touch: we will see straight away whether I can provide it."
+      },
+      "seoTitle": {
+        "it": "Cocktail bar per eventi aziendali a Roma",
+        "en": "Corporate event cocktail bar in Rome"
+      },
+      "seoDescription": {
+        "it": "Un bartender per i tuoi eventi aziendali a Roma: inaugurazioni, cene di Natale, serate di squadra. Orari concordati e un solo referente. Preventivo gratuito.",
+        "en": "A bartender for your corporate events in Rome: openings, Christmas dinners, team nights. Agreed timings and one person to deal with. Free quote."
+      },
+      "faqTopic": "general"
+    }
+  },
+  "posts": {
+    "quanto-costa-cocktail-bar-a-domicilio-roma": {
+      "title": {
+        "it": "Quanto costa un cocktail bar a domicilio a Roma",
+        "en": "What a private cocktail bar costs in Rome"
+      },
+      "excerpt": {
+        "it": "Cosa c’è dentro un preventivo, cosa sposta davvero il prezzo e le domande da fare prima di scegliere.",
+        "en": "What goes into a quote, what really moves the price and the questions to ask before you choose."
+      },
+      "body": {
+        "it": "Il prezzo di un bartender a domicilio cambia molto a seconda di cosa comprende. Prima di confrontare due preventivi, conviene capire quali voci ci sono dentro.\n\n## Cosa può esserci in un preventivo\n\n- **Il bartender.** La persona che prepara i drink per tutta la sera.\n- **Le bottiglie.** Alcolici, mixer, succhi e frutta. Io le compro e le porto: non devi fare la spesa né calcolare le quantità.\n- **Il ghiaccio.** Ne serve più di quanto si pensi, ed è la prima cosa che finisce.\n- **Attrezzi e bicchieri.** Shaker, attrezzi da bar e bicchieri, che nel mio caso sono monouso.\n\nSe un preventivo non comprende le bottiglie, quella spesa resta a te: tienine conto quando confronti i numeri.\n\n## Cosa sposta il prezzo\n\n- **Quante persone bevono.** È il fattore principale.\n- **Cosa bevono.** Un drink con un distillato pregiato costa di più; uno con tanta frutta fresca richiede più tempo.\n- **Il posto.** Distanza, accessi e spazio a disposizione contano.\n- **Gli orari.** Quanto dura la festa e quando si beve di più.\n\n## Le domande da fare\n\n1. Le bottiglie sono comprese?\n2. Il ghiaccio è compreso?\n3. Cosa devo mettere a disposizione io?\n4. Cosa succede se gli ospiti aumentano?\n5. Il prezzo concordato può cambiare a fine serata?\n\n## Il mio preventivo\n\nOgni festa è diversa, quindi lo faccio su misura: mi racconti la festa dal modulo e ti rispondo io. È gratuito e non impegna.",
+        "en": "The price of a private bartender varies a lot depending on what it includes. Before comparing two quotes, it is worth understanding what is inside them.\n\n## What a quote can include\n\n- **The bartender.** The person who makes the drinks all night.\n- **The bottles.** Spirits, mixers, juices and fruit. I buy them and bring them: you don’t have to shop or work out quantities.\n- **The ice.** You need more than you think, and it is the first thing to run out.\n- **Tools and cups.** A shaker, bar tools and cups, which in my case are disposable.\n\nIf a quote doesn’t include the bottles, that cost is still yours: keep it in mind when you compare the numbers.\n\n## What moves the price\n\n- **How many people drink.** It is the main factor.\n- **What they drink.** A drink with a premium spirit costs more; one with lots of fresh fruit takes longer.\n- **The place.** Distance, access and the space available all count.\n- **The timings.** How long the party lasts and when people drink the most.\n\n## Questions worth asking\n\n1. Are the bottles included?\n2. Is the ice included?\n3. What do I need to provide?\n4. What happens if more guests turn up?\n5. Can the agreed price change at the end of the night?\n\n## My quote\n\nEvery party is different, so I make every quote to measure: tell me about the party through the form and I reply myself. It is free and commits you to nothing."
+      },
+      "seoTitle": {
+        "it": "Quanto costa un cocktail bar a domicilio a Roma",
+        "en": "What a private cocktail bar costs in Rome"
+      },
+      "seoDescription": {
+        "it": "Cosa comprende il preventivo di un cocktail bar a domicilio a Roma, cosa fa cambiare il prezzo e le domande da fare prima di scegliere.",
+        "en": "What a private cocktail bar quote in Rome includes, what changes the price and the questions to ask before you choose."
+      }
+    },
+    "quanti-cocktail-servono-per-una-festa": {
+      "title": {
+        "it": "Quanti cocktail servono per una festa di 30 persone",
+        "en": "How many cocktails you need for a party of 30"
+      },
+      "excerpt": {
+        "it": "Un conto pratico per capire quanti drink, quanto ghiaccio e quanti bicchieri servono, e gli errori più comuni.",
+        "en": "A practical way to work out how many drinks, how much ice and how many cups you need, and the most common mistakes."
+      },
+      "body": {
+        "it": "La risposta breve: per 30 persone, in una serata di quattro ore, conta indicativamente **tra 75 e 105 drink**. Il numero vero dipende dalla festa, quindi ecco come ragionare.\n\n## Quanto si beve\n\nUna stima prudente è di **2,5–3,5 drink a persona** in una serata di quattro ore. Il numero sale se fa caldo, se la festa finisce tardi o se c’è poco da mangiare; scende se c’è una cena vera.\n\n## Quante bottiglie\n\nCon una dose da 5 cl, da una bottiglia da 70 cl escono **14 drink**. Per 90 drink servono quindi sei o sette bottiglie di distillato, da dividere fra le basi che scegli: gin, vodka, rum, tequila. A queste si aggiungono mixer, succhi e frutta.\n\n## Il ghiaccio\n\nÈ la cosa che finisce per prima. Conta almeno **mezzo chilo a persona**, fino a un chilo d’estate: per 30 persone, dai 15 ai 30 kg. Serve per shakerare, per riempire i bicchieri e per tenere in fresco le bottiglie.\n\n## I bicchieri\n\nCalcola **almeno due bicchieri a persona**, di più se non pensi di lavarli durante la serata.\n\n## Gli errori più comuni\n\n- **Una carta troppo lunga.** Più drink in carta vuol dire più bottiglie aperte e più attesa. Pochi drink fatti bene funzionano meglio.\n- **Dimenticare chi non beve.** Un paio di analcolici costruiti come cocktail veri fanno la differenza.\n- **Sottovalutare lime e limoni.** Nei sour se ne usano tanti.\n- **Comprare il ghiaccio troppo presto,** senza un posto dove conservarlo.\n\n## Se preferisci non pensarci\n\nLe bottiglie le compro io e le quantità le calcolo io, sui gusti tuoi e dei tuoi ospiti. Raccontami la festa e ti preparo un preventivo.",
+        "en": "The short answer: for 30 people over a four-hour evening, allow roughly **between 75 and 105 drinks**. The real number depends on the party, so here is how to think about it.\n\n## How much people drink\n\nA cautious estimate is **2.5–3.5 drinks per person** over four hours. It goes up if it is hot, if the party runs late or if there is little to eat; it goes down if there is a proper dinner.\n\n## How many bottles\n\nAt a 5 cl measure, a 70 cl bottle gives **14 drinks**. For 90 drinks you need six or seven bottles of spirits, split between the bases you choose: gin, vodka, rum, tequila. Then add mixers, juices and fruit.\n\n## The ice\n\nIt is the first thing to run out. Allow at least **half a kilo per person**, up to a kilo in summer: for 30 people, 15 to 30 kg. It is for shaking, for filling the cups and for keeping the bottles cold.\n\n## The cups\n\nAllow **at least two cups per person**, more if you are not planning to wash any during the night.\n\n## The most common mistakes\n\n- **A list that is too long.** More drinks on the list means more open bottles and longer waits. A few drinks made well work better.\n- **Forgetting the people who don’t drink.** A couple of alcohol-free drinks built like real cocktails make a difference.\n- **Underestimating limes and lemons.** Sours use a lot of them.\n- **Buying the ice too early,** with nowhere to keep it.\n\n## If you would rather not think about it\n\nI buy the bottles and I work out the quantities, around your tastes and your guests’. Tell me about the party and I’ll put a quote together."
+      },
+      "seoTitle": {
+        "it": "Quanti cocktail servono per una festa di 30 persone",
+        "en": "How many cocktails do you need for a party of 30?"
+      },
+      "seoDescription": {
+        "it": "Quanti drink, quanto ghiaccio e quanti bicchieri servono per una festa di 30 persone: un conto pratico e gli errori più comuni da evitare.",
+        "en": "How many drinks, how much ice and how many cups you need for a party of 30: a practical calculation and the most common mistakes to avoid."
+      }
+    },
+    "organizzare-open-bar-in-casa": {
+      "title": {
+        "it": "Open bar in casa: come organizzarlo senza impazzire",
+        "en": "An open bar at home: how to run one without losing your mind"
+      },
+      "excerpt": {
+        "it": "Dove mettere la postazione, come evitare la coda, quanto ghiaccio serve e perché una carta corta funziona meglio.",
+        "en": "Where to set up, how to avoid the queue, how much ice you need and why a short list works better."
+      },
+      "body": {
+        "it": "Un open bar in casa raramente va male per colpa dei cocktail. Va male per la logistica: la postazione nel posto sbagliato, la coda, il ghiaccio che finisce, una carta troppo lunga.\n\n## Dove mettere la postazione\n\nNon nell’angolo più comodo, ma in un punto di passaggio, dove le persone si muovono. Intorno serve spazio per due o tre persone in attesa senza bloccare il passaggio. Evita la cucina: è già il posto dove si ammassano tutti.\n\n## Pochi drink, fatti bene\n\nCon troppi cocktail in carta le persone ci mettono di più a scegliere, si aprono troppe bottiglie e l’attesa si allunga. Meglio una carta corta, per esempio:\n\n- uno o due drink **veloci da preparare**, come Gin Tonic o Spritz;\n- un paio di **sour**, come Margarita o Daiquiri;\n- uno **lungo e fresco**, come Mojito o Paloma;\n- uno **da fine serata**, come l’Espresso Martini;\n- e almeno un **analcolico**.\n\n## La coda\n\nSi forma quasi sempre all’inizio, quando arrivano tutti insieme. Un drink di benvenuto già pronto, da offrire a chi entra, toglie il primo picco e mette subito qualcosa in mano a tutti.\n\n## Ghiaccio, bicchieri, rifiuti\n\n- **Ghiaccio:** da mezzo chilo a un chilo a persona, a seconda del caldo.\n- **Bicchieri:** almeno due a persona.\n- **Rifiuti:** un paio di sacchi vicino alla postazione, non uno solo in cucina.\n\n## Quando chiamare qualcuno\n\nCon pochi amici, un open bar in casa si gestisce. Con tanti ospiti diventa un lavoro vero, e di solito tocca a chi organizza passare la serata a versare. È lì che posso pensarci io: porto attrezzi, ghiaccio e bottiglie, e tu stai con i tuoi ospiti.",
+        "en": "An open bar at home rarely goes wrong because of the cocktails. It goes wrong on logistics: the bar in the wrong place, the queue, the ice running out, a list that is too long.\n\n## Where to set up\n\nNot in the most convenient corner, but somewhere people pass through. Leave room for two or three people waiting without blocking the way. Avoid the kitchen: it is already where everyone crowds.\n\n## A few drinks, made well\n\nWith too many cocktails on the list people take longer to choose, too many bottles get opened and the wait gets longer. A short list works better, for example:\n\n- one or two drinks that are **quick to make**, like a Gin & Tonic or a Spritz;\n- a couple of **sours**, like a Margarita or a Daiquiri;\n- one **long, fresh** drink, like a Mojito or a Paloma;\n- one **end-of-night** drink, like an Espresso Martini;\n- and at least one **alcohol-free** drink.\n\n## The queue\n\nIt almost always forms at the start, when everyone arrives at once. A welcome drink ready to hand to people as they come in takes away the first rush and puts something in everyone’s hand straight away.\n\n## Ice, cups, rubbish\n\n- **Ice:** half a kilo to a kilo per person, depending on the heat.\n- **Cups:** at least two per person.\n- **Rubbish:** a couple of bags next to the bar, not one in the kitchen.\n\n## When to call someone\n\nWith a few friends, an open bar at home is manageable. With a lot of guests it becomes a real job, and the host usually ends up pouring all night. That is where I can take over: I bring the tools, the ice and the bottles, and you stay with your guests."
+      },
+      "seoTitle": {
+        "it": "Come organizzare un open bar in casa: guida pratica",
+        "en": "How to run an open bar at home: a practical guide"
+      },
+      "seoDescription": {
+        "it": "Guida pratica all’open bar in casa: dove mettere la postazione, quali drink scegliere, quanto ghiaccio e quanti bicchieri servono.",
+        "en": "A practical guide to an open bar at home: where to set up, which drinks to choose, how much ice and how many cups you need."
+      }
+    }
+  }
+}

@@ -25,6 +25,14 @@
  * default shows through; anything else is the owner's and stays. It has its
  * own log row, so it runs once even where the first pass ran long ago.
  *
+ * A third pass (revision 4) follows the SEO work of November 2026
+ * (docs/15-seo-audit-e-report.md): new titles and descriptions, the party
+ * pages and the articles rewritten with their own questions and links, the
+ * social card put back, the gallery kept out of the index until it holds real
+ * photographs, and the landing page folded into the home switched off. The
+ * values it starts from are frozen in scripts/content/seo-v4-baseline.json:
+ * the same three-way rule, a field moves only if it still holds one of them.
+ *
  *   npm run content:update              apply once (does nothing if already applied)
  *   npm run content:update -- --dry     list what would change, write nothing
  *   npm run content:restore             undo the latest pass (fields edited since are kept)
@@ -35,14 +43,17 @@ import { Pool, type PoolClient } from 'pg';
 // Imported rather than read at runtime: esbuild inlines it into the bundle, so
 // the script works inside the container without scripts/ having to be shipped.
 import legacy from './content/legacy-v1.json';
+import seoBaseline from './content/seo-v4-baseline.json';
 import settingsHistory from './content/settings-history.json';
 import { cocktailSeeds, eventTypeSeeds } from '../src/content/catalog';
 import { faqSeeds, landingPageSeeds, postSeeds } from '../src/content/editorial';
 import { defaultSettings } from '../src/content/settings';
+import { consolidatedLandings } from '../src/lib/consolidated';
 
 /** The settings rows that hold the logs. Not settings groups: the site ignores them. */
 const LOG_KEY = 'content.update.v2';
 const LOG_KEY_V3 = 'content.update.v3';
+const LOG_KEY_V4 = 'content.update.v4';
 /** Serialises two containers starting at once; any constant will do. */
 const LOCK_ID = 7_420_002;
 
@@ -63,7 +74,7 @@ type Change =
   | { kind: 'insert'; table: string; id: number; after: Record<string, unknown> };
 
 type Log = {
-  revision: 2 | 3;
+  revision: 2 | 3 | 4;
   appliedAt: string;
   restoredAt?: string;
   changes: Change[];
@@ -97,8 +108,16 @@ const jsonColumns: Record<string, Set<string>> = {
   faqs: new Set(['question', 'answer']),
   landing_pages: new Set(['heroTitle', 'heroSubtitle', 'body', 'highlights', 'seoTitle', 'seoDescription']),
   posts: new Set(['title', 'excerpt', 'body', 'seoTitle', 'seoDescription']),
-  pages: new Set(['title']),
+  pages: new Set(['title', 'publishedContent']),
+  page_sections: new Set(['config']),
 };
+
+/**
+ * Tables whose rows carry an updated_at the site reads (the sitemap's lastmod,
+ * an article's dateModified). The script writes with plain SQL, so Drizzle's
+ * $onUpdate never runs here: every write sets it explicitly.
+ */
+const timestamped = new Set(['landing_pages', 'posts', 'pages', 'page_sections']);
 
 function placeholder(table: string, field: string): string {
   if (table === 'cocktails' && field === 'category') return '$1::cocktail_category';
@@ -117,7 +136,8 @@ function camelise(row: Record<string, unknown>): Record<string, unknown> {
 async function setField(client: PoolClient, table: string, id: number, field: string, value: unknown) {
   // pg would send a bare array as a Postgres array, so jsonb goes as text.
   const json = jsonColumns[table]?.has(field);
-  await client.query(`update ${table} set ${column(field)} = ${placeholder(table, field)} where id = $2`, [
+  const touch = timestamped.has(table) ? ', updated_at = now()' : '';
+  await client.query(`update ${table} set ${column(field)} = ${placeholder(table, field)}${touch} where id = $2`, [
     json ? JSON.stringify(value) : value,
     id,
   ]);
@@ -368,6 +388,184 @@ async function updateSettings(client: PoolClient): Promise<Log> {
 }
 
 /* -------------------------------------------------------------------------- */
+/* Revision 4: SEO (docs/15-seo-audit-e-report.md)                            */
+/* -------------------------------------------------------------------------- */
+
+type SeoBaseline = {
+  /** Every value each settings field shipped with before this pass. */
+  settings: Record<string, Record<string, unknown[]>>;
+  /** The party pages and the articles as the previous version shipped them. */
+  landingPages: Record<string, Record<string, unknown>>;
+  posts: Record<string, Record<string, unknown>>;
+};
+
+/** A photographed gallery is worth indexing: this many real, captioned pictures. */
+const GALLERY_REAL_PHOTOS = 8;
+
+function escapeRegExp(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/** Old address → new one, for each retired landing page, both languages. */
+const retiredLinks = consolidatedLandings.flatMap((entry) =>
+  (['it', 'en'] as const).map((locale) => ({
+    pattern: new RegExp(`${escapeRegExp(`/${locale}/${entry[locale].from}`)}(?=[)"'\\s?#]|$)`, 'g'),
+    to: entry[locale].to,
+  })),
+);
+
+/** Rewrites links to retired addresses anywhere inside a value (text, list, block config). */
+function relink(value: unknown): unknown {
+  if (typeof value === 'string') return retiredLinks.reduce((text, link) => text.replace(link.pattern, link.to), value);
+  if (Array.isArray(value)) return value.map(relink);
+  if (value && typeof value === 'object') {
+    return Object.fromEntries(Object.entries(value as Record<string, unknown>).map(([k, v]) => [k, relink(v)]));
+  }
+  return value;
+}
+
+async function updateSeo(client: PoolClient): Promise<Log> {
+  const changes: Change[] = [];
+  const kept: string[] = [];
+  const baseline = seoBaseline as unknown as SeoBaseline;
+
+  /** The same three-way rule as revision 2. */
+  const threeWay = async (table: string, row: Row, field: string, oldValue: unknown, newValue: unknown, label: string) => {
+    if (oldValue === undefined || newValue === undefined || same(oldValue, newValue)) return;
+    const current = row[field];
+    if (same(current, newValue)) return;
+    if (!same(current, oldValue)) {
+      kept.push(`${label} · ${field}`);
+      return;
+    }
+    await setField(client, table, row.id, field, newValue);
+    changes.push({ kind: 'field', table, id: row.id, field, before: current, after: newValue });
+  };
+
+  /* ---- settings: titles, descriptions, the home's first paragraph, the
+     social card. A stored field still equal to any value shipped before is
+     removed, so the new default shows through; anything else is the owner's. */
+  const defaults = defaultSettings as unknown as Record<string, Record<string, unknown>>;
+  const settingsResult = await client.query('select key, value from settings');
+  for (const { key, value } of settingsResult.rows as { key: string; value: Record<string, unknown> }[]) {
+    const shippedGroup = baseline.settings[key];
+    if (!shippedGroup || !(key in defaults) || !value || typeof value !== 'object') continue;
+    const next = { ...value };
+    let touched = false;
+    for (const [field, shipped] of Object.entries(shippedGroup)) {
+      if (!(field in value) || !(field in defaults[key])) continue;
+      if (same(value[field], defaults[key][field])) continue;
+      if (!shipped.some((old) => same(old, value[field]))) {
+        kept.push(`Testi e contatti · ${key}.${field}`);
+        continue;
+      }
+      delete next[field];
+      touched = true;
+      changes.push({ kind: 'field', table: 'settings', id: key, field, before: value[field], after: null, afterAbsent: true });
+    }
+    if (touched) {
+      await client.query('update settings set value = $1::jsonb, updated_at = now() where key = $2', [JSON.stringify(next), key]);
+    }
+  }
+
+  /* ---- party pages: titles, descriptions, bodies, their own questions ----- */
+  const landingRows = await rows(client, 'landing_pages');
+  for (const seed of landingPageSeeds) {
+    const old = baseline.landingPages[seed.key];
+    const row = landingRows.find((r) => r.key === seed.key);
+    if (!old || !row) continue;
+    for (const field of Object.keys(old)) {
+      await threeWay('landing_pages', row, field, old[field], (seed as Record<string, unknown>)[field], `Pagina evento «${seed.key}»`);
+    }
+  }
+
+  /* ---- the landing folded into the home: switched off, whatever its copy.
+     Its address redirects now (next.config.ts), so leaving it on would only
+     list a redirect in the footer. `--restore` switches it back on. */
+  for (const entry of consolidatedLandings) {
+    const row = landingRows.find((r) => r.key === entry.key);
+    if (!row) continue;
+    for (const field of ['active', 'inNavigation']) {
+      if (row[field] === false) continue;
+      await setField(client, 'landing_pages', row.id, field, false);
+      changes.push({ kind: 'field', table: 'landing_pages', id: row.id, field, before: row[field], after: false });
+    }
+  }
+
+  /* ---- articles ------------------------------------------------------------ */
+  const postRows = await rows(client, 'posts');
+  for (const seed of postSeeds) {
+    const old = baseline.posts[seed.slugIt];
+    const row = postRows.find((r) => r.slugIt === seed.slugIt);
+    if (!old || !row) continue;
+    for (const field of Object.keys(old)) {
+      await threeWay('posts', row, field, old[field], (seed as Record<string, unknown>)[field], `Articolo «${seed.title.it}»`);
+    }
+  }
+
+  /* ---- the parties' own questions: added, never overwritten ---------------- */
+  const faqRows = await rows(client, 'faqs');
+  const existingQuestions = new Set(faqRows.map((r) => (r.question as { it: string }).it));
+  for (const seed of faqSeeds) {
+    if (existingQuestions.has(seed.question.it)) continue;
+    const result = await client.query(
+      'insert into faqs (position, active, topic, question, answer) values ($1, true, $2, $3::jsonb, $4::jsonb) returning id',
+      [seed.position, seed.topic, JSON.stringify(seed.question), JSON.stringify(seed.answer)],
+    );
+    changes.push({
+      kind: 'insert',
+      table: 'faqs',
+      id: result.rows[0].id as number,
+      after: { question: seed.question, answer: seed.answer },
+    });
+  }
+
+  /* ---- the gallery: out of the index until it holds real photographs ------- */
+  // Real = an upload not marked temporary in the media library, with a caption.
+  // The owner turns indexing back on from Pagine → Galleria → SEO.
+  const pageRows = await rows(client, 'pages');
+  const gallery = pageRows.find((r) => r.routeKey === 'gallery');
+  if (gallery && gallery.noIndex === false) {
+    const real = await client.query(
+      `select count(*)::int as n from gallery_items g
+         join media_assets m on m.path = g.image_path
+        where g.active and not m.is_temporary and g.image_path like '/uploads/%'
+          and coalesce(g.caption->>'it', '') <> ''`,
+    );
+    const photographs = (real.rows[0]?.n as number) ?? 0;
+    if (photographs >= GALLERY_REAL_PHOTOS) {
+      kept.push(`Galleria: ${photographs} foto vere con didascalia, resta indicizzabile`);
+    } else {
+      await setField(client, 'pages', gallery.id, 'noIndex', true);
+      changes.push({ kind: 'field', table: 'pages', id: gallery.id, field: 'noIndex', before: false, after: true });
+    }
+  }
+
+  /* ---- links to the retired addresses, in every text that can hold one ---- */
+  const linkFields: [string, string[]][] = [
+    ['landing_pages', ['body']],
+    ['posts', ['body']],
+    ['faqs', ['answer']],
+    ['pages', ['publishedContent']],
+    ['page_sections', ['config']],
+  ];
+  for (const [table, fields] of linkFields) {
+    for (const row of await rows(client, table)) {
+      for (const field of fields) {
+        const before = row[field];
+        if (before === null || before === undefined) continue;
+        const after = relink(before);
+        if (same(before, after)) continue;
+        await setField(client, table, row.id, field, after);
+        changes.push({ kind: 'field', table, id: row.id, field, before, after });
+      }
+    }
+  }
+
+  return { revision: 4, appliedAt: new Date().toISOString(), changes, kept };
+}
+
+/* -------------------------------------------------------------------------- */
 /* Restore                                                                    */
 /* -------------------------------------------------------------------------- */
 
@@ -436,6 +634,7 @@ async function restore(client: PoolClient, log: Log, key = LOG_KEY) {
 const passes = [
   { key: LOG_KEY, label: 'testi', run: update },
   { key: LOG_KEY_V3, label: 'testi della nuova home', run: updateSettings },
+  { key: LOG_KEY_V4, label: 'SEO: titoli, pagine evento, articoli e domande', run: updateSeo },
 ];
 
 async function main() {
@@ -484,6 +683,15 @@ async function main() {
       for (const change of result.changes) counts.set(change.table, (counts.get(change.table) ?? 0) + 1);
       const summary = [...counts].map(([table, n]) => `${table} ${n}`).join(', ') || 'nessuna modifica';
       console.log(`[content] ${dry ? '(prova, nulla scritto) ' : ''}${pass.label} aggiornati: ${summary}`);
+      // One line per change, so the log of a deploy (or a --dry run) says
+      // exactly what moved. Values before and after are in the log row.
+      for (const change of result.changes) {
+        console.log(
+          change.kind === 'insert'
+            ? `[content]   + ${change.table} #${change.id}`
+            : `[content]   ~ ${change.table} ${typeof change.id === 'number' ? `#${change.id}` : change.id} · ${change.field}`,
+        );
+      }
       if (result.kept.length) {
         console.log(`[content] lasciati come sono, perché modificati da te (${result.kept.length}):`);
         for (const line of result.kept) console.log(`[content]   - ${line}`);
