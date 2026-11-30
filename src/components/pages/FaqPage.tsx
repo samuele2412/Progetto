@@ -19,6 +19,13 @@ const ownTopics: { key: string; title: { it: string; en: string } }[] = [
   { key: 'corporate', title: { it: 'Eventi aziendali', en: 'Corporate' } },
 ];
 
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+/** The anchor of a topic's chapter: readable in a shared link. */
+function topicAnchor(key: string): string {
+  return `domande-${key}`;
+}
+
 /**
  * Every question in one place, each marked up once on the whole site.
  *
@@ -64,29 +71,52 @@ export async function FaqPage({ locale }: { locale: Locale }) {
         title={t(settings.home.faqTitle, locale)}
         intro={t(settings.home.faqIntro, locale)}
         compact
-      />
-
-      <section className="section">
-        {/* Aligned with the page title above, not centred in its own column. */}
-        <div className="container-page">
-          <div className="max-w-4xl">
+      >
+        {groups.length > 1 && (
+          <nav aria-label={copy.misc.onThisPage} className="mt-8 flex flex-wrap gap-2">
             {groups.map((group) => (
-              <div key={group.key} className="mb-14 last:mb-0">
-                <h2 className="display-3 mb-6">{group.title}</h2>
-                <div>
-                  <FaqList faqs={group.faqs} locale={locale} />
-                </div>
-                {group.href && (
-                  <Link href={group.href} className="link-more mt-6">
-                    <span className="label">{copy.cta.occasionPage}</span>{' '}
-                    <span aria-hidden className="arrow">
-                      →
-                    </span>
-                  </Link>
-                )}
-              </div>
+              <a key={group.key} href={`#${topicAnchor(group.key)}`} className="menu-chip">
+                {group.title}
+              </a>
             ))}
-          </div>
+          </nav>
+        )}
+      </PageHero>
+
+      {/* One chapter per topic: its numeral, name and count on the left,
+          travelling with the questions; the questions on the right. */}
+      <section className="section">
+        <div className="container-page grid gap-16 md:gap-24">
+          {groups.map((group, index) => (
+            <div
+              key={group.key}
+              id={topicAnchor(group.key)}
+              className="grid scroll-mt-28 gap-6 lg:grid-cols-12 lg:gap-12"
+            >
+              <div className="lg:col-span-4">
+                <div className="lg:sticky lg:top-28">
+                  <p aria-hidden className="numeral text-[1.1rem] italic">
+                    {ROMAN[index] ?? index + 1}
+                  </p>
+                  <h2 className="display-3 mt-2">{group.title}</h2>
+                  <p className="mt-2 text-sm text-ink-3">
+                    {group.faqs.length} {locale === 'en' ? (group.faqs.length === 1 ? 'question' : 'questions') : group.faqs.length === 1 ? 'domanda' : 'domande'}
+                  </p>
+                  {group.href && (
+                    <Link href={group.href} className="link-more mt-4">
+                      <span className="label">{copy.cta.occasionPage}</span>{' '}
+                      <span aria-hidden className="arrow">
+                        →
+                      </span>
+                    </Link>
+                  )}
+                </div>
+              </div>
+              <div className="lg:col-span-8">
+                <FaqList faqs={group.faqs} locale={locale} />
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

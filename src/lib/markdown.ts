@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { createElement, Fragment } from 'react';
 import { isSafeHref } from '@/lib/blocks/common';
+import { slugify } from '@/lib/utils';
 
 /**
  * A deliberately tiny markdown subset — `## heading`, `### subheading`,
@@ -134,14 +135,54 @@ function inline(text: string, keyPrefix: string): ReactNode[] {
   return nodes;
 }
 
-/** Render a markdown string as React elements. Class names are opt-in. */
-export function renderMarkdown(source: string, classes?: Partial<Record<Block['kind'], string>>): ReactNode {
+/** The text of a line with its inline markup removed. */
+function plainInline(text: string): string {
+  return text.replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1').replace(/\*\*?/g, '');
+}
+
+export type MarkdownHeading = { id: string; text: string };
+
+/**
+ * The `##` headings of a body, each with the anchor `renderMarkdown` gives it
+ * when asked to (`headingIds`): the contents list of a long page is built
+ * from the same text, so the two can never disagree. Ids are unique within
+ * the body.
+ */
+export function markdownHeadings(source: string): MarkdownHeading[] {
+  const seen = new Map<string, number>();
+  return parseMarkdown(source)
+    .filter((block): block is { kind: 'h2'; text: string } => block.kind === 'h2')
+    .map((block) => {
+      const text = plainInline(block.text);
+      const base = slugify(text) || 'sezione';
+      const count = seen.get(base) ?? 0;
+      seen.set(base, count + 1);
+      return { id: count ? `${base}-${count + 1}` : base, text };
+    });
+}
+
+/**
+ * Render a markdown string as React elements. Class names are opt-in, and so
+ * are heading anchors: two bodies on one page (sections of the page builder)
+ * could otherwise give two headings the same id.
+ */
+export function renderMarkdown(
+  source: string,
+  classes?: Partial<Record<Block['kind'], string>>,
+  options?: { headingIds?: boolean },
+): ReactNode {
   const blocks = parseMarkdown(source);
+  const anchors = options?.headingIds ? markdownHeadings(source) : [];
+  let h2Index = 0;
   return createElement(
     Fragment,
     null,
     ...blocks.map((block, index) => {
       const key = `md-${index}`;
+      if (block.kind === 'h2' && anchors.length) {
+        const anchor = anchors[h2Index++];
+        return createElement(block.kind, { key, id: anchor?.id, className: classes?.h2 }, ...inline(block.text, key));
+      }
       if ('items' in block) {
         return createElement(
           block.kind,

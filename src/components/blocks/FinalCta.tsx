@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { CoupeMark, WhatsAppIcon } from '@/components/icons';
+import { WhatsAppIcon } from '@/components/icons';
+import { Seal } from '@/components/blocks/Ornaments';
 import { d } from '@/lib/dictionary';
 import { areaLabels, areaOptions, guestRangeLabels, guestRanges } from '@/lib/form-options';
 import { t, todayInSiteZone, type Locale } from '@/lib/i18n';
@@ -78,7 +79,7 @@ export async function FinalCta({
     // A dark band in either theme, and the last thing before the footer: the
     // page closes on the one question that matters, set as large as the
     // opening. The coupe over the buttons is drawn, not photographed.
-    <section className="tone-night border-t border-[var(--hairline)] bg-paper">
+    <section className="tone-night grain border-t border-[var(--hairline)] bg-paper">
       <div className="section container-page">
         <div className="grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-16">
           <div className={quickStart ? 'lg:col-span-6 lg:self-start' : 'lg:col-span-7'} data-reveal>
@@ -182,7 +183,11 @@ export async function FinalCta({
             </div>
           ) : (
             <div className="lg:col-span-4 lg:col-start-9" data-reveal style={{ '--reveal-delay': '0.12s' } as CSSProperties}>
-              <CoupeMark className="mx-auto mb-10 hidden h-44 w-auto text-brass opacity-70 lg:block" />
+              <Seal
+                id="final"
+                text={`${settings.brand.name} · ${copy.cta.quoteLong} · `}
+                className="mx-auto mb-10 hidden w-44 text-brass lg:grid"
+              />
               <div className="flex flex-col gap-3 sm:flex-row lg:flex-col" data-cta-zone="end">
                 <Link
                   href={path('request', locale, { pacchetto: packageSlug, evento: eventTypeSlug })}

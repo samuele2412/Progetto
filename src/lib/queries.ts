@@ -223,3 +223,27 @@ export const getPostBySlug = cache(async (slug: string) => {
 export function slugFor(entity: { slugIt: string; slugEn: string }, locale: Locale): string {
   return locale === 'en' ? entity.slugEn : entity.slugIt;
 }
+
+/**
+ * The alternative text the media library holds for a path, in the reader's
+ * language, or '' when the picture is not in the library. Pages that show a
+ * picture chosen by another record (a party page borrowing its event type's
+ * photo) describe it with the words written for that picture, never with the
+ * page's own title, which would claim the photograph shows the party.
+ */
+export const getMediaAlt = cache(async (src: string, locale: Locale): Promise<string> => {
+  if (!src) return '';
+  const rows = await safe(
+    () => db.select({ alt: mediaAssets.alt }).from(mediaAssets).where(eq(mediaAssets.path, src)).limit(1),
+    'media alt',
+  );
+  const alt = rows[0]?.alt;
+  return alt ? alt[locale] || alt.it || '' : '';
+});
+
+/** One event type by slug, active or not; null when there is none. */
+export const getEventTypeBySlug = cache(async (slug: string) => {
+  if (!slug) return null;
+  const rows = await safe(() => db.select().from(eventTypes).where(eq(eventTypes.slug, slug)).limit(1), 'event type');
+  return rows[0] ?? null;
+});

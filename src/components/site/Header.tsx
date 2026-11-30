@@ -1,34 +1,66 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { WhatsAppIcon } from '@/components/icons';
 import type { Locale } from '@/lib/i18n';
 import type { Theme } from '@/lib/theme';
 import { cn } from '@/lib/utils';
 import { LanguageSwitcher, type SlugPair } from './LanguageSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 
-export type NavLink = { label: string; href: string };
+export type NavLink = {
+  label: string;
+  href: string;
+  /** One line under the label in the phone menu: what is on that page. */
+  note?: string;
+};
+
+export type MenuCopy = {
+  open: string;
+  close: string;
+  pages: string;
+  occasions: string;
+  more: string;
+  language: string;
+  current: string;
+};
 
 export type HeaderProps = {
   locale: Locale;
   brandName: string;
   /**
    * Four pages, no more: the service, the drinks, who he is, the questions.
-   * The party pages are reached from the home's occasions and the footer; a
-   * dropdown of six of them here was the first thing that scattered a visit.
+   * The party pages are reached from the home's occasions, the footer and
+   * the phone menu; a dropdown of six of them in the desktop bar was the
+   * first thing that scattered a visit.
    */
   links: NavLink[];
+  /** The party pages, as chips in the phone menu. */
+  occasionLinks: NavLink[];
+  /** Gallery, partners, journal: small links at the foot of the phone menu. */
+  moreLinks: NavLink[];
   ctaLabel: string;
+  /** The menu's own button has room for the full label. */
+  ctaLongLabel: string;
   ctaHref: string;
+  /** Empty until a real number is set in the panel: then no button at all. */
+  whatsappHref: string;
+  whatsappLabel: string;
+  /** "Rispondo io, anche quando sono a bordo." — under the menu's button. */
+  availability: string;
   homeHref: string;
   slugPairs: SlugPair[];
   menuLabel: string;
   closeLabel: string;
+  menuCopy: MenuCopy;
   theme: Theme;
   themeLabels: { label: string; toLight: string; toDark: string };
 };
+
+/** Scroll position past which the bar turns solid and a little shorter. */
+const SCROLLED_AT = 24;
 
 export function Header(props: HeaderProps) {
   const [open, setOpen] = useState(false);
@@ -36,22 +68,49 @@ export function Header(props: HeaderProps) {
   const pathname = usePathname();
   const headerRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > SCROLLED_AT);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close the drawer on navigation and lock the body while it is open.
+  // A new page closes the menu (back and forward buttons included).
   useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  // From a laptop up there is no menu to show: a tablet turned to landscape,
+  // or a window widened, must not keep the page locked under it.
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
+    const wide = window.matchMedia('(min-width: 1024px)');
+    const onChange = () => {
+      if (wide.matches) setOpen(false);
+    };
+    wide.addEventListener('change', onChange);
+    return () => wide.removeEventListener('change', onChange);
+  }, []);
+
+  // Scroll lock. `overflow: hidden` on <html> is the one that holds on iOS
+  // Safari as well (on <body> alone the page still scrolled under a finger);
+  // the scrollbar's width is given back as padding so a tablet with a mouse
+  // does not see the page jump sideways. The menu itself scrolls on its own
+  // and keeps the gesture (`overscroll-behavior: contain`, globals.css).
+  useEffect(() => {
+    if (!open) return;
+    const root = document.documentElement;
+    const body = document.body;
+    const gap = window.innerWidth - root.clientWidth;
+    const previous = { root: root.style.overflow, body: body.style.overflow, padding: body.style.paddingRight };
+    root.style.overflow = 'hidden';
+    body.style.overflow = 'hidden';
+    if (gap > 0) body.style.paddingRight = `${gap}px`;
     return () => {
-      document.body.style.overflow = '';
+      root.style.overflow = previous.root;
+      body.style.overflow = previous.body;
+      body.style.paddingRight = previous.padding;
     };
   }, [open]);
 
@@ -69,9 +128,9 @@ export function Header(props: HeaderProps) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // While the drawer covers the screen, the page behind it must not take
-  // focus: tabbing past the last menu link used to land on links nobody could
-  // see. `inert` takes everything except the header out of reach at once.
+  // While the menu covers the screen, the page behind it must not take focus
+  // or be read out: `inert` takes everything except the header out of reach
+  // at once, so Tab cycles through the bar and the menu only.
   useEffect(() => {
     if (!open) return;
     const header = headerRef.current;
@@ -83,35 +142,52 @@ export function Header(props: HeaderProps) {
     return () => behind.forEach((element) => element.removeAttribute('inert'));
   }, [open]);
 
+  // The menu opens as a circle growing out of the button that was pressed,
+  // wherever that button sits: its centre is measured at the moment of the
+  // tap and handed to the CSS (globals.css, "Phone menu").
+  const toggle = useCallback(() => {
+    const button = toggleRef.current;
+    const menu = menuRef.current;
+    if (button && menu) {
+      const box = button.getBoundingClientRect();
+      menu.style.setProperty('--menu-x', `${Math.round(box.left + box.width / 2)}px`);
+      menu.style.setProperty('--menu-y', `${Math.round(box.top + box.height / 2)}px`);
+    }
+    setOpen((value) => !value);
+  }, []);
+
+  // A link to the page already on screen changes no pathname, so the effect
+  // above would leave the menu open over it: any link closes it here.
+  const closeOnLink = (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as Element).closest('a')) setOpen(false);
+  };
+
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
   // On the home page the header floats over the hero photograph until the
-  // visitor scrolls or opens the menu: transparent, with the light type the
-  // photograph needs (.on-image). The open menu turns it back into the bar.
+  // visitor scrolls: transparent, with the light type the photograph needs
+  // (.on-image). With the menu open it sits on the menu's night instead.
   const overImage = pathname === props.homeHref && !scrolled && !open;
+  const solid = scrolled && !open;
 
   return (
     <header
       ref={headerRef}
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 transition-all duration-300',
-        scrolled || open
-          ? 'border-b border-[var(--hairline)] bg-paper'
-          : 'border-b border-transparent',
-        overImage && 'on-image',
-      )}
+      className={cn('site-header fixed inset-x-0 top-0 z-50', overImage && 'on-image', open && 'tone-night !bg-transparent')}
+      data-menu-open={open}
     >
-      {/*
-        * The bar gives back 8px once you start reading. On a 640px phone the
-        * fixed header and the CTA bar together were 22% of the screen, and the
-        * full height is only earning its keep at the top of the page where the
-        * brand is the first thing you see. The transition is on the container
-        * rather than the header so the backdrop blur does not re-rasterise.
-        */}
+      {/* The bar's surface is its own layer: a backdrop blur on the <header>
+          itself would make it the containing block of the fixed menu inside
+          it, and the menu would be 64px tall. */}
+      <div
+        aria-hidden
+        className={cn('header-surface absolute inset-x-0 top-0 z-[1] h-full', solid && 'is-solid', open && 'is-menu')}
+      />
+
       <div
         className={cn(
-          'container-page flex items-center justify-between gap-4 transition-[height] duration-300 md:h-20',
-          scrolled && !open ? 'h-14' : 'h-16',
+          'container-page relative z-10 flex items-center justify-between gap-4 transition-[height] duration-300 md:h-20',
+          solid ? 'h-14' : 'h-16',
         )}
       >
         {/* The wordmark alone. The descriptor used to sit under it, and every
@@ -136,7 +212,6 @@ export function Header(props: HeaderProps) {
               {link.label}
             </Link>
           ))}
-
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
@@ -161,76 +236,174 @@ export function Header(props: HeaderProps) {
           >
             {props.ctaLabel}
           </Link>
+
+          {/* A word and two lines: the lines alone are a convention, the word
+              says it. The lines turn into a cross as the menu opens. */}
           <button
             ref={toggleRef}
             type="button"
-            onClick={() => setOpen((value) => !value)}
+            onClick={toggle}
             aria-expanded={open}
-            aria-controls="mobile-menu"
+            aria-controls="site-menu"
             aria-label={open ? props.closeLabel : props.menuLabel}
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--hairline-strong)] text-ink transition-colors hover:border-ink lg:hidden"
+            className="menu-toggle flex h-11 items-center gap-2.5 rounded-full border border-[var(--hairline-strong)] pl-4 pr-3.5 text-ink transition-colors hover:border-ink lg:hidden"
           >
-            <span className="sr-only">{open ? props.closeLabel : props.menuLabel}</span>
-            <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-              {open ? (
-                <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
-              ) : (
-                <>
-                  <path d="M3 6h14" strokeLinecap="round" />
-                  <path d="M3 12h14" strokeLinecap="round" />
-                </>
-              )}
-            </svg>
+            <span aria-hidden className="menu-toggle-word text-[0.8125rem] font-medium tracking-[0.02em]">
+              <span className="word-open">{props.menuCopy.open}</span>
+              <span className="word-close">{props.menuCopy.close}</span>
+            </span>
+            <span aria-hidden className="menu-toggle-lines">
+              <span />
+              <span />
+            </span>
           </button>
         </div>
       </div>
 
-      {/* Mobile menu. Always in the page and faded in and out rather than
-          mounted on demand (globals.css, "Mobile menu"); closed, it is
-          visibility: hidden, so it is out of the tab order and the
-          accessibility tree just as `hidden` would make it. */}
+      {/* ============ Phone menu ============
+          Always in the page and animated both ways rather than mounted on
+          demand (globals.css, "Phone menu"). Closed, it is visibility: hidden,
+          so it is out of the tab order and the accessibility tree exactly as
+          `hidden` would make it — and only once the closing has played. */}
       <div
-        id="mobile-menu"
+        ref={menuRef}
+        id="site-menu"
         data-open={open}
-        className="mobile-menu absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[var(--hairline)] bg-paper lg:hidden"
+        className="site-menu tone-night grain lg:hidden"
+        onClick={closeOnLink}
       >
-        <nav aria-label="Mobile" className="container-page flex min-h-full flex-col pb-10 pt-4">
-          <ul>
-            {props.links.map((link, index) => (
-              <li
-                key={link.href}
-                className="menu-item border-b border-[var(--hairline)]"
-                style={{ '--i': index } as CSSProperties}
-              >
-                <Link
-                  href={link.href}
-                  aria-current={isCurrent(link.href) ? 'page' : undefined}
-                  className="group flex items-baseline gap-4 py-4 text-ink aria-[current=page]:text-accent"
+        <div aria-hidden className="site-menu-glow" />
+
+        <div className="site-menu-scroll">
+          <div className="flex min-h-full flex-col">
+            <nav aria-label="Mobile" className="container-page pb-4 pt-20">
+              <p className="menu-fade eyebrow eyebrow-ruled" style={{ '--i': 0 } as CSSProperties}>
+                {props.menuCopy.pages}
+              </p>
+              <ul className="mt-5 border-t border-[var(--hairline)]">
+                {props.links.map((link, index) => {
+                  const current = isCurrent(link.href);
+                  return (
+                    <li key={link.href} className="border-b border-[var(--hairline)]">
+                      <Link
+                        href={link.href}
+                        aria-current={current ? 'page' : undefined}
+                        className="menu-link group grid grid-cols-[2.4rem_1fr_auto] items-center gap-x-3 py-3.5"
+                      >
+                        <span aria-hidden className="menu-fade numeral self-start pt-2 text-[0.95rem] italic" style={{ '--i': index } as CSSProperties}>
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
+                        <span className="min-w-0">
+                          <span className="menu-line">
+                            <span
+                              className="menu-rise font-[family-name:var(--font-display)] text-[clamp(2.05rem,1.55rem+2.4vw,2.8rem)] leading-[1.02] text-ink"
+                              style={{ '--i': index } as CSSProperties}
+                            >
+                              {link.label}
+                              {current && <span className="sr-only"> ({props.menuCopy.current})</span>}
+                            </span>
+                          </span>
+                          {link.note && (
+                            <span
+                              className="menu-fade mt-1.5 block text-[0.875rem] leading-snug text-ink-3"
+                              style={{ '--i': index + 1 } as CSSProperties}
+                            >
+                              {link.note}
+                            </span>
+                          )}
+                        </span>
+                        <span aria-hidden className="menu-arrow menu-fade text-lg text-accent" style={{ '--i': index + 1 } as CSSProperties}>
+                          →
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              {props.occasionLinks.length > 0 && (
+                <div className="menu-fade mt-9" style={{ '--i': props.links.length + 1 } as CSSProperties}>
+                  <p className="eyebrow">{props.menuCopy.occasions}</p>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {props.occasionLinks.map((link) => (
+                      <li key={link.href}>
+                        <Link
+                          href={link.href}
+                          aria-current={isCurrent(link.href) ? 'page' : undefined}
+                          className="menu-chip"
+                        >
+                          {link.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {props.moreLinks.length > 0 && (
+                <div
+                  className="menu-fade mt-8 flex flex-wrap items-center gap-x-6 gap-y-1"
+                  style={{ '--i': props.links.length + 2 } as CSSProperties}
                 >
-                  <span aria-hidden className="numeral w-6 shrink-0 text-base">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className="font-[family-name:var(--font-display)] text-[2.1rem] leading-tight">
-                    {link.label}
+                  <p className="sr-only">{props.menuCopy.more}</p>
+                  {props.moreLinks.map((link) => (
+                    <Link
+                      key={link.href}
+                      href={link.href}
+                      aria-current={isCurrent(link.href) ? 'page' : undefined}
+                      className="tap-target link-line text-[0.9375rem] text-ink-2 transition-colors hover:text-ink aria-[current=page]:text-accent"
+                    >
+                      {link.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <div
+                className="menu-fade mt-8 flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4"
+                style={{ '--i': props.links.length + 3 } as CSSProperties}
+              >
+                <p className="text-[0.8125rem] text-ink-3">{props.menuCopy.language}</p>
+                <LanguageSwitcher locale={props.locale} slugPairs={props.slugPairs} variant="full" />
+              </div>
+            </nav>
+
+            {/* The way out of the menu that matters, pinned to the bottom of
+                the screen while the links scroll under it: whatever the phone,
+                the request is never below the fold. */}
+            <div className="menu-dock menu-fade mt-auto pt-9" style={{ '--i': props.links.length + 4 } as CSSProperties}>
+              <div className="container-page flex flex-col gap-2.5">
+                <Link
+                  href={props.ctaHref}
+                  className="btn btn-primary w-full"
+                  data-track="quote"
+                  data-track-location="menu"
+                >
+                  {props.ctaLongLabel}
+                  <span aria-hidden className="arrow">
+                    →
                   </span>
                 </Link>
-              </li>
-            ))}
-          </ul>
-
-          <div
-            className="menu-item mt-auto flex flex-col gap-5 pt-10"
-            style={{ '--i': props.links.length } as CSSProperties}
-          >
-            <LanguageSwitcher locale={props.locale} slugPairs={props.slugPairs} />
-            <Link href={props.ctaHref} className="btn btn-primary w-full" data-track="quote" data-track-location="menu">
-              {props.ctaLabel}
-              <span aria-hidden className="arrow">
-                →
-              </span>
-            </Link>
+                {props.whatsappHref && (
+                  <a
+                    href={props.whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-whatsapp w-full"
+                    data-track="whatsapp"
+                    data-track-location="menu"
+                  >
+                    <WhatsAppIcon />
+                    {props.whatsappLabel}
+                  </a>
+                )}
+              </div>
+              {props.availability && (
+                <p className="container-page mt-3 text-center text-[0.8125rem] leading-snug text-ink-3">{props.availability}</p>
+              )}
+            </div>
           </div>
-        </nav>
+        </div>
       </div>
     </header>
   );

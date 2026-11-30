@@ -84,16 +84,36 @@ export async function SiteShell({
         brandName={settings.brand.name}
         homeHref={path('home', locale)}
         links={[
-          { label: copy.nav.packages, href: path('packages', locale) },
-          { label: copy.nav.cocktails, href: path('cocktails', locale) },
-          { label: copy.nav.about, href: path('about', locale) },
-          { label: copy.nav.faqShort, href: path('faq', locale) },
+          { label: copy.nav.packages, href: path('packages', locale), note: copy.menu.packagesNote },
+          { label: copy.nav.cocktails, href: path('cocktails', locale), note: copy.menu.cocktailsNote },
+          { label: copy.nav.about, href: path('about', locale), note: copy.menu.aboutNote },
+          { label: copy.nav.faqShort, href: path('faq', locale), note: copy.menu.faqNote },
+        ]}
+        occasionLinks={eventLinks}
+        moreLinks={[
+          { label: copy.nav.gallery, href: path('gallery', locale) },
+          { label: copy.nav.partners, href: path('partners', locale) },
+          { label: copy.nav.journal, href: path('journal', locale) },
+          ...panelLinks,
         ]}
         ctaLabel={copy.cta.quote}
+        ctaLongLabel={copy.cta.quoteLong}
         ctaHref={quoteHref}
+        whatsappHref={whatsappHref}
+        whatsappLabel={copy.cta.whatsappLong}
+        availability={t(settings.contact.availability, locale)}
         slugPairs={slugPairs}
         menuLabel={copy.nav.menu}
         closeLabel={copy.nav.close}
+        menuCopy={{
+          open: copy.menu.open,
+          close: copy.menu.close,
+          pages: copy.menu.pages,
+          occasions: copy.menu.occasions,
+          more: copy.menu.more,
+          language: copy.menu.language,
+          current: copy.menu.current,
+        }}
         theme={theme}
         themeLabels={{
           label: copy.nav.darkTheme,

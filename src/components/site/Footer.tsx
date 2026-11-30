@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, type CSSProperties } from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n';
 import { isPlaceholder, keepParts, typeset } from '@/lib/utils';
@@ -47,20 +47,17 @@ export function Footer(props: FooterProps) {
   const claimLines = comma > 0 ? [props.claim.slice(0, comma + 1), props.claim.slice(comma + 2)] : [props.claim];
 
   return (
-    <footer className="tone-night mt-auto border-t border-[var(--hairline)] bg-paper">
+    <footer className="tone-night grain mt-auto overflow-hidden border-t border-[var(--hairline)] bg-paper">
       {/* pb-28 on small screens keeps the last rows clear of the fixed
           mobile CTA bar, which otherwise covers the legal links. */}
       <div className="container-page pb-28 pt-14 md:pb-16 md:pt-20 lg:pb-10">
         <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
-            <p className="font-[family-name:var(--font-display)] text-[clamp(2.75rem,2rem+3vw,4.25rem)] font-medium leading-[0.9] tracking-[-0.02em] text-ink">
-              {props.brandName}
-            </p>
-            <p className="eyebrow mt-4">{keepParts(props.descriptor)}</p>
+            <p className="eyebrow eyebrow-ruled">{keepParts(props.descriptor)}</p>
             {/* Roman, not italic: the footer is on every page, and the italic
                 face would then be downloaded by every landing page for this
                 one line. */}
-            <p className="mt-7 max-w-sm font-[family-name:var(--font-display)] text-[1.55rem] leading-snug text-ink">
+            <p className="mt-6 max-w-sm font-[family-name:var(--font-display)] text-[clamp(1.9rem,1.5rem+1.4vw,2.6rem)] leading-[1.08] text-ink">
               {claimLines.map((line, index) => (
                 <Fragment key={index}>
                   {index > 0 && ' '}
@@ -147,7 +144,20 @@ export function Footer(props: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--hairline)] pt-6 text-[0.8125rem] text-ink-3 md:mt-16 md:flex-row md:items-center md:justify-between">
+        {/* The name as wide as the page, the last word on every page. A
+            heading would be one too many on pages that already have theirs:
+            it is the brand, shown, and the link home is in the header. */}
+        <div className="wordmark-wrap mt-14 md:mt-20">
+          <p
+            aria-hidden
+            className="wordmark-mega -ml-[0.035em] select-none"
+            style={{ '--chars': Math.max(props.brandName.length, 4) } as CSSProperties}
+          >
+            {props.brandName}
+          </p>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-4 border-t border-[var(--hairline)] pt-6 text-[0.8125rem] text-ink-3 md:mt-10 md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {isPlaceholder(props.legalName) ? props.brandName : props.legalName}
             {isPlaceholder(props.vatNumber) ? '' : ` · P.IVA ${props.vatNumber}`} — {props.labels.rights}

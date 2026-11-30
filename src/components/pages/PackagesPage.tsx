@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { FaqList } from '@/components/blocks/FaqList';
 import { FinalCta } from '@/components/blocks/FinalCta';
@@ -13,6 +14,7 @@ import { getAddons, getFaqs, getNavigationLandings, getPackages, getPostBySlug }
 import { journalPath, landingNavLabel, landingPath, path } from '@/lib/routes';
 import { absoluteUrl, serviceJsonLd, serviceName } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
+import { typeset } from '@/lib/utils';
 
 /**
  * The service page. It still lives at /pacchetti so no link or search result
@@ -56,12 +58,27 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
         eyebrow={t(settings.brand.descriptor, locale)}
         title={t(service.pageTitle, locale)}
         intro={t(service.pageIntro, locale)}
-      />
+        imagePath={settings.homePhotos.service1}
+        imageAlt={t(settings.homePhotos.service1Alt, locale)}
+      >
+        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4" data-cta-zone>
+          <Link href={path('request', locale)} className="btn btn-primary" data-track="quote" data-track-location="service">
+            {copy.cta.quoteLong}
+            <span aria-hidden className="arrow">
+              →
+            </span>
+          </Link>
+        </div>
+      </PageHero>
 
+      {/* Three questions, three columns: what he brings, what the host
+          provides, how the drinks are chosen. Numbered like the rest of the
+          site, each under its own rule. */}
       <section className="section">
-        <div className="container-page grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-14">
-          <div>
-            <h2 className="display-3">{t(service.bringTitle, locale)}</h2>
+        <div className="container-page grid gap-12 md:grid-cols-3 md:gap-8 lg:gap-14">
+          <div className="border-t border-[var(--hairline-strong)] pt-6" data-reveal>
+            <p aria-hidden className="bar-no">N° 01</p>
+            <h2 className="display-3 mt-3">{t(service.bringTitle, locale)}</h2>
             <ul className="mt-5 space-y-3 text-[0.98rem] leading-relaxed text-ink-2">
               {bring.map((item) => (
                 <li key={item} className="flex gap-3">
@@ -71,12 +88,14 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
               ))}
             </ul>
           </div>
-          <div>
-            <h2 className="display-3">{t(service.needTitle, locale)}</h2>
+          <div className="border-t border-[var(--hairline-strong)] pt-6" data-reveal style={{ '--reveal-delay': '0.08s' } as CSSProperties}>
+            <p aria-hidden className="bar-no">N° 02</p>
+            <h2 className="display-3 mt-3">{t(service.needTitle, locale)}</h2>
             <p className="mt-5 text-[0.98rem] leading-relaxed text-ink-2">{t(service.needBody, locale)}</p>
           </div>
-          <div>
-            <h2 className="display-3">{t(service.drinksTitle, locale)}</h2>
+          <div className="border-t border-[var(--hairline-strong)] pt-6" data-reveal style={{ '--reveal-delay': '0.16s' } as CSSProperties}>
+            <p aria-hidden className="bar-no">N° 03</p>
+            <h2 className="display-3 mt-3">{t(service.drinksTitle, locale)}</h2>
             <p className="mt-5 text-[0.98rem] leading-relaxed text-ink-2">{t(service.drinksBody, locale)}</p>
             <Link
               href={path('cocktails', locale)}
@@ -109,11 +128,15 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
         </section>
       )}
 
-      <section className="section border-t border-[var(--hairline)] bg-paper-2">
+      {/* The price, said plainly on a band of paper in either theme: the
+          question everyone has, answered where the eye stops. */}
+      <section className="tone-day section bg-paper-2">
         <div className="container-page grid gap-5 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
           <h2 className="display-2">{t(service.priceTitle, locale)}</h2>
           <div className="lg:pt-2">
-            <p className="lede">{t(service.priceBody, locale)}</p>
+            <p className="font-[family-name:var(--font-display)] text-[clamp(1.5rem,1.25rem+1vw,2.1rem)] leading-[1.25] text-ink">
+              {typeset(t(service.priceBody, locale))}
+            </p>
             {priceArticle && (
               <Link
                 href={journalPath(locale === 'en' ? priceArticle.slugEn : priceArticle.slugIt, locale)}
