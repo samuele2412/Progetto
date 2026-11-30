@@ -358,8 +358,8 @@ export async function HomePage({ locale }: { locale: Locale }) {
           link — picture, title and line — so the whole of it can be tapped. */}
       {/* A band of paper in either theme (.tone-day): by night it is the one
           light spread between the dark cover and the dark bands below. */}
-      <section className="tone-day section overflow-hidden bg-paper-2">
-        <Ribbon words={ribbonWords} className="-mt-2 mb-14 border-y border-[var(--hairline)] py-5 md:mb-20 md:py-7" />
+      <section className="tone-day section overflow-hidden bg-paper-2 !pt-8 md:!pt-12">
+        <Ribbon words={ribbonWords} className="mb-14 border-y border-[var(--hairline)] py-5 md:mb-20 md:py-7" />
         <div className="container-page">
           <div className="max-w-3xl" data-reveal>
             <SectionMark numeral="II">{t(settings.home.occasionsEyebrow, locale)}</SectionMark>
