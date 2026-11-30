@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import { Media, mediaExists } from '@/components/Media';
 import { cn, keepParts, typeset } from '@/lib/utils';
 
@@ -57,8 +57,16 @@ export function PageHero({
             ending on the page as it would be without it). */}
         <div className={hasImage ? 'lg:col-span-7' : 'max-w-4xl'}>
           {eyebrow && (
-            <p className="eyebrow eyebrow-ruled hero-eyebrow hero-in" style={{ '--d': '0.05s' } as CSSProperties}>
-              {keepParts(eyebrow)}
+            <p className="eyebrow eyebrow-ruled hero-in" style={{ '--d': '0.05s' } as CSSProperties}>
+              {/* Broken at the dot on a phone, as on the home page: never
+                  left to the width, which differs between the fallback face
+                  and the real one (globals.css, "eyebrow-sep"). */}
+              {eyebrow.split(' · ').map((part, index) => (
+                <Fragment key={index}>
+                  {index > 0 && <span className="eyebrow-sep"> · </span>}
+                  {keepParts(part)}
+                </Fragment>
+              ))}
             </p>
           )}
           <h1

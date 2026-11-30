@@ -41,10 +41,11 @@ export async function AboutPage({ locale }: { locale: Locale }) {
       <section className="section">
         <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
           {/* His own sentence on how he chooses the drinks, set as what it
-              is: something he says to whoever calls him. */}
+              is: something he says to whoever calls him. In roman here: the
+              italic face is the home page's alone (docs/04, § 4.9). */}
           {quote && (
             <figure className="lg:col-span-5" data-reveal>
-              <blockquote className="display-aside relative font-[family-name:var(--font-display)] font-normal italic text-ink">
+              <blockquote className="display-aside relative font-[family-name:var(--font-display)] font-normal text-ink">
                 <span aria-hidden className="absolute right-full top-0 pr-[0.06em] text-brass">
                   “
                 </span>

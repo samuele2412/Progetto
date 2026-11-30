@@ -56,7 +56,7 @@ export async function CocktailsPage({ locale }: { locale: Locale }) {
             <div key={group.category} id={group.category} className="grid scroll-mt-28 gap-6 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-3">
                 <div className="lg:sticky lg:top-28">
-                  <p aria-hidden className="numeral text-[1.1rem] italic">
+                  <p aria-hidden className="bar-no text-[1.1rem]">
                     {ROMAN[groupIndex] ?? groupIndex + 1}
                   </p>
                   <h2 className="display-3 mt-2">{copy.cocktails[group.category]}</h2>

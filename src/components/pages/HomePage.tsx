@@ -159,8 +159,12 @@ export async function HomePage({ locale }: { locale: Locale }) {
           CSS only (globals.css, "The hero's opening") and ends on the page as
           it would be without it. */}
       <section className="hero on-image relative isolate -mt-16 flex flex-col justify-end overflow-hidden bg-night md:-mt-20">
-        {/* Background only: nothing in it should catch a click or a tap. */}
-        <div className="pointer-events-none absolute inset-0 -z-10">
+        {/* Background only: nothing in it should catch a click or a tap.
+            On a phone it stops short of the foot of the screen (the copy's
+            own night covers that part anyway): a picture that fills the whole
+            viewport is taken by Chrome for a background and left out of the
+            page's largest paint, which then waited for a font instead. */}
+        <div className="pointer-events-none absolute inset-0 -z-10 max-lg:bottom-auto max-lg:h-[min(100%,84svh)]">
           {settings.hero.videoPath ? (
             <video
               className="absolute inset-0 h-full w-full object-cover"
@@ -208,7 +212,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
             {/* The kicker sits inside the h1 on purpose: what he does and where
                 is read as part of the heading, with the promise. */}
             <h1>
-              <span className="eyebrow eyebrow-ruled hero-eyebrow hero-in block" style={{ '--d': '0.1s' } as CSSProperties}>
+              <span className="eyebrow eyebrow-ruled hero-in block" style={{ '--d': '0.1s' } as CSSProperties}>
                 {/* On a phone the line breaks at the dot whatever the font:
                     left to the width, the fallback face (wider in capitals)
                     wrapped where the real one did not, and the whole opening

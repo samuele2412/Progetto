@@ -892,16 +892,14 @@
     }
   }
 
-  /* The eyebrow's separator becomes a line break on the narrowest phones
-     (see HomePage); from 375px the line holds on one row, without its rule,
-     whichever face is showing — the fallback is a little wider, and 30px
-     of margin is left for it, so nothing reflows when the font arrives. */
-  @media (max-width: 374px) {
-    .eyebrow-sep { display: block; height: 0; overflow: hidden; }
-  }
+  /* An eyebrow's separator becomes a line break on a phone (HomePage,
+     PageHero): "Bartender privato" over "Roma e provincia", whatever the
+     face. Left to the width, the fallback (wider in capitals: 346px against
+     313 in Italian, 363 against 325 in English) wrapped where the real font
+     did not, and the opening jumped by a line when the font arrived — on the
+     inner pages too, between 400 and 440px. */
   @media (max-width: 639px) {
-    .hero-eyebrow { letter-spacing: 0.12em; }
-    .hero-eyebrow::before { display: none; }
+    .eyebrow-sep { display: block; height: 0; overflow: hidden; }
     .hero-lede { font-size: 1rem; line-height: 1.58; }
   }
 
@@ -1028,10 +1026,13 @@
       opacity: 0.8;
     }
   }
+  /* Roman, not italic: these figures are on every page (the menu, the
+     contents lists), and the italic face is downloaded by the home page only
+     — anywhere else one italic numeral cost the whole 39 KB file. */
   .bar-no {
     font-family: var(--font-display);
-    font-style: italic;
     font-size: 0.95rem;
+    letter-spacing: 0.02em;
     color: var(--color-accent);
     font-feature-settings: 'lnum';
   }
@@ -1268,7 +1269,19 @@
   .menu-link .menu-rise { transition-property: transform, color; }
   .menu-link:hover .menu-rise,
   .menu-link:active .menu-rise { color: var(--color-accent-strong); }
-  .menu-link[aria-current='page'] .menu-rise { font-style: italic; color: var(--color-accent); }
+  /* The current page in the gold, with a small dot after it (roman: the
+     menu is on every page, the italic face only on the home). */
+  .menu-link[aria-current='page'] .menu-rise { color: var(--color-accent); }
+  .menu-link[aria-current='page'] .menu-rise::after {
+    content: '';
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: 0.6rem;
+    vertical-align: 0.5em;
+    border-radius: 999px;
+    background: currentColor;
+  }
   .menu-arrow { display: inline-block; transition: transform 0.35s var(--ease-out-soft); }
   .menu-link:hover .menu-arrow,
   .menu-link:focus-visible .menu-arrow { transform: translateX(4px); }

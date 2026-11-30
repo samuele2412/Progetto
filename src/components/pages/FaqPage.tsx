@@ -95,7 +95,7 @@ export async function FaqPage({ locale }: { locale: Locale }) {
             >
               <div className="lg:col-span-4">
                 <div className="lg:sticky lg:top-28">
-                  <p aria-hidden className="numeral text-[1.1rem] italic">
+                  <p aria-hidden className="bar-no text-[1.1rem]">
                     {ROMAN[index] ?? index + 1}
                   </p>
                   <h2 className="display-3 mt-2">{group.title}</h2>

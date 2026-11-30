@@ -290,7 +290,7 @@ export function Header(props: HeaderProps) {
                         aria-current={current ? 'page' : undefined}
                         className="menu-link group grid grid-cols-[2.4rem_1fr_auto] items-center gap-x-3 py-3.5"
                       >
-                        <span aria-hidden className="menu-fade numeral self-start pt-2 text-[0.95rem] italic" style={{ '--i': index } as CSSProperties}>
+                        <span aria-hidden className="menu-fade bar-no self-start pt-2" style={{ '--i': index } as CSSProperties}>
                           {String(index + 1).padStart(2, '0')}
                         </span>
                         <span className="min-w-0">

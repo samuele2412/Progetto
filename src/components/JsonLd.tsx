@@ -12,5 +12,16 @@ export async function JsonLd({ data }: { data: Record<string, unknown> | null })
   if (!data) return null;
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   const json = JSON.stringify(data).replace(/</g, '\\u003c');
-  return <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: json }} />;
+  // suppressHydrationWarning: once a page has parsed, the browser hides a
+  // nonce from the DOM (it reads back as ""), so React in development reported
+  // every JSON-LD block as a mismatch with the server's HTML. The nonce did its
+  // job at parse time; nothing differs that matters.
+  return (
+    <script
+      type="application/ld+json"
+      nonce={nonce}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: json }}
+    />
+  );
 }
