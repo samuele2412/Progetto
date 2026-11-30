@@ -18,6 +18,13 @@
  *     every @id reference resolved in the page, no placeholder value, no
  *     rating or review markup, and no FAQ question marked twice on the site;
  *   - no visible placeholder (…_HERE) in the page;
+ *   - clean UTF-8: the charset declared in the Content-Type header and in a
+ *     <meta charset> within the first 1024 bytes, no replacement character,
+ *     and none of the sequences UTF-8 leaves when it is read as Windows-1252
+ *     («Ã¨» for «è», «â€™» for «’», «Â·» for «·», «â†’» for «→») — the trace of
+ *     a text pasted or saved from a program that got the encoding wrong;
+ *   - no address rewritten by Cloudflare's Email Address Obfuscation, whose
+ *     decoding script the CSP blocks;
  *   - internal links that answer 200 (no redirect, no 404);
  *   - images with an alt attribute (empty is fine for decoration).
  *
@@ -200,6 +207,26 @@ function checkJsonLd(url: string, html: string) {
 const titles = new Map<string, string[]>();
 const descriptions = new Map<string, string[]>();
 const internalLinks = new Map<string, Set<string>>();
+/** Pages whose e-mail address Cloudflare has rewritten (Scrape Shield). */
+const obfuscatedEmail: string[] = [];
+
+/**
+ * What UTF-8 turns into when something reads it as Windows-1252: the lead
+ * byte of «à è é ì ò ù · ° « »» becomes «Ã» or «Â» followed by a symbol, and the
+ * three bytes of «’ “ ” — … €» and of the arrows start «â€», «â‚» or «â†».
+ * None of these pairs occurs in Italian or English as written.
+ */
+const MOJIBAKE = /[ÃÂ][ -¿]|â€|â‚¬|â†/;
+
+/** `fetch` decodes the body as UTF-8: bytes that are not UTF-8 come back as U+FFFD. */
+function checkEncoding(url: string, contentType: string, html: string, text: string) {
+  if (!/charset=utf-8/i.test(contentType)) fail(url, `Content-Type senza charset=utf-8: «${contentType}»`);
+  const sniffed = html.slice(0, 1024);
+  if (!/<meta\s+charset=["']?utf-8/i.test(sniffed)) fail(url, '<meta charset="utf-8"> assente dai primi 1024 byte');
+  if (html.includes('�')) fail(url, 'byte non UTF-8 nella risposta (carattere di sostituzione U+FFFD)');
+  const broken = text.match(new RegExp(`.{0,24}(?:${MOJIBAKE.source}).{0,24}`));
+  if (broken) fail(url, `caratteri corrotti (UTF-8 letto come Windows-1252): «…${broken[0].trim()}…»`);
+}
 
 async function checkPage(entry: Entry, siteOrigin: string) {
   const url = entry.loc;
@@ -277,6 +304,13 @@ async function checkPage(entry: Entry, siteOrigin: string) {
   const placeholder = visible.match(/\b[A-Z][A-Z_]+_HERE\b/);
   if (placeholder) fail(url, `segnaposto visibile: ${placeholder[0]}`);
 
+  // Encoding
+  checkEncoding(url, response.headers.get('content-type') ?? '', html, `${title} ${description ?? ''} ${visible}`);
+
+  // Cloudflare's Email Address Obfuscation rewrites every address in the HTML
+  // and injects a script to put it back (reported once for the site, below).
+  if (html.includes('data-cfemail')) obfuscatedEmail.push(url);
+
   // Images
   for (const tag of page.tags.img) if (attr(tag, 'alt') === undefined) fail(url, `immagine senza alt: ${attr(tag, 'src')}`);
 
@@ -291,6 +325,8 @@ async function checkPage(entry: Entry, siteOrigin: string) {
       continue;
     }
     if (target.origin !== siteOrigin && target.origin !== BASE_URL) continue;
+    // Cloudflare's own paths, not the site's: reported once, below, by name.
+    if (target.pathname.startsWith('/cdn-cgi/')) continue;
     target.hash = '';
     const key = target.pathname + target.search;
     if (!internalLinks.has(key)) internalLinks.set(key, new Set());
@@ -394,6 +430,18 @@ async function main() {
   });
 
   await checkSite(siteOrigin);
+
+  // The site's CSP (nonce + strict-dynamic) blocks the script Cloudflare
+  // injects to decode the addresses it obfuscated: a crawler or a visitor
+  // without JavaScript reads «[email protected]», and React finds HTML that
+  // differs from what the server rendered (error #418) and renders the page
+  // again on the client. The fix is a switch in the Cloudflare dashboard.
+  if (obfuscatedEmail.length) {
+    fail(
+      'Cloudflare',
+      `email offuscata da Scrape Shield → Email Address Obfuscation su ${obfuscatedEmail.length} pagine: va disattivata (lo script che la decodifica è bloccato dalla CSP e la pagina va in errore React #418)`,
+    );
+  }
 
   // Summary
   const byUrl = new Map<string, string[]>();

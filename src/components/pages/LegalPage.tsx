@@ -47,7 +47,9 @@ export async function LegalPage({ locale, kind }: { locale: Locale; kind: 'priva
 
       <section className="section">
         <div className="container-page">
-          <div className="max-w-2xl">
+          {/* The prose's own measure for the notice and the date as well, so
+              their edges line up with the text. */}
+          <div className="max-w-measure">
             {stillDraft && (
               <div
                 role="note"

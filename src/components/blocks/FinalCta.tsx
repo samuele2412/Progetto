@@ -54,25 +54,26 @@ export async function FinalCta({
   const [year, month, day] = today.split('-').map(Number);
   const maxDate = `${year + 2}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 
-  const whatsapp = whatsappHref && (
-    <a
-      href={whatsappHref}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="btn btn-whatsapp sm:flex-1 lg:w-full"
-      data-track="whatsapp"
-      data-track-location="final"
-    >
-      <WhatsAppIcon />
-      {copy.cta.whatsappLong}
-    </a>
-  );
+  const whatsapp = (className: string) =>
+    whatsappHref && (
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`btn btn-whatsapp ${className}`}
+        data-track="whatsapp"
+        data-track-location="final"
+      >
+        <WhatsAppIcon />
+        {copy.cta.whatsappLong}
+      </a>
+    );
 
-  const notes = (note || periods) && (
-    <div className="mt-6 space-y-1.5 border-t border-[var(--hairline)] pt-5 text-sm leading-relaxed text-ink-3">
+  const noteLines = (note || periods) && (
+    <>
       {note && <p>{note}</p>}
       {periods && <p className="font-medium text-ink">{periods}</p>}
-    </div>
+    </>
   );
 
   return (
@@ -85,7 +86,7 @@ export async function FinalCta({
     <section className="tone-night grain border-t border-[var(--hairline)] bg-paper">
       <div className="container-page pb-band pt-section">
         <div className="grid gap-y-block lg:grid-cols-12 lg:items-end lg:gap-x-gutter">
-          <div className={quickStart ? 'lg:col-span-6 lg:self-start' : 'lg:col-span-7'} data-reveal>
+          <div className={quickStart ? 'lg:col-span-6' : 'lg:col-span-7'} data-reveal>
             {/* A chapter mark like every other section's, where a lone gold
                 rule used to stand: it says what the band is before the title
                 asks for it. */}
@@ -114,18 +115,23 @@ export async function FinalCta({
           </div>
 
           {quickStart ? (
-            <div className="lg:col-span-6 lg:col-start-7" data-reveal style={{ '--reveal-delay': '0.12s' } as CSSProperties}>
-              <form
-                method="get"
-                action={path('request', locale)}
-                className="quick-start"
-                data-track="quote"
-                data-track-location="final"
-                data-cta-zone="end"
-              >
+            // One panel and nothing round it: the four questions, the button,
+            // the line on what happens next and — under a fold — the other
+            // way to start, WhatsApp, with how a date gets fixed while he is
+            // at sea. A second full-width pill and a ruled note used to be
+            // stacked under the panel, and the column read heavier than the
+            // steps beside it. Bottom-aligned with the steps: the panel's foot
+            // meets their last rule, its top comes level with the title.
+            <div
+              className="quick-start panel lg:col-span-6 lg:col-start-7"
+              data-reveal
+              data-cta-zone="end"
+              style={{ '--reveal-delay': '0.12s' } as CSSProperties}
+            >
+              <form method="get" action={path('request', locale)} data-track="quote" data-track-location="final">
                 <fieldset>
                   <legend className="eyebrow">{copy.quickStart.legend}</legend>
-                  <div className="qs-grid mt-5">
+                  <div className="qs-grid mt-6">
                     <div>
                       <label htmlFor="qs-evento" className="field-label">
                         {copy.quickStart.eventType}
@@ -175,7 +181,7 @@ export async function FinalCta({
                     </div>
                   </div>
                 </fieldset>
-                <button type="submit" className="btn btn-primary mt-7 w-full">
+                <button type="submit" className="btn btn-primary mt-8 w-full">
                   {copy.cta.quoteLong}
                   <span aria-hidden className="arrow">
                     →
@@ -183,11 +189,20 @@ export async function FinalCta({
                 </button>
                 <p className="mt-4 text-sm leading-relaxed text-ink-3">{typeset(copy.quickStart.note)}</p>
               </form>
-              {whatsapp && <div className="mt-6 flex">{whatsapp}</div>}
-              {notes}
+              {(whatsappHref || noteLines) && (
+                <>
+                  <div aria-hidden className="panel-rule mt-7" />
+                  {whatsappHref && <div className="mt-7 flex">{whatsapp('w-full')}</div>}
+                  {noteLines && (
+                    <div className={`${whatsappHref ? 'mt-4' : 'mt-6'} space-y-1 text-[0.8125rem] leading-relaxed text-ink-3`}>
+                      {noteLines}
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           ) : (
-            <div className="lg:col-span-4 lg:col-start-9" data-reveal style={{ '--reveal-delay': '0.12s' } as CSSProperties}>
+            <div className="lg:col-span-5 lg:col-start-8 xl:col-span-4 xl:col-start-9" data-reveal style={{ '--reveal-delay': '0.12s' } as CSSProperties}>
               <Seal
                 id="final"
                 text={`${settings.brand.name} · ${copy.cta.quoteLong} · `}
@@ -205,9 +220,13 @@ export async function FinalCta({
                     →
                   </span>
                 </Link>
-                {whatsapp}
+                {whatsapp('sm:flex-1 lg:w-full')}
               </div>
-              {notes}
+              {noteLines && (
+                <div className="mt-7 space-y-1.5 border-t border-[var(--hairline)] pt-6 text-sm leading-relaxed text-ink-3">
+                  {noteLines}
+                </div>
+              )}
             </div>
           )}
         </div>

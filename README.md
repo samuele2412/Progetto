@@ -489,7 +489,10 @@ docker compose logs -f app
 un solo H1, title e description (presenti, unici, di lunghezza giusta),
 canonical, hreflang `it`/`en`/`x-default` reciproci e uguali alla sitemap,
 dati strutturati (validi, con i tipi attesi, nessuna FAQ marcata due volte),
-segnaposto visibili, link interni senza redirect né 404, `alt` delle immagini.
+segnaposto visibili, link interni senza redirect né 404, `alt` delle immagini,
+e l'**encoding**: UTF-8 dichiarato, nessun carattere corrotto (le sequenze
+come «Ã¨» o «â€™» che lascia un testo salvato nella codifica sbagliata) e
+nessun indirizzo email riscritto dall'offuscamento di Cloudflare.
 Poi i redirect delle pagine consolidate, la 404 e robots.txt. Fa solo
 richieste GET, quindi si può lanciare anche sul sito online:
 
@@ -733,6 +736,7 @@ Le decisioni di prodotto e di mercato sono documentate, non improvvisate:
 | [`docs/15-seo-audit-e-report.md`](docs/15-seo-audit-e-report.md) | Audit, piano, modifiche, test e azioni per il proprietario del lavoro SEO |
 | [`docs/16-redesign-novembre-2026.md`](docs/16-redesign-novembre-2026.md) | Redesign del 30 novembre: menu del telefono, fasce, pagine interne, misure, test, cosa resta |
 | [`docs/17-restyling-home.md`](docs/17-restyling-home.md) | Restyling della home, scala unica delle spaziature, Galleria eliminata: prima/dopo, misure, test |
+| [`docs/18-revisione-design-system.md`](docs/18-revisione-design-system.md) | Revisione del design system: più respiro, pulsanti in una famiglia, home ripulita, barra del telefono, encoding; prima/dopo, misure, test |
 | [`docs/photo-sources.md`](docs/photo-sources.md) | Le fotografie temporanee: da dove vengono, con che licenza, come sostituirle |
 
 ---

@@ -191,7 +191,7 @@ export function Header(props: HeaderProps) {
           // at 1024 the buttons' column takes the room it needs and the links
           // move a little left rather than the button breaking in two lines.
           // On a phone, the wordmark and the buttons only.
-          'container-page relative z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 transition-[height] duration-300 lg:grid-cols-[1fr_auto_1fr] lg:gap-6 xl:gap-8',
+          'container-page relative z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 transition-[height] duration-300 lg:grid-cols-[1fr_auto_1fr] lg:gap-8 xl:gap-10',
           // 80px at the top of a page, 64 once reading (56 and 64 on a phone).
           solid ? 'h-14 md:h-16' : 'h-16 md:h-20',
         )}
@@ -220,7 +220,12 @@ export function Header(props: HeaderProps) {
           ))}
         </nav>
 
-        <div className="flex items-center justify-self-end gap-2 sm:gap-3">
+        {/* Language, theme, button: one gap between each, the same to the eye.
+            The language links carry their own tap padding, which used to add
+            to the gap on their right (20px there, 12 after the circle); the
+            switcher gives it back with a negative margin, so the three marks
+            stand at equal distances. */}
+        <div className="flex items-center justify-self-end gap-2.5 sm:gap-3 lg:gap-4 xl:gap-5">
           <LanguageSwitcher locale={props.locale} slugPairs={props.slugPairs} className="hidden sm:flex" />
           <ThemeToggle
             initialTheme={props.theme}
@@ -234,7 +239,7 @@ export function Header(props: HeaderProps) {
           <Link
             href={props.ctaHref}
             className={cn(
-              'btn hidden !min-h-11 whitespace-nowrap !px-5 !py-2.5 text-sm lg:inline-flex',
+              'btn btn-sm hidden whitespace-nowrap lg:inline-flex',
               overImage ? 'btn-ghost' : 'btn-primary',
             )}
             data-track="quote"
@@ -294,7 +299,7 @@ export function Header(props: HeaderProps) {
                       <Link
                         href={link.href}
                         aria-current={current ? 'page' : undefined}
-                        className="menu-link group grid grid-cols-[2.4rem_1fr_auto] items-center gap-x-3 py-3.5"
+                        className="menu-link group grid grid-cols-[2.4rem_1fr_auto] items-center gap-x-3 py-4"
                       >
                         <span aria-hidden className="menu-fade bar-no self-start pt-2" style={{ '--i': index } as CSSProperties}>
                           {String(index + 1).padStart(2, '0')}
@@ -328,9 +333,9 @@ export function Header(props: HeaderProps) {
               </ul>
 
               {props.occasionLinks.length > 0 && (
-                <div className="menu-fade mt-9" style={{ '--i': props.links.length + 1 } as CSSProperties}>
+                <div className="menu-fade mt-10" style={{ '--i': props.links.length + 1 } as CSSProperties}>
                   <p className="eyebrow">{props.menuCopy.occasions}</p>
-                  <ul className="mt-4 flex flex-wrap gap-2">
+                  <ul className="mt-4 flex flex-wrap gap-2.5">
                     {props.occasionLinks.map((link) => (
                       <li key={link.href}>
                         <Link
@@ -346,39 +351,40 @@ export function Header(props: HeaderProps) {
                 </div>
               )}
 
-              {props.moreLinks.length > 0 && (
-                <div
-                  className="menu-fade mt-8 flex flex-wrap items-center gap-x-6 gap-y-1"
-                  style={{ '--i': props.links.length + 2 } as CSSProperties}
-                >
-                  <p className="sr-only">{props.menuCopy.more}</p>
-                  {props.moreLinks.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      aria-current={isCurrent(link.href) ? 'page' : undefined}
-                      className="tap-target link-line text-[0.9375rem] text-ink-2 transition-colors hover:text-ink aria-[current=page]:text-accent"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-
+              {/* The small things, under one rule: the pages that are not
+                  for every visitor, then the language. One divider instead of
+                  a row of links floating between the chips and a second rule. */}
               <div
-                className="menu-fade mt-8 flex items-center justify-between gap-4 border-t border-[var(--hairline)] pt-4"
-                style={{ '--i': props.links.length + 3 } as CSSProperties}
+                className="menu-fade mt-10 border-t border-[var(--hairline)] pt-3"
+                style={{ '--i': props.links.length + 2 } as CSSProperties}
               >
-                <p className="text-[0.8125rem] text-ink-3">{props.menuCopy.language}</p>
-                <LanguageSwitcher locale={props.locale} slugPairs={props.slugPairs} variant="full" />
+                {props.moreLinks.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-x-7 gap-y-1">
+                    <p className="sr-only">{props.menuCopy.more}</p>
+                    {props.moreLinks.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={isCurrent(link.href) ? 'page' : undefined}
+                        className="tap-target link-line text-[0.9375rem] text-ink-2 transition-colors hover:text-ink aria-[current=page]:text-accent"
+                      >
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+                <div className={cn('flex items-center justify-between gap-4', props.moreLinks.length > 0 ? 'mt-4' : 'mt-1')}>
+                  <p className="text-[0.8125rem] text-ink-3">{props.menuCopy.language}</p>
+                  <LanguageSwitcher locale={props.locale} slugPairs={props.slugPairs} variant="full" />
+                </div>
               </div>
             </nav>
 
             {/* The way out of the menu that matters, pinned to the bottom of
                 the screen while the links scroll under it: whatever the phone,
                 the request is never below the fold. */}
-            <div className="menu-dock menu-fade mt-auto pt-9" style={{ '--i': props.links.length + 4 } as CSSProperties}>
-              <div className="container-page flex flex-col gap-2.5">
+            <div className="menu-dock menu-fade mt-auto pt-8" style={{ '--i': props.links.length + 3 } as CSSProperties}>
+              <div className="container-page btn-stack">
                 <Link
                   href={props.ctaHref}
                   className="btn btn-primary w-full"

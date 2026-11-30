@@ -85,10 +85,14 @@ export function LanguageSwitcher({
     );
   }
 
+  // 13px, the size of the eyebrows, so the two letters sit beside the 14px
+  // button and the circle as one row rather than as footnote type. The last
+  // link's tap padding is handed back (-mr-2): the gap after the switcher is
+  // then the header's own gap, the same as between the circle and the button.
   return (
-    <div className={cn('flex items-center gap-1 text-xs', className)}>
+    <div className={cn('-mr-2 flex items-center gap-0.5 text-[0.8125rem]', className)}>
       {locales.map((target, index) => (
-        <span key={target} className="flex items-center gap-1">
+        <span key={target} className="flex items-center gap-0.5">
           {index > 0 && <span aria-hidden className="text-ink-3/50">/</span>}
           <Link
             href={translate(target)}
@@ -100,7 +104,7 @@ export function LanguageSwitcher({
             aria-label={localeLabel[target]}
             aria-current={target === locale ? 'true' : undefined}
             className={cn(
-              'tap-target rounded px-2 py-2 tracking-wider transition-colors',
+              'tap-target rounded px-2 py-2 tracking-[0.08em] transition-colors',
               target === locale ? 'text-accent' : 'text-ink-3 hover:text-ink',
             )}
           >

@@ -32,7 +32,7 @@ export function FaqList({
           {/* The question in the list-item title, the same as the steps and
               the points of the service; the toggle in the circle every round
               control on the site shares. */}
-          <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-6 text-left">
+          <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-8 text-left">
             <Heading className="title-item transition-colors group-hover:text-accent-strong">{t(faq.question, locale)}</Heading>
             <span
               aria-hidden
@@ -43,7 +43,9 @@ export function FaqList({
               </svg>
             </span>
           </summary>
-          <div className="mt-3 max-w-2xl whitespace-pre-line pr-14 text-[0.98rem] leading-[1.7] text-ink-2">
+          {/* Clear of the question and of the circle's column: the answer
+              reads as what opened, not as the next line of the title. */}
+          <div className="faq-answer max-w-2xl whitespace-pre-line pb-1 pr-14 pt-4 text-[0.98rem] leading-[1.7] text-ink-2">
             {t(faq.answer, locale)}
           </div>
         </details>
