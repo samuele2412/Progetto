@@ -212,7 +212,7 @@ Google e nessun link si rompe.
 | Cinque pagine per tipo di evento | Restano per farlo trovare. Prima persona, senza promesse che oggi non può mantenere. Dal 29 novembre 2026 ognuna ha sezioni e domande proprie; la sesta, «barman a domicilio», è confluita nella home ([`15-seo-audit-e-report.md`](15-seo-audit-e-report.md)). |
 | Journal | Tre articoli, riscritti in prima persona e senza dati inventati. Fuori dal menu principale, nel piè di pagina. |
 | Collaboriamo | Resta, senza assicurazione e senza listini. |
-| Galleria | Foto stock temporanee, presentate come «un'idea dell'atmosfera». |
+| Galleria | Eliminata il 30 novembre 2026 (redirect 308 alla home): mostrava solo foto stock temporanee. Le stesse foto restano nella collezione «Galleria» del pannello per la sezione del Page Builder. |
 | Preventivo, conferma, email | Stesso funzionamento, testi nuovi, niente «entro 24 ore». La domanda sulla formula compare solo se ci sono formule attive. |
 
 ---

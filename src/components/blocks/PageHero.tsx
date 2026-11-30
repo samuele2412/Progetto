@@ -48,8 +48,12 @@ export function PageHero({
       <div
         className={cn(
           'container-page',
-          form ? 'pb-8 pt-8 md:pb-16 md:pt-16' : compact ? 'pb-14 pt-12 md:pb-20 md:pt-20' : 'pb-16 pt-14 md:pb-24 md:pt-24',
-          hasImage && 'grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-16',
+          // The rhythm scale (globals.css): a page opens one block below the
+          // header, and closes on a full section's space — the same half of the
+          // distance every section on the home page leaves at its edge. The
+          // form opens tighter on a phone, so its first question is on screen.
+          form ? 'pb-8 pt-8 md:pb-block md:pt-block' : compact ? 'pb-block pt-block' : 'pb-section pt-block',
+          hasImage && 'grid gap-y-block lg:grid-cols-12 lg:items-end lg:gap-x-gutter',
         )}
       >
         {/* The same opening as the home page, shorter: the eyebrow, then the
@@ -70,13 +74,13 @@ export function PageHero({
             </p>
           )}
           <h1
-            className={cn(form ? 'display-2' : 'display-1', 'hero-rise', eyebrow && (form ? 'mt-4 md:mt-6' : 'mt-6'))}
+            className={cn(form ? 'display-2' : 'display-1', 'hero-rise', eyebrow && (form ? 'mt-4 md:mt-eyebrow' : 'mt-eyebrow'))}
             style={{ '--d': '0.05s' } as CSSProperties}
           >
             {typeset(title)}
           </h1>
           {intro && (
-            <p className={cn('lede hero-in max-w-2xl', form ? 'hero-lede mt-4 md:mt-7' : 'mt-7')} style={{ '--d': '0.3s' } as CSSProperties}>
+            <p className={cn('lede hero-in max-w-2xl', form ? 'hero-lede mt-4 md:mt-title' : 'mt-title')} style={{ '--d': '0.3s' } as CSSProperties}>
               {typeset(intro)}
             </p>
           )}

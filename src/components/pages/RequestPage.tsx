@@ -68,7 +68,7 @@ export async function RequestPage({
       />
 
       <section className="section !pt-6 md:!pt-10">
-        <div className="container-page grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
+        <div className="container-page grid gap-y-block lg:grid-cols-[1.4fr_1fr] lg:gap-x-gutter">
           <div>
             <RequestForm
               locale={locale}
@@ -100,7 +100,7 @@ export async function RequestPage({
             {/* Only with a number to offer: without one the card said "write
                 to me directly" above no button at all. */}
             {(whatsappHref || hasPhone) && (
-              <div className="card mb-8 p-6">
+              <div className="panel mb-8">
                 <p className="eyebrow">{copy.promises.inAHurry}</p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-2">{copy.promises.inAHurryBody}</p>
                 <div className="mt-5 space-y-2.5">

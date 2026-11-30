@@ -66,7 +66,7 @@ export async function LegalPage({ locale, kind }: { locale: Locale; kind: 'priva
 
             <div className="prose-cordiale">{renderMarkdown(filled)}</div>
 
-            <p className="mt-12 border-t border-[var(--hairline)] pt-6 text-xs text-ink-3">
+            <p className="mt-block border-t border-[var(--hairline)] pt-6 text-xs text-ink-3">
               {locale === 'en' ? 'Last updated' : 'Ultimo aggiornamento'}:{' '}
               {formatDate(settings.legal.lastUpdated, locale)}
             </p>

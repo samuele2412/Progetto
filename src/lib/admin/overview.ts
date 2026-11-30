@@ -1,6 +1,7 @@
 import 'server-only';
 import { and, count, desc, eq, isNull } from 'drizzle-orm';
 import { db } from '@/db';
+import { isRetiredRouteKey } from '@/lib/cms';
 import {
   cocktails,
   faqs,
@@ -115,7 +116,9 @@ export async function getRecentChanges(limit = 8): Promise<RecentChange[]> {
       .orderBy(desc(pages.updatedAt))
       .limit(limit);
 
-    return rows.map((row) => ({
+    // A page the code no longer has (the gallery) cannot be opened: its row
+    // stays in the database, but the dashboard does not point at it.
+    return rows.filter((row) => !isRetiredRouteKey(row.routeKey)).map((row) => ({
       id: `page-${row.id}`,
       label: row.title.it || 'Senza titolo',
       detail: row.dirty

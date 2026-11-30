@@ -33,9 +33,9 @@ export function alignClass(align: Align): string {
 
 /** Card grids. One column on a phone, always. */
 export function gridClass(columns: Columns): string {
-  if (columns === '2') return 'grid gap-5 sm:grid-cols-2';
+  if (columns === '2') return 'grid gap-5 sm:grid-cols-2 lg:gap-8';
   if (columns === '4') return 'grid gap-5 sm:grid-cols-2 xl:grid-cols-4';
-  return 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3';
+  return 'grid gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8';
 }
 
 /** Image grids can go tighter than card grids, since there is no copy to fit. */
@@ -51,9 +51,9 @@ export function imageGridClass(columns: Columns): string {
  * layout was designed around.
  */
 export function splitClass(ratio: string): string {
-  if (ratio === '40-60') return 'grid items-center gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14';
-  if (ratio === '60-40') return 'grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-14';
-  return 'grid items-center gap-8 lg:grid-cols-2 lg:gap-14';
+  if (ratio === '40-60') return 'grid items-center gap-y-block lg:grid-cols-[0.8fr_1.2fr] lg:gap-x-gutter';
+  if (ratio === '60-40') return 'grid items-center gap-y-block lg:grid-cols-[1.2fr_0.8fr] lg:gap-x-gutter';
+  return 'grid items-center gap-y-block lg:grid-cols-2 lg:gap-x-gutter';
 }
 
 /** Hero height. `svh` so a phone's collapsing address bar does not resize it. */

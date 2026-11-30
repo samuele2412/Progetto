@@ -47,7 +47,7 @@ con Search Console. In italiano domina «barman»; in inglese «bartender».
 | `/it/journal/quanto-costa-cocktail-bar-a-domicilio-roma` | Informativa | quanto costa un barman a domicilio | quanto prende un barman per una serata, costo barman festa privata |
 | `/it/journal/quanti-cocktail-servono-per-una-festa` | Informativa | quanti cocktail per una festa | quanto ghiaccio per 50 persone, quante bottiglie |
 | `/it/journal/organizzare-open-bar-in-casa` | Informativa | open bar in casa / a domicilio | angolo cocktail, festa in terrazza |
-| `/it/galleria` | Atmosfera | — | fuori dall'indice finché non ha foto vere |
+| ~~`/it/galleria`~~ | — | — | **eliminata il 30 novembre 2026**: 308 alla home (`/en/gallery` → `/en`), fuori dalla sitemap ([`17`](17-restyling-home.md)) |
 
 | URL | Ruolo | Keyword principale |
 | --- | --- | --- |
@@ -151,8 +151,10 @@ solo quando sono veri. Mai `AggregateRating` o `Review`. Ogni domanda è
 marcata **una sola volta** in tutto il sito; i rich result FAQ oggi sono
 riservati a siti governativi e sanitari.
 
-**Galleria** — fuori dall'indice finché non ha foto vere: l'interruttore è in
-*Pagine → Galleria → SEO e indirizzo → Escludi dai motori di ricerca*.
+**Galleria** — eliminata il 30 novembre 2026: `/it/galleria` e `/en/gallery`
+rispondono 308 verso la home della loro lingua, in un salto
+(`src/lib/consolidated.ts`, `retiredPages`), e `seo:check` lo verifica. Non era
+indicizzata (solo foto temporanee), quindi non si perde nulla su Google.
 
 **Verifica** — `npm run seo:check` controlla tutto questo pagina per pagina
 (vedi il README, *Manutenzione periodica*).

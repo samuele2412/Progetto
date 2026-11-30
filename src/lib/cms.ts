@@ -141,8 +141,12 @@ export async function getPageForEditor(id: number): Promise<EditorPage | null> {
  * 30 November 2026). The row stays in the database — nothing is deleted on an
  * update — but the panel must not list a page that cannot be opened.
  */
+export function isRetiredRouteKey(routeKey: string | null | undefined): boolean {
+  return Boolean(routeKey) && !(routeKey! in routeSlugs);
+}
+
 function isRetiredBuiltIn(page: Page): boolean {
-  return Boolean(page.routeKey) && !(page.routeKey! in routeSlugs);
+  return isRetiredRouteKey(page.routeKey);
 }
 
 /** All pages for the panel list, newest activity first within the manual order. */

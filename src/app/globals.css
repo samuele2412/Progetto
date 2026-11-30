@@ -1211,7 +1211,8 @@
     .item-list > li { grid-template-columns: 3.75rem minmax(0, 1fr); }
   }
   .item-list .num-item { padding-top: 0.12em; }
-  .item-list .item-body {
+  /* The line under an item's title, here and in the timeline of steps. */
+  .item-body {
     margin-top: 0.4rem;
     max-width: 34rem;
     font-size: 0.9375rem;

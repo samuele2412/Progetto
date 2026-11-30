@@ -31,7 +31,7 @@ codice.
 ## 1. Cosa contiene
 
 **Sito pubblico** (italiano e inglese, slug localizzati)
-Home · Il servizio · Cocktail · Galleria · Chi sono · FAQ · Collaboriamo ·
+Home · Il servizio · Cocktail · Chi sono · FAQ · Collaboriamo ·
 Journal · sei pagine SEO per tipo di evento · privacy e cookie policy. I testi
 parlano in prima persona, con la voce di Samuele: le regole sono in
 [`docs/13-brand-voice.md`](docs/13-brand-voice.md).
@@ -732,6 +732,7 @@ Le decisioni di prodotto e di mercato sono documentate, non improvvisate:
 | [`docs/14-prompt-seo.md`](docs/14-prompt-seo.md) | Il brief del lavoro SEO di novembre 2026 |
 | [`docs/15-seo-audit-e-report.md`](docs/15-seo-audit-e-report.md) | Audit, piano, modifiche, test e azioni per il proprietario del lavoro SEO |
 | [`docs/16-redesign-novembre-2026.md`](docs/16-redesign-novembre-2026.md) | Redesign del 30 novembre: menu del telefono, fasce, pagine interne, misure, test, cosa resta |
+| [`docs/17-restyling-home.md`](docs/17-restyling-home.md) | Restyling della home, scala unica delle spaziature, Galleria eliminata: prima/dopo, misure, test |
 | [`docs/photo-sources.md`](docs/photo-sources.md) | Le fotografie temporanee: da dove vengono, con che licenza, come sostituirle |
 
 ---

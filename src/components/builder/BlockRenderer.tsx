@@ -203,21 +203,21 @@ export function BlockSection({
               )}
               {title &&
                 (heading === 'h1' ? (
-                  <h1 className={cn('display-1 mt-4', hasImage && 'text-shadow-hero')}>{title}</h1>
+                  <h1 className={cn('display-1 mt-eyebrow', hasImage && 'text-shadow-hero')}>{title}</h1>
                 ) : (
-                  <h2 className={cn('display-1 mt-4', hasImage && 'text-shadow-hero')}>{title}</h2>
+                  <h2 className={cn('display-1 mt-eyebrow', hasImage && 'text-shadow-hero')}>{title}</h2>
                 ))}
               {tx(c.intro, locale) && (
                 <p
                   className={cn(
-                    'lede mt-6 max-w-2xl',
+                    'lede mt-title max-w-2xl',
                     align === 'center' && 'mx-auto',
                   )}
                 >
                   {tx(c.intro, locale)}
                 </p>
               )}
-              <div className={cn('mt-9 flex flex-wrap gap-3', align === 'center' && 'justify-center')}>
+              <div className={cn('mt-cta flex flex-wrap gap-3', align === 'center' && 'justify-center')}>
                 <Cta link={c.primaryCta} locale={locale} />
                 <Cta link={c.secondaryCta} locale={locale} variant="ghost" />
               </div>

@@ -61,7 +61,7 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
         imagePath={settings.homePhotos.service1}
         imageAlt={t(settings.homePhotos.service1Alt, locale)}
       >
-        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4" data-cta-zone>
+        <div className="mt-cta flex flex-wrap items-center gap-x-7 gap-y-4" data-cta-zone>
           <Link href={path('request', locale)} className="btn btn-primary" data-track="quote" data-track-location="service">
             {copy.cta.quoteLong}
             <span aria-hidden className="arrow">
@@ -75,11 +75,11 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
           provides, how the drinks are chosen. Numbered like the rest of the
           site, each under its own rule. */}
       <section className="section">
-        <div className="container-page grid gap-12 md:grid-cols-3 md:gap-8 lg:gap-14">
+        <div className="container-page grid gap-y-block md:grid-cols-3 md:gap-x-8 lg:gap-x-gutter">
           <div className="border-t border-[var(--hairline-strong)] pt-6" data-reveal>
             <p aria-hidden className="bar-no">N° 01</p>
             <h2 className="display-3 mt-3">{t(service.bringTitle, locale)}</h2>
-            <ul className="mt-5 space-y-3 text-[0.98rem] leading-relaxed text-ink-2">
+            <ul className="mt-title space-y-3 text-[0.98rem] leading-relaxed text-ink-2">
               {bring.map((item) => (
                 <li key={item} className="flex gap-3">
                   <CheckIcon className="mt-1.5 h-3.5 w-3.5 text-accent" />
@@ -91,15 +91,15 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
           <div className="border-t border-[var(--hairline-strong)] pt-6" data-reveal style={{ '--reveal-delay': '0.08s' } as CSSProperties}>
             <p aria-hidden className="bar-no">N° 02</p>
             <h2 className="display-3 mt-3">{t(service.needTitle, locale)}</h2>
-            <p className="mt-5 text-[0.98rem] leading-relaxed text-ink-2">{t(service.needBody, locale)}</p>
+            <p className="mt-title text-[0.98rem] leading-relaxed text-ink-2">{t(service.needBody, locale)}</p>
           </div>
           <div className="border-t border-[var(--hairline-strong)] pt-6" data-reveal style={{ '--reveal-delay': '0.16s' } as CSSProperties}>
             <p aria-hidden className="bar-no">N° 03</p>
             <h2 className="display-3 mt-3">{t(service.drinksTitle, locale)}</h2>
-            <p className="mt-5 text-[0.98rem] leading-relaxed text-ink-2">{t(service.drinksBody, locale)}</p>
+            <p className="mt-title text-[0.98rem] leading-relaxed text-ink-2">{t(service.drinksBody, locale)}</p>
             <Link
               href={path('cocktails', locale)}
-              className="link-more mt-4"
+              className="link-more mt-cta"
             >
               <span className="label">{copy.cta.seeCocktails}</span> <span aria-hidden className="arrow">→</span>
             </Link>
@@ -111,7 +111,7 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
           list style is the home's facts list (section IV). */}
       {notIncluded.length > 0 && (
         <section className="section border-t border-[var(--hairline)]">
-          <div className="container-page grid gap-5 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <div className="container-page grid gap-y-title lg:grid-cols-[1fr_1.4fr] lg:gap-x-gutter">
             <h2 className="display-2">{t(service.notIncludedTitle, locale)}</h2>
             <ul className="border-t border-[var(--hairline-strong)] lg:mt-2">
               {notIncluded.map((item) => (
@@ -131,7 +131,7 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
       {/* The price, said plainly on a band of paper in either theme: the
           question everyone has, answered where the eye stops. */}
       <section className="tone-day section bg-paper-2">
-        <div className="container-page grid gap-5 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+        <div className="container-page grid gap-y-title lg:grid-cols-[1fr_1.4fr] lg:gap-x-gutter">
           <h2 className="display-2">{t(service.priceTitle, locale)}</h2>
           <div className="lg:pt-2">
             <p className="font-[family-name:var(--font-display)] text-[clamp(1.5rem,1.25rem+1vw,2.1rem)] leading-[1.25] text-ink">
@@ -140,7 +140,7 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
             {priceArticle && (
               <Link
                 href={journalPath(locale === 'en' ? priceArticle.slugEn : priceArticle.slugIt, locale)}
-                className="link-more mt-6"
+                className="link-more mt-cta"
               >
                 <span className="label">{copy.cta.priceArticle}</span> <span aria-hidden className="arrow">→</span>
               </Link>
@@ -152,12 +152,12 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
       {/* Where he works, and the parties the service is for. */}
       {(areaBody || occasions.length > 0) && (
         <section className="section border-t border-[var(--hairline)]">
-          <div className="container-page grid gap-5 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+          <div className="container-page grid gap-y-title lg:grid-cols-[1fr_1.4fr] lg:gap-x-gutter">
             <h2 className="display-2">{t(service.areaTitle, locale)}</h2>
             <div className="lg:pt-2">
               {areaBody && <p className="lede">{areaBody}</p>}
               {occasions.length > 0 && (
-                <p className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
+                <p className="mt-cta flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
                   <span>{copy.nav.occasions}</span>
                   {occasions.map((link) => (
                     <Link
@@ -226,9 +226,11 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
 
       {faqs.length > 0 && (
         <section className="section border-t border-[var(--hairline)]">
-          <div className="container-page">
-            <SectionHeader title={t(settings.home.faqTitle, locale)} />
-            <div className="mt-10">
+          {/* The same arrangement as the questions on the home page and the
+              party pages: the heading on the left, the answers on the right. */}
+          <div className="container-page grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
+            <h2 className="display-2 lg:col-span-5">{t(settings.home.faqTitle, locale)}</h2>
+            <div className="lg:col-span-7">
               <FaqList faqs={faqs} locale={locale} />
             </div>
           </div>

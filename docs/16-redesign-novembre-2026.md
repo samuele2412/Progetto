@@ -1,5 +1,11 @@
 # 16 — Redesign, menu del telefono, SEO e prestazioni (30 novembre 2026)
 
+> Aggiornamento: lo stesso giorno, nella seconda parte del lavoro, la home è
+> stata ricomposta su una scala unica di spaziature e la **pagina Galleria è
+> stata eliminata** (redirect 308 alla home): vedi
+> [`17-restyling-home.md`](17-restyling-home.md). Dove questo documento cita
+> la galleria, descrive il sito com'era prima.
+
 Lavoro fatto sul branch `ccr-6a378cb3-8yq1xf`, a partire dal brief «Complete
 website transformation». Le regole di voce e contenuto restano quelle di
 [`13-brand-voice.md`](13-brand-voice.md): nessun dato, recensione, prezzo o

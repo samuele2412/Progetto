@@ -20,7 +20,7 @@ export async function ThanksPage({ locale, reference }: { locale: Locale; refere
         <div className="container-page">
           <div className="max-w-2xl">
             {reference && (
-              <div className="card p-6 text-center">
+              <div className="panel text-center">
                 <p className="text-sm text-ink-3">{copy.misc.reference}</p>
                 <p className="mt-2 text-2xl font-medium tabular-nums tracking-[0.12em] text-accent">
                   {reference}
@@ -33,7 +33,7 @@ export async function ThanksPage({ locale, reference }: { locale: Locale; refere
               </div>
             )}
 
-            <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-cta flex flex-col gap-3 sm:flex-row">
               {whatsappHref && (
                 <a
                   href={whatsappHref}
@@ -55,7 +55,7 @@ export async function ThanksPage({ locale, reference }: { locale: Locale; refere
               )}
             </div>
 
-            <div className="mt-12 border-t border-[var(--hairline)] pt-8">
+            <div className="mt-block border-t border-[var(--hairline)] pt-8">
               <p className="text-sm text-ink-3">
                 {locale === 'en' ? 'While you wait:' : 'Nel frattempo:'}
               </p>

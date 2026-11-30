@@ -73,7 +73,7 @@ export async function FaqPage({ locale }: { locale: Locale }) {
         compact
       >
         {groups.length > 1 && (
-          <nav aria-label={copy.misc.onThisPage} className="mt-8 flex flex-wrap gap-2">
+          <nav aria-label={copy.misc.onThisPage} className="mt-cta flex flex-wrap gap-2">
             {groups.map((group) => (
               <a key={group.key} href={`#${topicAnchor(group.key)}`} className="menu-chip">
                 {group.title}
@@ -86,12 +86,12 @@ export async function FaqPage({ locale }: { locale: Locale }) {
       {/* One chapter per topic: its numeral, name and count on the left,
           travelling with the questions; the questions on the right. */}
       <section className="section">
-        <div className="container-page grid gap-16 md:gap-24">
+        <div className="container-page grid gap-y-section">
           {groups.map((group, index) => (
             <div
               key={group.key}
               id={topicAnchor(group.key)}
-              className="grid scroll-mt-28 gap-6 lg:grid-cols-12 lg:gap-12"
+              className="grid scroll-mt-28 gap-y-title lg:grid-cols-12 lg:gap-x-gutter"
             >
               <div className="lg:col-span-4">
                 <div className="lg:sticky lg:top-28">
@@ -103,7 +103,7 @@ export async function FaqPage({ locale }: { locale: Locale }) {
                     {group.faqs.length} {locale === 'en' ? (group.faqs.length === 1 ? 'question' : 'questions') : group.faqs.length === 1 ? 'domanda' : 'domande'}
                   </p>
                   {group.href && (
-                    <Link href={group.href} className="link-more mt-4">
+                    <Link href={group.href} className="link-more mt-cta">
                       <span className="label">{copy.cta.occasionPage}</span>{' '}
                       <span aria-hidden className="arrow">
                         →
