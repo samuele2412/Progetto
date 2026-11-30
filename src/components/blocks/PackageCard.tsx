@@ -36,18 +36,21 @@ export function PackageCard({
   return (
     <article
       className={cn(
-        'card card-hover relative flex flex-col p-5 sm:p-6 md:p-7',
+        'card card-hover relative flex h-full flex-col p-6 sm:p-7 lg:p-8',
         pkg.highlighted && 'border-accent/50 bg-field',
       )}
     >
       {pkg.highlighted && (
-        <span className="absolute -top-3 left-6 rounded-full bg-accent px-3 py-1 text-xs font-medium text-paper">
+        <span className="absolute -top-3 left-6 rounded-full bg-accent px-3 py-1 text-xs font-medium text-paper sm:left-7 lg:left-8">
           {copy.packages.mostRequested}
         </span>
       )}
 
-      {/* Reserves two lines so the four cards stay aligned when one kicker wraps. */}
-      <p className="eyebrow sm:min-h-[2.1em]">{t(pkg.kicker, locale)}</p>
+      {/* Reserves two lines (3em at the body's 1.5 line height; it was 2.1em,
+          one line and a half) so the cards stay aligned when one kicker
+          wraps. The card fills its cell and the price note and the button
+          sit at its foot, so a row of cards ends on one line. */}
+      <p className="eyebrow sm:min-h-[3em]">{t(pkg.kicker, locale)}</p>
       <Heading className="display-3 mt-2 text-ink">{t(pkg.name, locale)}</Heading>
       <p className="mt-1 text-sm text-ink-3">{guestLabel}</p>
 
@@ -107,7 +110,7 @@ export function PackageCard({
         </>
       )}
 
-      <p className="mt-5 text-xs leading-relaxed text-ink-3 sm:mt-6">{t(pkg.priceNote, locale)}</p>
+      <p className="mt-auto pt-5 text-xs leading-relaxed text-ink-3 sm:pt-6">{t(pkg.priceNote, locale)}</p>
 
       <Link
         href={path('request', locale, { pacchetto: pkg.slug })}

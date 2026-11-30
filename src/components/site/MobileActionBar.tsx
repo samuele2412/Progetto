@@ -15,7 +15,10 @@ import { WhatsAppIcon } from '@/components/icons';
  * (any element marked `data-cta-zone`): two "Chiedimi un preventivo" one above
  * the other read as a mistake, and the bar covered the closing section's note.
  * The closing block is marked `data-cta-zone="end"`: once it has been reached
- * the bar stays away, since below it there is only the footer.
+ * the bar stays away, since below it there is only the footer. The footer is
+ * marked `end` as well, so on the pages that close without that block (the
+ * partners page, the legal pages, the 404) the bar still never sits over the
+ * footer's last rows: it slides away as soon as the footer comes into view.
  *
  * It hides itself on the request form: nudging somebody to WhatsApp while they
  * are halfway through the form would cost the lead, not win it.
@@ -90,26 +93,30 @@ export function MobileActionBar({
       }}
       aria-hidden={!visible}
     >
-      <div className="flex gap-2 px-4 py-3">
+      {/* The quote button takes the room; WhatsApp only what its glyph and
+          name need. Two equal halves broke «Richiedi un preventivo» over two
+          lines inside a pill at 375px. Under 360px WhatsApp keeps its glyph
+          and its name for screen readers. */}
+      <div className="flex gap-2.5 px-4 py-3">
         {/* Without a configured number the link would open WhatsApp with no
             recipient, so the quote button simply takes the whole bar. */}
         {whatsappHref && (
-        <a
-          href={whatsappHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn btn-whatsapp flex-1 !px-3 text-sm"
-          tabIndex={visible ? 0 : -1}
-          data-track="whatsapp"
-          data-track-location="mobile-bar"
-        >
-          <WhatsAppIcon />
-          {whatsappLabel}
-        </a>
+          <a
+            href={whatsappHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn btn-whatsapp shrink-0 gap-2 px-4 text-sm"
+            tabIndex={visible ? 0 : -1}
+            data-track="whatsapp"
+            data-track-location="mobile-bar"
+          >
+            <WhatsAppIcon />
+            <span className="max-[359px]:sr-only">{whatsappLabel}</span>
+          </a>
         )}
         <Link
           href={quoteHref}
-          className="btn btn-primary flex-1 !px-3 text-sm"
+          className="btn btn-primary min-w-0 flex-1 whitespace-nowrap px-4 text-sm"
           tabIndex={visible ? 0 : -1}
           data-track="quote"
           data-track-location="mobile-bar"

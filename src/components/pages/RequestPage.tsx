@@ -103,7 +103,7 @@ export async function RequestPage({
               <div className="panel mb-8">
                 <p className="eyebrow">{copy.promises.inAHurry}</p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-2">{copy.promises.inAHurryBody}</p>
-                <div className="mt-5 space-y-2.5">
+                <div className="btn-stack mt-6">
                   {whatsappHref && (
                     <a
                       href={whatsappHref}

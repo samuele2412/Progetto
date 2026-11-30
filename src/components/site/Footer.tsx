@@ -1,7 +1,7 @@
 import { Fragment, type CSSProperties } from 'react';
 import Link from 'next/link';
 import type { Locale } from '@/lib/i18n';
-import { isPlaceholder, keepParts, typeset } from '@/lib/utils';
+import { cn, isPlaceholder, keepParts, typeset } from '@/lib/utils';
 
 export type FooterProps = {
   locale: Locale;
@@ -47,20 +47,32 @@ export function Footer(props: FooterProps) {
   const claimLines = comma > 0 ? [props.claim.slice(0, comma + 1), props.claim.slice(comma + 2)] : [props.claim];
 
   return (
-    <footer className="tone-night grain mt-auto overflow-hidden border-t border-[var(--hairline)] bg-paper">
-      {/* pb-24 on small screens keeps the last rows clear of the fixed
-          mobile CTA bar, which otherwise covers the legal links. The top is
-          the tight join of the rhythm scale: the closing band above is the
-          same night, and a full section's padding on each side of the rule
-          left 225px of nothing between them. */}
-      <div className="container-page pb-24 pt-band md:pb-12">
+    // `data-cta-zone="end"`: the phone's action bar slides away as soon as the
+    // footer comes into view, on every page — it used to stay over the legal
+    // links of the pages that close without the closing band (partners, the
+    // legal pages, the 404), and at 768–1023px the footer had only 48px of
+    // padding under a bar 76px tall.
+    <footer
+      className="tone-night grain mt-auto overflow-hidden border-t border-[var(--hairline)] bg-paper"
+      data-cta-zone="end"
+    >
+      {/* The top is the tight join of the rhythm scale: the closing band
+          above is the same night, and a full section's padding on each side
+          of the rule left 225px of nothing between them. The bottom is the
+          same join, plus the home indicator on phones that have one. */}
+      <div className="container-page pb-[calc(var(--spacing-band)_+_env(safe-area-inset-bottom))] pt-band">
         <div className="grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
           <div className="lg:col-span-5">
-            <p className="eyebrow eyebrow-ruled">{keepParts(props.descriptor)}</p>
+            {props.descriptor && <p className="eyebrow eyebrow-ruled">{keepParts(props.descriptor)}</p>}
             {/* Roman, not italic: the footer is on every page, and the italic
                 face would then be downloaded by every landing page for this
                 one line. */}
-            <p className="mt-eyebrow max-w-sm font-[family-name:var(--font-display)] text-[clamp(1.9rem,1.5rem+1.4vw,2.6rem)] leading-[1.08] text-ink">
+            <p
+              className={cn(
+                'max-w-sm font-[family-name:var(--font-display)] text-[clamp(1.9rem,1.5rem+1.4vw,2.6rem)] leading-[1.08] text-ink',
+                props.descriptor && 'mt-eyebrow',
+              )}
+            >
               {claimLines.map((line, index) => (
                 <Fragment key={index}>
                   {index > 0 && ' '}
@@ -68,7 +80,7 @@ export function Footer(props: FooterProps) {
                 </Fragment>
               ))}
             </p>
-            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-3">{props.serviceArea}</p>
+            {props.serviceArea && <p className="mt-5 max-w-sm text-sm leading-relaxed text-ink-3">{props.serviceArea}</p>}
           </div>
 
           {/* Two link columns side by side on a phone: stacked, the footer was
@@ -127,7 +139,11 @@ export function Footer(props: FooterProps) {
                   </li>
                 )}
               </ul>
-              <p className="mt-4 max-w-[16rem] text-[0.8125rem] leading-relaxed text-ink-3">{props.availability}</p>
+              {/* Only when there is something to say: emptied from the panel,
+                  it used to leave an empty <p> on every page. */}
+              {props.availability && (
+                <p className="mt-4 max-w-[16rem] text-[0.8125rem] leading-relaxed text-ink-3">{props.availability}</p>
+              )}
 
               {socials.length > 0 && (
                 <>
@@ -160,7 +176,11 @@ export function Footer(props: FooterProps) {
           </p>
         </div>
 
-        <div className="mt-cta flex flex-col gap-4 border-t border-[var(--hairline)] pt-6 text-[0.8125rem] text-ink-3 md:flex-row md:items-center md:justify-between">
+        {/* The rule under the name stands a full block away from it — the
+            name is the largest thing on the page, and a button's distance
+            made the rule read as its underline — and the legal line a clear
+            32px under the rule. */}
+        <div className="mt-block flex flex-col gap-4 border-t border-[var(--hairline)] pt-8 text-[0.8125rem] text-ink-3 md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {isPlaceholder(props.legalName) ? props.brandName : props.legalName}
             {isPlaceholder(props.vatNumber) ? '' : ` · P.IVA ${props.vatNumber}`} — {props.labels.rights}

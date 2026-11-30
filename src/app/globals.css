@@ -157,20 +157,29 @@
   /* Vertical rhythm — one scale for every page (docs/04, § 4.6), fluid from a
      390px phone to a 1440px laptop and named by what the gap is for, so the
      markup says `mt-title` or `py-section`, never a number picked by eye.
-       section  64 → 112  above and below the content of a section
-       band     40 →  64  a tight join: a band, the footer after the closing
-       eyebrow  16 →  22  chapter mark → heading
-       title    20 →  28  heading → its first paragraph
-       block    40 →  64  a section's heading group → what it introduces
-       cta      28 →  40  content → the link or button that closes it
-       gutter   40 →  72  between columns */
-  --spacing-section: clamp(4rem, 2.75rem + 4.4vw, 7rem);
-  --spacing-band: clamp(2.5rem, 1.9rem + 2.2vw, 4rem);
-  --spacing-eyebrow: clamp(1rem, 0.85rem + 0.5vw, 1.375rem);
-  --spacing-title: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
-  --spacing-block: clamp(2.5rem, 1.9rem + 2vw, 4rem);
-  --spacing-cta: clamp(1.75rem, 1.5rem + 0.9vw, 2.5rem);
-  --spacing-gutter: clamp(2.5rem, 1.75rem + 2.6vw, 4.5rem);
+     Revised on 30 November 2026 (docs/18): the gaps *inside* a section grew
+     by a fifth to a quarter — a heading, its sentence and what it introduces
+     were reading as one dense block — while the distance between two
+     sections, already generous, moved only a little.
+       section  72 → 116  above and below the content of a section
+       band     44 →  72  a tight join: a band, the footer after the closing
+       eyebrow  18 →  24  chapter mark → heading
+       title    22 →  32  heading → its first paragraph
+       block    48 →  80  a section's heading group → what it introduces
+       cta      32 →  48  content → the link or button that closes it
+       gutter   40 →  80  between columns */
+  --spacing-section: clamp(4.5rem, 3.48rem + 4.19vw, 7.25rem);
+  --spacing-band: clamp(2.75rem, 2.05rem + 2.67vw, 4.5rem);
+  --spacing-eyebrow: clamp(1.125rem, 0.98rem + 0.57vw, 1.5rem);
+  --spacing-title: clamp(1.375rem, 1.14rem + 0.95vw, 2rem);
+  --spacing-block: clamp(3rem, 2.26rem + 3.05vw, 5rem);
+  --spacing-cta: clamp(2rem, 1.63rem + 1.52vw, 3rem);
+  --spacing-gutter: clamp(2.5rem, 1.57rem + 3.81vw, 5rem);
+
+  /* The reading measure of long text (`max-w-measure`): DM Sans at 17px is
+     narrow, about 7.4px a character, so 34rem holds lines of at most 74
+     characters (measured). The 42rem the prose used to take ran to 86. */
+  --container-measure: 34rem;
 
   --shadow-lift: 0 24px 48px -28px rgb(21 20 17 / 0.35);
   --shadow-soft: 0 1px 2px rgb(21 20 17 / 0.04), 0 12px 32px -20px rgb(21 20 17 / 0.25);
@@ -206,6 +215,12 @@
 
     --selection: #e5d9c2;
     --selection-text: #151411;
+
+    /* Two sizes of the type scale, named so that a round control beside a
+       heading can be centred on the heading's first line (`.arrow-circle`
+       in a card, the question toggle) whatever the screen. */
+    --fs-display-3: clamp(1.5rem, 1.3rem + 0.7vw, 2rem);
+    --fs-title-item: clamp(1.375rem, 1.25rem + 0.45vw, 1.625rem);
   }
 
   /*
@@ -413,8 +428,8 @@
 
   /*
    * Section rhythm: the one value that most decides whether a page feels
-   * considered. 112px on a laptop (it was 144, and two sections in a row
-   * left 290px of nothing between their contents), 64px on a phone. Every
+   * considered. 116px on a laptop (it was 144, and two sections in a row
+   * left 290px of nothing between their contents), 72px on a phone. Every
    * section uses it above and below, so the distance between two contents is
    * the same all the way down; a colour change between them splits it in two
    * equal halves.
@@ -494,7 +509,7 @@
      to be three sizes for the same role on the home page alone. */
   .display-1 { font-size: clamp(2.75rem, 1.5rem + 4.2vw, 5rem); line-height: 0.98; letter-spacing: -0.018em; }
   .display-2 { font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem); line-height: 1.04; letter-spacing: -0.014em; }
-  .display-3 { font-size: clamp(1.5rem, 1.3rem + 0.7vw, 2rem); line-height: 1.12; letter-spacing: -0.008em; }
+  .display-3 { font-size: var(--fs-display-3); line-height: 1.12; letter-spacing: -0.008em; }
   /* His own sentence, set as a quote (italic on the home, «La carta»; roman
      on «Chi sono»): a column is narrower than the page, so a step below
      display-2 keeps it to three or four lines. */
@@ -505,7 +520,7 @@
      the same pair wherever a list of things is read in order. */
   .title-item {
     font-family: var(--font-display);
-    font-size: clamp(1.375rem, 1.25rem + 0.45vw, 1.625rem);
+    font-size: var(--fs-title-item);
     font-weight: 500;
     line-height: 1.2;
     letter-spacing: -0.005em;
@@ -588,12 +603,23 @@
   .nav-link[aria-current='page']::after { transform: scaleX(1); }
 
   /* --- Buttons ---------------------------------------------------------- */
+  /* One family, two sizes and three weights. Every button is a pill with a
+     1px border (transparent where it does not show), so the three variants
+     share one box and a change of variant never moves anything:
+       .btn       52px — the thumb target; every button that leads a block
+       .btn-sm    44px — where room is short: the header, rows of links
+       .btn-primary   solid, the text colour of the theme — one per screen
+       .btn-whatsapp  tonal, a soft fill of the same ink — a second channel
+       .btn-ghost     outline — a way elsewhere (call, other pages)
+     The hover is the same gesture everywhere: the fill deepens and the arrow
+     moves 4px; the press sinks by a pixel. */
   .btn {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
+    border: 1px solid transparent;
     border-radius: 999px;
     padding: 1rem 1.75rem;
     font-size: 0.9375rem;
@@ -605,6 +631,12 @@
     transition: transform 0.2s var(--ease-out-soft), background-color 0.3s, border-color 0.3s, color 0.3s;
     /* Comfortable thumb target on phones. */
     min-height: 3.25rem;
+  }
+  .btn-sm {
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    font-size: 0.875rem;
+    gap: 0.6rem;
   }
   .btn:active { transform: translateY(1px) scale(0.99); }
   .btn:disabled,
@@ -622,9 +654,6 @@
   .btn-primary {
     background: var(--cta);
     color: var(--cta-text);
-    /* The same box as the outlined buttons, so the header's button changes
-       fill, not size, when the page scrolls off the photograph. */
-    border: 1px solid transparent;
   }
   /* By day the hover is a deep bronze under ivory text (7.3:1); by night, in
      the dark bands and over photographs a light gold under charcoal (9.2:1). */
@@ -633,23 +662,32 @@
   .btn-ghost {
     background: transparent;
     color: var(--color-ink);
-    border: 1px solid var(--hairline-strong);
+    border-color: var(--hairline-strong);
   }
   .btn-ghost:hover {
     border-color: var(--color-ink);
-    background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 6%, transparent);
   }
 
-  /* WhatsApp is a secondary action: outlined like the others, recognised by
-     its glyph rather than by a green that would break the palette. */
+  /* WhatsApp is the second way to start the same conversation: a soft fill of
+     the ink rather than a second outline, so stacked under the solid button
+     it reads as the quieter of two choices, not as its copy; the glyph in the
+     gold names the channel without the green that would break the palette.
+     Ink on 8% ink is 13:1 by day and 14:1 by night. */
   .btn-whatsapp {
-    background: transparent;
+    background: color-mix(in srgb, var(--color-ink) 8%, transparent);
     color: var(--color-ink);
-    border: 1px solid var(--hairline-strong);
   }
+  .btn-whatsapp svg { color: var(--color-accent); transition: color 0.3s; }
   .btn-whatsapp:hover {
-    border-color: var(--color-ink);
-    background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+    background: color-mix(in srgb, var(--color-ink) 13%, transparent);
+  }
+  .btn-whatsapp:hover svg { color: var(--color-ink); }
+  /* Two buttons one above the other: a little more than a hairline apart. */
+  .btn-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
   }
 
   /* --- Surfaces --------------------------------------------------------- */
@@ -744,14 +782,19 @@
   /* The outline from :focus-visible is replaced here by a softer ring: a text
      field gets focus from a click too, and a 2px outline on every click read
      as an error. The ring is still clearly visible (border + 3px halo). */
-  .field:focus {
+  /* :focus-within as well: a date field is four stops for the keyboard in
+     Chrome, and on the last one (the calendar button inside the field) the
+     field itself is not :focus — the ring used to vanish there. */
+  .field:focus,
+  .field:focus-within {
     outline: none;
     border-color: var(--color-ink);
     box-shadow: 0 0 0 3px var(--focus-ring);
   }
   .field:disabled { opacity: 0.55; cursor: not-allowed; }
   .field[aria-invalid='true'] { border-color: var(--color-danger); }
-  .field[aria-invalid='true']:focus { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent); }
+  .field[aria-invalid='true']:focus,
+  .field[aria-invalid='true']:focus-within { box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 22%, transparent); }
 
   /* The visible box stays modest; the surrounding label is the real target. */
   .checkbox {
@@ -841,42 +884,57 @@
   }
 
   /* --- Prose ------------------------------------------------------------ */
-  .prose-cordiale { font-size: 1.0625rem; line-height: 1.8; color: var(--color-ink-2); }
+  /* Long reading (party pages, articles, the legal pages). The measure is
+     the prose's own (--container-measure, at most 74 characters of DM Sans
+     at 17px), so the text keeps a comfortable line whatever column it is
+     dropped in: the 42rem column it used to fill ran to 86 characters on a
+     laptop. Headings stand clear of the paragraph before them and close to
+     the one they open. */
+  .prose-cordiale {
+    max-width: var(--container-measure);
+    font-size: 1.0625rem;
+    line-height: 1.8;
+    color: var(--color-ink-2);
+  }
   .prose-cordiale h2 {
     font-size: clamp(1.75rem, 1.4rem + 1.3vw, 2.4rem);
     line-height: 1.1;
-    margin-top: 3rem;
-    margin-bottom: 0.9rem;
+    margin-top: clamp(2.75rem, 2.3rem + 1.5vw, 3.75rem);
+    margin-bottom: 1rem;
     color: var(--color-ink);
+    scroll-margin-top: 6.5rem;
   }
   .prose-cordiale h3 {
     font-size: 1.45rem;
     line-height: 1.2;
-    margin-top: 2.25rem;
-    margin-bottom: 0.6rem;
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
     color: var(--color-ink);
   }
   .prose-cordiale > :first-child { margin-top: 0; }
-  .prose-cordiale p { margin-bottom: 1.2rem; }
-  .prose-cordiale ul, .prose-cordiale ol { margin: 0 0 1.4rem 0; padding-left: 1.25rem; }
+  .prose-cordiale p { margin-bottom: 1.35rem; }
+  .prose-cordiale ul, .prose-cordiale ol { margin: 0 0 1.6rem 0; padding-left: 1.25rem; }
   .prose-cordiale ul { list-style: none; padding-left: 0; }
+  .prose-cordiale li { margin-bottom: 0.8rem; }
+  .prose-cordiale li:last-child { margin-bottom: 0; }
   .prose-cordiale ul li {
     position: relative;
-    padding-left: 1.5rem;
-    margin-bottom: 0.65rem;
+    padding-left: 1.75rem;
   }
+  /* The brass dash sits on the middle of the first line (half of the 1.8
+     line-height), wherever the item wraps. */
   .prose-cordiale ul li::before {
     content: '';
     position: absolute;
     left: 0.1rem;
-    top: 0.85em;
-    width: 0.7rem;
+    top: calc(0.9em - 0.5px);
+    width: 0.75rem;
     height: 1px;
     background: var(--color-brass);
   }
-  .prose-cordiale ol { list-style: decimal; }
-  .prose-cordiale ol li { margin-bottom: 0.65rem; padding-left: 0.35rem; }
-  .prose-cordiale ol li::marker { color: var(--color-accent); }
+  .prose-cordiale ol { list-style: decimal; padding-left: 1.4rem; }
+  .prose-cordiale ol li { padding-left: 0.4rem; }
+  .prose-cordiale ol li::marker { color: var(--color-accent); font-feature-settings: 'lnum'; }
   .prose-cordiale strong { color: var(--color-ink); font-weight: 600; }
   .prose-cordiale a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 3px; }
   .prose-cordiale a:hover { color: var(--color-accent-strong); }
@@ -972,11 +1030,24 @@
      copy carries its own night under it (::before), deepening from a few
      lines above the eyebrow down. Its contrast therefore no longer depends
      on how tall the screen is or how long the headline runs. */
+  /* Revised 30 November 2026 (docs/18): the night under the copy was 94–97%
+     from the eyebrow down, a flat black block over the glass. It is now
+     72 → 84% at the top of the copy and 88% through the middle, deepening
+     to 95% only at the foot, so the glass and the lights glow through
+     behind the words. Measured under the letters (99th percentile of the
+     veiled photograph): eyebrow 7.8:1 on a 320px phone and 10.6:1 at 375,
+     headline 13.5:1, sentence 11.6:1 — AAA everywhere. The photograph's own
+     layer fades out before it ends (84% of the screen), so the lighter veil
+     shows no edge there. */
   @media (max-width: 1023px) {
     .hero { min-height: min(100svh, 52rem); }
     .hero-scrim {
       background:
         linear-gradient(to bottom, rgb(16 15 12 / 0.7) 0%, rgb(16 15 12 / 0.18) 16%, rgb(16 15 12 / 0.08) 32%, rgb(16 15 12 / 0.3) 52%);
+    }
+    .hero-media {
+      -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+      mask-image: linear-gradient(to bottom, #000 78%, transparent);
     }
     .hero-content { position: relative; z-index: 0; }
     .hero-content::before {
@@ -984,7 +1055,14 @@
       position: absolute;
       z-index: -1;
       inset: calc(max(9rem, 30svh) - 7rem) 0 0 0;
-      background: linear-gradient(to bottom, rgb(16 15 12 / 0) 0, rgb(16 15 12 / 0.84) 5.5rem, rgb(16 15 12 / 0.94) 8rem, rgb(16 15 12 / 0.97) 100%);
+      background: linear-gradient(
+        to bottom,
+        rgb(16 15 12 / 0) 0,
+        rgb(16 15 12 / 0.72) 5.5rem,
+        rgb(16 15 12 / 0.84) 8rem,
+        rgb(16 15 12 / 0.88) 55%,
+        rgb(16 15 12 / 0.95) 100%
+      );
       pointer-events: none;
     }
   }
@@ -995,7 +1073,16 @@
      timer, so nothing moves on its own (WCAG 2.2.2) and it stops when the
      reader stops. Without scroll-driven animations, or with reduced motion,
      it is a still line, cut by the edge of the screen like a headline that
-     runs off the page. Decorative: the same pages are linked right below. */
+     runs off the page. Decorative: the same pages are in the phone menu
+     and the footer. */
+  /* The drift follows a timeline named on the ribbon itself (--ribbon), not
+     the track's own view(): a view timeline belongs to the nearest scroll
+     container above its subject, and an element with overflow hidden is one
+     (a container that never scrolls). With view() on the track that was the
+     ribbon, and the line sat frozen half-way through its drift. Named on the
+     ribbon, the timeline belongs to the page's scroll — the section round
+     it clips with `overflow: clip` (HomePage), which makes no container —
+     while the ribbon keeps cutting the line at the screen's edge. */
   .ribbon { overflow: hidden; white-space: nowrap; }
   .ribbon-track {
     display: flex;
@@ -1020,23 +1107,32 @@
   .ribbon-star { width: clamp(0.9rem, 0.6rem + 1vw, 1.5rem); color: var(--color-brass); flex-shrink: 0; }
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
+      .ribbon { view-timeline-name: --ribbon; }
       .ribbon-track {
         animation: ribbon-drift linear both;
-        animation-timeline: view();
+        animation-timeline: --ribbon;
         animation-range: cover;
       }
     }
   }
+  /* A slow, atmospheric drift: 3% of the line while the band crosses the
+     screen — measured, 0.16px sideways for every pixel scrolled on a
+     laptop (158px in all), 0.09 on a phone. It was set to 28%, over a pixel
+     and a half sideways for every pixel down — a ticker — though the frozen
+     timeline (above) never let it play. The line is written twice, so it
+     still runs to the edge. */
   @keyframes ribbon-drift {
     from { transform: translateX(0); }
-    to { transform: translateX(-28%); }
+    to { transform: translateX(-3%); }
   }
 
   /* --- Seal --------------------------------------------------------------
      A round stamp — the coupe in the middle, a line of text round the edge —
      the one mark that is the brand's own. The ring turns with the page's
-     scroll (a full turn over the whole page), so it moves only when the
-     reader does; still elsewhere. */
+     scroll, so it moves only when the reader does, and barely: a twentieth
+     of a turn over the whole page (it was a full turn), about two degrees
+     while the opening is on screen — felt, never watched, so it does not
+     pull the eye from the headline and the button beside it. */
   .seal { position: relative; display: grid; place-items: center; aspect-ratio: 1; }
   .seal > svg { grid-area: 1 / 1; width: 100%; height: 100%; }
   .seal-text {
@@ -1056,7 +1152,7 @@
       }
     }
   }
-  @keyframes seal-turn { to { transform: rotate(360deg); } }
+  @keyframes seal-turn { to { transform: rotate(18deg); } }
 
   /* --- Bar menu list -----------------------------------------------------
      Drinks set as on a printed bar card: the name, a dotted leader, the
@@ -1068,7 +1164,14 @@
      «Espresso Martini» and its number over two. */
   .bar-list { container-type: inline-size; }
   .bar-list > li { border-bottom: 1px solid var(--hairline); }
-  .bar-row { display: grid; gap: 0.25rem; padding-block: 1rem; }
+  /* 18 → 24px above and below each drink (was 16): a printed card leaves
+     room round every line, and the rules between them need it to read as
+     rules rather than as underlines. */
+  .bar-row {
+    display: grid;
+    gap: 0.375rem;
+    padding-block: clamp(1.125rem, 0.98rem + 0.57vw, 1.5rem);
+  }
   .bar-row .bar-leader { display: none; }
   .bar-row .bar-ingr { padding-left: 3.1rem; }
   @container (min-width: 30rem) {
@@ -1151,60 +1254,77 @@
   }
 
   /* --- Home sections -------------------------------------------------- */
-  /* The smaller of the two service photographs, laid over the corner of the
-     larger one: a band of the page colour round it, as a print on a print,
-     instead of a shadow. */
-  .stacked-photo { box-shadow: 0 0 0 0.5rem var(--color-paper); }
-
   /* An occasion is one link: picture, title, line. The arrow moves and the
      title takes the strong accent, so the whole card answers the pointer. */
   .occasion h3 { transition: color 0.25s; }
   .occasion:hover h3 { color: var(--color-accent-strong); }
   .occasion .arrow { display: inline-block; transition: transform 0.35s var(--ease-out-soft); }
   .occasion:hover .arrow { transform: translateX(4px); }
-
-  /* The first questions of the request, on the home's closing band. On a
-     phone they sit on the band itself under a rule, with the whole width for
-     the fields and the button; from 640px up, in a panel a shade lighter
-     than the band. */
-  /* On a phone the steps above already end on a rule: no second one. The
-     fields go two by two when the form itself is wide enough (a container
-     query): at 1024px the panel is a narrow column, and two dates side by
-     side were cut to «mm/dd/yy». */
-  .quick-start { container-type: inline-size; }
-  .qs-grid { display: grid; gap: 1.25rem 1rem; }
-  @container (min-width: 22rem) {
-    .qs-grid { grid-template-columns: 1fr 1fr; }
-  }
-  @media (min-width: 640px) {
-    .quick-start {
-      border: 1px solid var(--hairline-strong);
-      border-radius: var(--radius-panel);
-      background: var(--color-paper-2);
-      padding: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
-    }
-    .quick-start .field { background: var(--color-paper); }
-  }
+  /* The circle sits on the middle of the title's first line (half of its
+     1.12 line-height), so a title on one line and a title on two carry their
+     circle at the same height. */
+  .occasion .arrow-circle { margin-top: calc(var(--fs-display-3) * 0.56 - 1.375rem); }
 
   /* A box beside or inside a page: the quick start, «In breve» beside a party
      page, the professional's note on Collaboriamo. One surface, one edge, one
-     radius, one padding, wherever it appears. */
+     radius, one padding, wherever it appears: 28px on a phone, 40 on a
+     laptop (it was 24 → 32, and a box full of fields and buttons felt
+     packed to its edge). */
   .panel {
+    --panel-pad: clamp(1.5rem, 1.05rem + 1.85vw, 2.5rem);
+    --panel-pad-x: var(--panel-pad);
     background: var(--color-paper-2);
     border: 1px solid var(--hairline-strong);
     border-radius: var(--radius-panel);
-    padding: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+    padding: var(--panel-pad) var(--panel-pad-x);
+  }
+  /* The rule inside a panel runs to its edges, as a fold in the card. */
+  .panel-rule {
+    margin-inline: calc(var(--panel-pad-x) * -1);
+    border-top: 1px solid var(--hairline);
+  }
+  /* The narrowest phones: a full-width button in a panel has 246px, enough
+     for «Richiedi un preventivo gratuito» and «Message me on WhatsApp» on one
+     line at 14px (they broke over two lines at 320px). */
+  @media (max-width: 379px) {
+    .panel { --panel-pad-x: 1rem; }
+    .panel:not(.quick-start) .btn { font-size: 0.875rem; padding-inline: 1rem; gap: 0.5rem; }
+  }
+
+  /* The first questions of the request, on the home's closing band: a panel
+     from 640px up, a shade lighter than the band. On a phone they sit on the
+     band itself, with the whole width for the fields and the button. The
+     fields go two by two when the panel itself is wide enough (a container
+     query): at 1024px it is a narrow column, and two dates side by side were
+     cut to «mm/dd/yy». */
+  .quick-start { container-type: inline-size; }
+  .qs-grid { display: grid; gap: 1.375rem 1.125rem; }
+  @container (min-width: 22rem) {
+    .qs-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 639px) {
+    .quick-start.panel {
+      --panel-pad: 0px;
+      --panel-pad-x: 0px;
+      border: 0;
+      border-radius: 0;
+      background: none;
+    }
+  }
+  @media (min-width: 640px) {
+    .quick-start .field { background: var(--color-paper); }
   }
 
   /* A numbered list read in order: the number in its own column, a title, a
      line of text, a rule between items. The three points of the service and
-     the three steps of a request are the same list. */
+     the three steps of a request are the same list. 22 → 30px above and
+     below each item (was 18 → 24). */
   .item-list { border-top: 1px solid var(--hairline-strong); }
   .item-list > li {
     display: grid;
     grid-template-columns: 2.75rem minmax(0, 1fr);
     column-gap: 0.75rem;
-    padding-block: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+    padding-block: clamp(1.375rem, 1.19rem + 0.76vw, 1.875rem);
     border-bottom: 1px solid var(--hairline);
   }
   @media (min-width: 768px) {
@@ -1213,12 +1333,27 @@
   .item-list .num-item { padding-top: 0.12em; }
   /* The line under an item's title, here and in the timeline of steps. */
   .item-body {
-    margin-top: 0.4rem;
+    margin-top: 0.5rem;
     max-width: 34rem;
     font-size: 0.9375rem;
     line-height: 1.65;
     color: var(--color-ink-2);
   }
+
+  /* A short list of facts, one per line, numbered like a bar card: the
+     training in «Chi sono» on the home and on the about page. */
+  .fact-list { border-top: 1px solid var(--hairline-strong); }
+  .fact-list > li {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: clamp(0.95rem, 0.85rem + 0.4vw, 1.25rem);
+    border-bottom: 1px solid var(--hairline);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-ink-2);
+  }
+  .fact-list .bar-no { width: 2rem; flex-shrink: 0; }
 
   /* A circle with an arrow: the way into a card. It fills with the ink
      colour when the card is pointed at or focused — the same circle as the
@@ -1250,17 +1385,28 @@
   /* Native <details>: the answer opens with a short ease where the browser
      can animate to `auto` (interpolate-size), and simply opens elsewhere. The
      answer is in the page either way, for search and find-in-page. */
+  /* The same rhythm as the numbered lists (22 → 30px round each question),
+     the circle centred on the question's first line, and the answer easing
+     down and in: the height where the browser can animate to `auto`, the
+     words fading up everywhere. */
   .faq-item {
     interpolate-size: allow-keywords;
-    padding-block: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+    padding-block: clamp(1.375rem, 1.19rem + 0.76vw, 1.875rem);
   }
+  .faq-item summary { border-radius: var(--radius-sm); }
+  .faq-toggle { margin-top: calc(var(--fs-title-item) * 0.6 - 1.125rem); }
   .faq-item[open] .faq-toggle { border-color: var(--color-ink); }
   .faq-item::details-content {
     block-size: 0;
     overflow: clip;
-    transition: block-size 0.35s var(--ease-out-soft), content-visibility 0.35s allow-discrete;
+    transition: block-size 0.45s var(--ease-out-soft), content-visibility 0.45s allow-discrete;
   }
   .faq-item[open]::details-content { block-size: auto; }
+  .faq-item[open] .faq-answer { animation: faq-answer-in 0.5s var(--ease-out-soft) both; }
+  @keyframes faq-answer-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
+  }
   .faq-item summary::-webkit-details-marker { display: none; }
 
   /* --- Theme switch ----------------------------------------------------- */
@@ -1419,11 +1565,14 @@
   .menu-link:focus-visible .menu-arrow { transform: translateX(4px); }
   /* The way out, pinned to the foot of the screen with the night fading in
      above it, so links scrolling under it never collide with the button. */
+  /* 20px under the last button (it was 12, the button nearly met the edge of
+     the glass), and as much again above the home indicator on phones that
+     have one. */
   .menu-dock {
     position: sticky;
     bottom: 0;
-    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
-    background: linear-gradient(to bottom, transparent, var(--color-paper) 2.25rem);
+    padding-bottom: max(1.25rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+    background: linear-gradient(to bottom, transparent, var(--color-paper) 1.75rem);
   }
 
   /* The party pages as pills: a row of choices, not a second list. */
@@ -1431,7 +1580,7 @@
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
-    padding: 0 1.1rem;
+    padding: 0 1.15rem;
     border: 1px solid var(--hairline-strong);
     border-radius: 999px;
     font-size: 0.9375rem;
@@ -1558,11 +1707,13 @@
   }
 }
 
-/* The theme switch cross-fades the page (see ThemeToggle), a little quicker
-   than the browser's default. */
+/* The theme switch cross-fades the page (see ThemeToggle): long enough to
+   read as a change of light rather than a cut (0.2s flashed on the bands
+   that turn from ivory to charcoal), short enough not to wait for. */
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 0.2s;
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {

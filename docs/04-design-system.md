@@ -1,5 +1,23 @@
 # 04 — Design system
 
+> **Revisione del design system (30 novembre 2026, terza parte)** —
+> dettagli, misure prima/dopo e test in
+> [`18-revisione-design-system.md`](18-revisione-design-system.md). Stessa
+> palette, stessi font, stessa voce; più respiro e meno attrito. La **scala
+> delle spaziature** cresce dentro le sezioni (§ 4.6: `title`, `block`,
+> `cta` +15–25%). **Pulsanti** in una famiglia sola: due taglie (`.btn`,
+> `.btn-sm`) e tre pesi — pieno, **tonale per WhatsApp** (non più un secondo
+> contorno identico sotto il pieno), contorno (§ 4.5). In home: il
+> **sigillo** ruota di 18° in tutta la pagina invece di 360°, il **nastro**
+> deriva del 3% (e ora deriva davvero: era fermo, § 4.7), le due foto del
+> servizio sono una **coppia impilata** alta quanto il testo, le **pillole
+> «Altre occasioni»** sono tolte, la virgoletta della carta è **nel testo**,
+> le domande stanno su **paper-2** del tema (non più una seconda fascia
+> avorio), il **modulo rapido** è un riquadro solo con WhatsApp sotto una
+> piega. In tutto il sito: la **barra del telefono** non va più a capo e non
+> copre più il footer, il footer non lascia `<p>` vuoti, l'apertura ha il
+> suo `alt`, `seo:check` controlla anche l'**encoding** (§ 4.8).
+>
 > **Restyling della home e ritmo verticale (30 novembre 2026, seconda
 > parte)** — dettagli e misure in
 > [`17-restyling-home.md`](17-restyling-home.md). Una **scala di spaziature
@@ -128,8 +146,10 @@ principale: carbone su avorio con passaggio espresso `#49382c` di giorno,
 9,6:1; avorio su carbone con passaggio champagne chiaro `#dccba6` di notte,
 nelle fasce scure e sopra le foto, 11,5:1), `--field-border` (3:1 come chiede
 WCAG 1.4.11), `--focus-ring` (alone dei campi), `--selection`. Niente
-gradienti dorati, niente ombre pesanti: l'unica "ombra" del sito è l'anello
-nel colore della pagina attorno alla foto piccola del servizio.
+gradienti dorati, niente ombre pesanti: l'unica ombra rimasta è quella,
+leggera, delle schede dei pacchetti al passaggio (l'anello attorno alla foto
+piccola del servizio non c'è più: le due foto ora sono affiancate in
+colonna, § 4.5).
 
 **Il pannello admin** resta con la sua palette da strumento (`.admin-shell`).
 
@@ -228,21 +248,37 @@ Il testo salvato resta com'è scritto. Scelte puntuali:
 
 Classi CSS in `@layer components`, non componenti React.
 
-- **Pulsanti** — `.btn` (pillola, altezza minima 52 px; freccia `.arrow` che
-  scorre di 4 px al passaggio).
+- **Pulsanti** — una famiglia sola: pillola con bordo da 1 px (trasparente
+  dove non si vede), freccia `.arrow` che scorre di 4 px al passaggio,
+  pressione che affonda di un pixel. Due taglie e tre pesi (30 novembre
+  2026, terza parte):
+  - `.btn` — 52 px, il bersaglio del pollice: ogni pulsante che guida un
+    blocco. `.btn-sm` — 44 px, 14 px di testo: dove lo spazio è poco
+    (intestazione, righe di link nella conferma). Sostituisce gli override
+    `!min-h-11 !px-5 !py-2.5` sparsi nelle pagine.
   - `.btn-primary`: pieno, dalle variabili `--cta`, piatto; al passaggio
     bronzo o oro chiaro. Uno per schermata.
-  - `.btn-ghost` / `.btn-whatsapp`: contorno sottile. Il pulsante
-    dell'intestazione è un contorno sopra la foto dell'apertura, dove il
-    pulsante da premere è quello della hero, e diventa pieno appena si
-    scorre: la richiesta è sempre a un clic. Pieno e contorno hanno la stessa
-    scatola (bordo trasparente da 1 px), così il cambio non sposta nulla.
+  - `.btn-whatsapp`: **tonale** — un velo dell'inchiostro all'8% (13% al
+    passaggio), senza bordo, il glifo in `accent`. Era un secondo contorno
+    della stessa misura del pieno, e impilato sotto il pulsante principale
+    sembrava il suo doppione; ora è la scelta più quieta delle due.
+    Inchiostro su velo: 13:1 di giorno, 14:1 di notte.
+  - `.btn-ghost`: contorno sottile — una strada verso altro (chiamare,
+    altre pagine). Il pulsante dell'intestazione è un contorno sopra la foto
+    dell'apertura, dove il pulsante da premere è quello della hero, e
+    diventa pieno appena si scorre: la richiesta è sempre a un clic. Le tre
+    varianti hanno la stessa scatola, così il cambio non sposta nulla.
+  - `.btn-stack`: due o tre pulsanti uno sopra l'altro, 12 px tra loro
+    (menu del telefono, Collaboriamo, «Hai fretta?»).
   - Un solo nome per una sola azione: «Richiedi un preventivo gratuito» dove
     il pulsante guida una sezione, «Richiedi un preventivo» dove lo spazio è
     poco (intestazione, barra del telefono, footer). Mai «Prenota».
   - Sotto i 380 px i pulsanti perdono la freccia decorativa e un po' di
     margine interno: l'etichetta lunga sta su una riga anche a 320 px, dove
-    prima andava a capo.
+    prima andava a capo. Dentro un riquadro, sotto i 380 px, 14 px di testo
+    e 16 px di margine: «Richiedi un preventivo gratuito» e «Message me on
+    WhatsApp» stanno su una riga anche lì. Verificato su ogni pagina a otto
+    larghezze, menu del telefono compreso: nessun pulsante su due righe.
   - Durante l'invio del modulo: `aria-busy`, un anello che gira e
     l'etichetta "Invio in corso…".
 - **Link** — `.link-more`: filetto d'oro sotto l'etichetta, su cui al
@@ -287,54 +323,92 @@ Classi CSS in `@layer components`, non componenti React.
   Chrome uno sfondo e non conta come elemento più grande, e la misura
   ricadeva sul nome nell'intestazione in attesa del font. Da 1280 px il
   sigillo sta sopra il bicchiere della foto.
+  **Revisione del 30 novembre 2026, terza parte**: al telefono la notte
+  sotto il testo era al 94–97% dall'occhiello in giù, un blocco nero sopra
+  il bicchiere; ora è 72 → 84% in cima al testo e 88% nel mezzo, e arriva al
+  95% solo in fondo, così il bicchiere e le luci si intravedono dietro le
+  parole. Misurato sotto le lettere: occhiello 7,8:1 a 320 px e 10,6:1 a
+  375, titolo 13,5:1, frase 11,6:1 — AAA ovunque. Lo strato della foto si
+  dissolve prima di finire (`.hero-media`, una maschera), quindi il velo più
+  chiaro non mostra il bordo. La foto ha il suo testo alternativo, preso
+  dalla libreria Media (era `alt=""`). Il sigillo è più piccolo (9,5 rem) e
+  più tenue (70%).
 - **Sezioni della home** (`src/components/pages/HomePage.tsx`), una domanda
   per sezione:
   - **I. Il servizio** (`#servizio`) — perché un bartender privato: il
     titolo «Tu pensi agli ospiti. / Al cocktail bar penso io.», una frase,
     tre punti numerati 01–03 (`.item-list`) e il link alla pagina del
     servizio. Tre composizioni degli stessi blocchi: al telefono titolo,
-    foto orizzontale, punti; al tablet il titolo sopra una riga foto + punti;
-    da 1024 px titolo e punti a sinistra (7 colonne) e le due foto a destra
-    dall'occhiello in giù (`.stacked-photo`: la piccola sull'angolo della
-    grande, con un anello nel colore della pagina invece di un'ombra).
+    foto orizzontale, punti; al tablet il titolo sopra una riga con le due
+    foto + i punti; da 1024 px titolo e punti a sinistra (7 colonne) e le due
+    foto a destra dall'occhiello al link. Le due foto sono **una coppia
+    impilata** (30 novembre 2026, terza parte): una sopra l'altra, con lo
+    stesso spazio dei mosaici, alte insieme quanto il testo accanto (3 : 2,
+    `flex`), così foto e testo cominciano e finiscono sulle stesse righe. Era
+    la piccola appoggiata sull'angolo della grande (`.stacked-photo`, tolta),
+    che finiva a un'altezza diversa a ogni larghezza e lasciava a 1024 px
+    220 px di vuoto sotto le foto.
   - **II. Le occasioni** — fascia avorio (`.tone-day`) aperta dal nastro.
-    Il titolo su una riga, con le altre feste come pillole alla sua destra
-    (dopo le schede al telefono). Tre schede allineate, non più sfalsate:
-    foto 4:5, titolo, una riga, un cerchio con la freccia (`.arrow-circle`)
-    che si riempie al passaggio. Da 1024 px ogni scheda è tre righe di una
-    griglia condivisa (`grid-rows-subgrid`): un titolo su due righe abbassa
-    anche le altre due, e i tre testi partono alla stessa altezza. Al tablet
-    tre righe con la foto accanto; al telefono la foto sopra.
+    Il titolo da solo: le pillole «Altre occasioni» (diciottesimi, lauree)
+    sono tolte, perché quelle feste sono già nel nastro, nel menu del
+    telefono e nel footer. Tre schede allineate: foto 4:5, titolo, una riga,
+    un cerchio con la freccia (`.arrow-circle`) **centrato sulla prima riga
+    del titolo**, che si riempie al passaggio. Da 1024 px ogni scheda è tre
+    righe di una griglia condivisa (`grid-rows-subgrid`): un titolo su due
+    righe abbassa anche le altre due, e i tre testi partono alla stessa
+    altezza. Al tablet tre righe con la foto accanto; al telefono la foto
+    sopra. La sezione ritaglia con `overflow: clip`, non `hidden` (§ 4.7).
   - **III. La carta** — fascia scura con grana: la sua frase in corsivo
-    attraversa la fascia sotto l'occhiello (display-2, virgolette champagne
-    sospese nel margine); sotto, a sinistra il testo, tre cocktail «in
-    evidenza» come carta da bar e «Vedi la carta», a destra un mosaico di tre
-    foto nelle loro proporzioni (4:5 accanto a 3:2 e 1:1 impilate) con le
-    colonne in rapporto 1,4 : 1, così i due lati finiscono sulla stessa riga.
-    Due metà uguali da 1024 px.
+    attraversa la fascia sotto l'occhiello (display-2, virgolette champagne);
+    la virgoletta d'apertura è **nel testo**, primo carattere della frase:
+    sospesa nel margine finiva a 8 px dal bordo di un telefono. Sotto, a
+    sinistra il testo, tre cocktail «in evidenza» come carta da bar (righe
+    da 18 → 24 px sopra e sotto) e «Vedi la carta», a destra un mosaico di
+    tre foto: la grande 4:5 dà l'altezza, le due accanto se la dividono 2 : 3
+    (`grid-rows-[2fr_3fr]`), quindi i due lati finiscono sulla stessa riga a
+    ogni larghezza; spazio tra le foto 16 px al telefono e 24 da 1024. Due
+    metà uguali da 1024 px.
   - **IV. Chi sono** — il ritratto a sinistra, che accompagna il testo
-    mentre si legge (`sticky` da 768 px: centrato su una colonna lunga
-    galleggiava in una fascia vuota); a destra titolo, frase, formazione
-    numerata e «La mia storia».
-  - **V. Domande frequenti** — seconda fascia avorio: titolo a sinistra,
-    le prime cinque domande generali a destra, «Tutte le domande».
+    mentre si legge (`sticky` da 768 px; 3:4 al tablet accanto alla colonna
+    più lunga, 4:5 da 1024); a destra titolo, frase, formazione numerata
+    (`.fact-list`) e «La mia storia».
+  - **V. Domande frequenti** — titolo a sinistra, le prime cinque domande
+    generali a destra, «Tutte le domande». Sul `paper-2` del tema e non più
+    su una seconda fascia avorio: di notte la fine della pagina ora scende di
+    tono — carbone, espresso, la notte più fonda del contatto finale — dove
+    una fascia avorio tra due scure si accendeva e si spegneva subito prima
+    della richiesta. Di giorno non cambia nulla: avorio, beige, notte. La
+    fascia avorio della home resta una sola, quella delle occasioni.
   - Poi il contatto finale con il modulo rapido.
 - **Domande** — `FaqList` usa `<details>` nativi (`.faq-item`): tastiera,
-  ricerca nella pagina e lettura dei motori gratis. Dove il browser sa
-  animare verso `auto` (`interpolate-size`) la risposta si apre in 0,35 s;
-  altrove si apre e basta; con "riduci movimento" sempre subito.
+  ricerca nella pagina e lettura dei motori gratis. Lo stesso ritmo degli
+  elenchi numerati (22 → 30 px attorno a ogni domanda), il cerchio `+`
+  centrato sulla prima riga e a 32 px dalla domanda, la risposta 16 px sotto
+  la domanda. Dove il browser sa animare verso `auto` (`interpolate-size`) la
+  risposta si apre in 0,45 s; ovunque le parole salgono in dissolvenza
+  (`.faq-answer`); con "riduci movimento" sempre subito.
 - **Contatto finale** — `FinalCta`, in fondo a ogni pagina: fascia scura,
   l'occhiello «Preventivo gratuito» (prima un filetto senza parole), titolo
   grande, pulsante e WhatsApp (se configurato), e il sigillo. Sotto si
   attacca al footer con lo spazio stretto della scala (`band`): sono la
   stessa notte, e con due sezioni intere di margine c'erano 225 px di nero
-  tra le due. In home (`quickStart`) al posto del pulsante c'è il **modulo
+  tra le due. Da 1024 a 1279 px la colonna dei pulsanti prende 5 colonne su
+  12 (da 1280, 4): a 272 px «Richiedi un preventivo gratuito →» andava su
+  due righe. In home (`quickStart`) al posto del pulsante c'è il **modulo
   rapido**: i tre passaggi della richiesta a sinistra (lo stesso
-  `.item-list` dei punti del servizio), a destra un riquadro (`.quick-start`,
-  due metà uguali da 1024 px; al telefono niente riquadro e nessun secondo
-  filetto, per dare tutta la larghezza ai campi e al pulsante). I campi vanno
-  due a due quando è largo il modulo, non la finestra (una container query):
-  a 1024 px due date affiancate diventavano «mm/dd/yy». Le prime quattro domande del modulo — che festa, quando, dove, quanti
+  `.item-list` dei punti del servizio), a destra **un riquadro solo**
+  (`.quick-start.panel`, due metà uguali da 1024 px; al telefono niente
+  riquadro, per dare tutta la larghezza ai campi e al pulsante): le quattro
+  domande, il pulsante, la riga su cosa succede dopo e, sotto una piega
+  (`.panel-rule`, un filetto da bordo a bordo), WhatsApp tonale con la nota
+  su come si fissa una data dalla nave. Prima WhatsApp, un secondo filetto e
+  la nota erano impilati fuori dal riquadro e la colonna pesava più dei
+  passaggi accanto. Il riquadro è allineato in basso: il suo piede incontra
+  l'ultimo filetto dei passaggi, il suo bordo alto arriva all'altezza del
+  titolo. I campi vanno due a due quando è largo il modulo, non la finestra
+  (una container query): a 1024 px due date affiancate diventavano
+  «mm/dd/yy»; tra i campi 22 × 18 px (erano 20 × 16). Le prime quattro
+  domande del modulo — che festa, quando, dove, quanti
   ospiti — e «Richiedi un preventivo gratuito». È un normale modulo `GET`
   verso `/richiedi-preventivo`: non invia nulla, apre il modulo vero con
   quelle risposte già scelte (la pagina le controlla una per una e scarta le
@@ -346,6 +420,12 @@ Classi CSS in `@layer components`, non componenti React.
   spazio: le quattro voci stanno al centro della pagina da 1280 px; a 1024
   la colonna dei pulsanti prende ciò che le serve e il pulsante non va mai
   su due righe (`whitespace-nowrap`). 80 px in cima, 64 mentre si legge.
+  Lingua, tema e pulsante stanno a **distanze uguali all'occhio** — 16 px a
+  1024, 20 da 1280 — perché il selettore lingua restituisce il margine del
+  suo ultimo link (`-mr-2`): prima i 12 px di spazio diventavano 20 prima del
+  cerchio e restavano 12 dopo. «IT / EN» è a 13 px come gli occhielli (era
+  12), e tra le colonne dell'intestazione ci sono 32 px a 1024 e 40 da 1280:
+  «FAQ» e «IT» erano a 32 px l'uno dall'altro, ora a 40.
   Trasparente sopra la foto della home e in cima alle pagine; appena si
   scorre, la superficie (`.header-surface`, uno strato a sé) diventa carta
   traslucida con una sfocatura dietro (pieno dove il browser non la
@@ -369,13 +449,16 @@ Classi CSS in `@layer components`, non componenti React.
     «Classici, freschi e analcolici»…), freccia a destra; la pagina in cui
     si è sta in oro con un punto;
   - «Per quale festa»: le pagine dei tipi di festa come pillole;
-  - Collaboriamo, Journal e le pagine del pannello segnate per i
-    link, in piccolo;
-  - la lingua per esteso, «Italiano / English», come coppia di pillole;
+  - sotto **un solo filetto**, le cose piccole: Collaboriamo, Journal e le
+    pagine del pannello segnate per i link, poi la lingua per esteso,
+    «Italiano / English», come coppia di pillole (prima i link galleggiavano
+    tra le pillole e un secondo filetto);
   - in fondo, **fissato al bordo dello schermo** mentre il resto scorre sotto
-    (`.menu-dock`): «Richiedi un preventivo gratuito», WhatsApp se il numero
-    è impostato, e la disponibilità («Rispondo io, anche quando sono a
-    bordo.»). Su un iPhone SE il pulsante resta nella prima schermata.
+    (`.menu-dock`): «Richiedi un preventivo gratuito», WhatsApp tonale se il
+    numero è impostato (12 px sotto, `.btn-stack`), e la disponibilità
+    («Rispondo io, anche quando sono a bordo.») se c'è. Sotto l'ultimo
+    pulsante 20 px, o la tacca del telefono più 12 (erano 12 px in tutto).
+    Su un iPhone SE il pulsante resta nella prima schermata.
 
   Comportamento: lo scorrimento della pagina è bloccato su `<html>` (l'unico
   che regge su iOS Safari) e la larghezza della barra di scorrimento è resa
@@ -397,7 +480,15 @@ Classi CSS in `@layer components`, non componenti React.
   (`data-cta-zone="end"`) in giù resta nascosta, perché sotto c'è solo il
   footer, e non copre mai il pulsante del modulo rapido; un secondo
   IntersectionObserver con l'area estesa sopra lo schermo lo sa anche dopo
-  uno scorrimento velocissimo. Non c'è nel modulo.
+  uno scorrimento velocissimo. Non c'è nel modulo. **Dal 30 novembre 2026
+  (terza parte)** anche il footer è `data-cta-zone="end"`: sulle pagine che
+  chiudono senza il contatto finale (Collaboriamo, privacy e cookie, 404) la
+  barra restava sopra le ultime righe del footer — a 820 px copriva
+  «© 2026 Cordiale», «Privacy policy» e «Torna su» fino in fondo alla
+  pagina. Il pulsante del preventivo prende lo spazio e WhatsApp solo quello
+  che gli serve (sotto i 360 px resta il glifo, con il nome per i lettori di
+  schermo): a metà ciascuno, «Richiedi un preventivo» andava su due righe
+  dentro la pillola a 375 e 320 px (74 px di altezza, ora 54).
 - **Footer** — fascia scura con grana, attaccata al contatto finale con lo
   spazio stretto della scala: l'occhiello con il filetto, la frase
   del brand grande su due righe, tre colonne (Esplora, Occasioni, Contatti),
@@ -405,19 +496,35 @@ Classi CSS in `@layer components`, non componenti React.
   larghezza** (`.wordmark-mega`), dimensionato sulla colonna con un'unità di
   contenitore e sulla lunghezza del nome (`--chars`), così tocca entrambi i
   margini a ogni larghezza anche se il nome cambia dal pannello; è un
-  disegno del marchio, `aria-hidden`, non un titolo. Sotto, le note legali e
-  «Torna su».
+  disegno del marchio, `aria-hidden`, non un titolo. Sotto, a un `block` di
+  distanza (era un `cta`: il filetto sembrava la sottolineatura del nome), il
+  filetto e, 32 px più giù, le note legali e «Torna su»; in fondo lo spazio
+  stretto della scala più la tacca del telefono. Un testo svuotato dal
+  pannello (disponibilità, zona servita, occhiello) non lascia più un `<p>`
+  vuoto: la disponibilità, svuotata in produzione, lo lasciava su tutte le
+  32 pagine.
 - **Passaggi** — `StepList` (pagina del servizio e page builder): numero
   grande in `accent`, filetto che parte dal numero, poi titolo e riga con le
   stesse classi degli elenchi (`.title-item`, `.item-body`).
 - **Elenco numerato** — `.item-list`: numero nella sua colonna
   (`.num-item`), titolo (`.title-item`), una riga (`.item-body`), un filetto
-  tra le voci. I tre punti del servizio e i tre passaggi della richiesta
-  sono lo stesso elenco.
+  tra le voci, 22 → 30 px sopra e sotto ogni voce (erano 18 → 24). I tre
+  punti del servizio e i tre passaggi della richiesta sono lo stesso elenco.
+- **Fatti** — `.fact-list`: un fatto per riga, numerato come la carta da bar
+  (`.bar-no`), 15 → 20 px sopra e sotto (erano 14). La formazione in «Chi
+  sono», in home e nella sua pagina.
 - **Riquadro** — `.panel`: fondo `paper-2`, bordo forte, raggio 4 px, un solo
-  padding. Lo usano il modulo rapido, «In breve» accanto alle pagine feste,
+  padding: 24 px al telefono, 40 da 1300 px (era 24 → 32); sotto i 380 px
+  16 px ai lati. `.panel-rule` è una piega da bordo a bordo dentro il
+  riquadro. Lo usano il modulo rapido, «In breve» accanto alle pagine feste,
   «Scrivimi come professionista» in Collaboriamo, «Hai fretta?» nel
-  preventivo, il riferimento nella conferma.
+  preventivo, il riferimento nella conferma. «In breve» e l'indice degli
+  articoli prendono 5 colonne su 12 tra 1024 e 1279 px (4 da 1280), come la
+  colonna dei pulsanti del contatto finale.
+- **Schede dei pacchetti** — `PackageCard`: 24 / 28 / 32 px di padding;
+  riempiono la cella e tengono prezzo e pulsante in fondo, così una riga di
+  schede finisce su una riga; l'occhiello riserva davvero due righe (3em,
+  era 2,1em) e «In evidenza» è allineato al testo.
 - **Cerchio con freccia** — `.arrow-circle`: 44 px, bordo sottile, si
   riempie del colore del testo al passaggio o al focus della scheda. Della
   stessa famiglia dei cerchi delle domande (che si chiudono con il bordo
@@ -431,10 +538,11 @@ Classi CSS in `@layer components`, non componenti React.
 
 - **Fascia avorio** — `.tone-day`, il contrario di `.tone-night`: impone i
   valori del tema chiaro a una sezione in entrambi i temi. La usano le
-  occasioni della home, «Quanto costa» nel servizio e «Come lavoro» in Chi
-  sono. Di notte la home alterna così copertina scura, una doppia pagina
-  chiara e le fasce scure; di giorno quelle sezioni restano sul
-  `paper-2`. I contrasti sono quelli del tema chiaro (§ 4.2).
+  occasioni della home, «Quanto costa» nel servizio, «Come lavoro» in Chi
+  sono e le domande delle pagine feste: **una per pagina**. Di notte la home
+  alterna così copertina scura, una doppia pagina chiara e le fasce scure;
+  di giorno quelle sezioni restano sul `paper-2`. I contrasti sono quelli
+  del tema chiaro (§ 4.2).
 - **Grana** — `.grain`: un tassello di rumore grigio al 5,5% (SVG
   `feTurbulence` in un `data:` URI, 180 px, ripetuto) sopra il colore e
   sotto il contenuto: apertura della home, «La carta», contatto finale,
@@ -443,18 +551,26 @@ Classi CSS in `@layer components`, non componenti React.
 - **Nastro** — `Ribbon` (`src/components/blocks/Ornaments.tsx`, `.ribbon`):
   i nomi delle pagine feste in corsivo grande, uno pieno e uno a filo
   alternati, separati da una stella a quattro punte, in cima alla fascia
-  delle occasioni. Decorativo (`aria-hidden`): le stesse pagine sono link
-  subito sotto.
+  delle occasioni. Decorativo (`aria-hidden`): le stesse pagine sono nel
+  menu del telefono e nel footer.
 - **Sigillo** — `Seal`: un timbro rotondo con il calice al centro e una riga
   di testo attorno («Cordiale · Bartender privato · Roma e provincia ·»),
   sopra la foto dell'apertura da 1280 px e nel contatto finale al posto del
   calice di prima. `aria-hidden`.
 - **Carta da bar** — `.bar-list`, `.bar-row`, `.bar-no`: «N° 01», il nome,
   una riga di puntini in champagne, gli ingredienti; al telefono gli
-  ingredienti vanno sotto il nome e i puntini spariscono. La usano «La
-  carta» in home, la pagina Cocktail (con i capitoli I, II, III a sinistra,
-  fissi mentre si scorre) e la formazione in Chi sono. `.bar-no` è anche il
-  numero di indici, capitoli e voci del menu.
+  ingredienti vanno sotto il nome e i puntini spariscono. 18 → 24 px sopra e
+  sotto ogni drink (erano 16). La usano «La carta» in home e la pagina
+  Cocktail (con i capitoli I, II, III a sinistra, fissi mentre si scorre).
+  `.bar-no` è anche il numero di indici, capitoli, fatti e voci del menu.
+- **Prosa** — `.prose-cordiale` (pagine feste, articoli, pagine legali):
+  misura propria, `--container-measure` = 34 rem (`max-w-measure`), al
+  massimo 74 battute misurate: era la colonna a deciderla, fino a 42 rem, e su un
+  laptop le righe arrivavano a 86 battute (misurate). La usano anche la riga
+  «Altre occasioni» sotto il testo delle feste e l'avviso e la data delle
+  pagine legali, così i bordi coincidono. Titoli più staccati dal paragrafo
+  prima (44 → 60 px) e vicini al loro; voci degli elenchi 13 px l'una
+  dall'altra, il trattino d'ottone centrato sulla prima riga a ogni a capo.
 - **Apertura delle pagine interne** — `PageHero`: luce calda dall'angolo
   (`.page-glow`, due gradienti radiali). Con una foto che esiste davvero,
   da 1024 px testo a sinistra (7 colonne) e foto a destra (5, proporzione
@@ -485,20 +601,25 @@ Classi CSS in `@layer components`, non componenti React.
   `mt-title`, `gap-x-gutter`…). Nel markup si scrive a cosa serve lo spazio,
   mai un numero:
 
-  | Token | Telefono → laptop | Dove |
-  | --- | --- | --- |
-  | `section` | 64 → 112 px | Sopra e sotto il contenuto di ogni sezione (`.section`); tra due contenuti 128 → 224, con il cambio di colore a metà |
-  | `band` | 40 → 64 px | Un attacco stretto: il nastro in cima alle occasioni, il footer dopo il contatto finale |
-  | `eyebrow` | 16 → 22 px | Occhiello → titolo |
-  | `title` | 20 → 28 px | Titolo → primo paragrafo |
-  | `block` | 40 → 64 px | Il gruppo del titolo → ciò che introduce; i blocchi impilati al telefono |
-  | `cta` | 28 → 40 px | Contenuto → il link o il pulsante che lo chiude |
-  | `gutter` | 40 → 72 px | Tra le colonne |
+  | Token | Telefono → laptop | Prima (fino al 30/11, 2ª parte) | Dove |
+  | --- | --- | --- | --- |
+  | `section` | 72 → 116 px | 64 → 112 | Sopra e sotto il contenuto di ogni sezione (`.section`); tra due contenuti 144 → 232, con il cambio di colore a metà |
+  | `band` | 44 → 72 px | 40 → 64 | Un attacco stretto: il nastro in cima alle occasioni, il footer dopo il contatto finale e in fondo al footer |
+  | `eyebrow` | 18 → 24 px | 16 → 22 | Occhiello → titolo |
+  | `title` | 22 → 32 px | 20 → 28 | Titolo → primo paragrafo |
+  | `block` | 48 → 80 px | 40 → 64 | Il gruppo del titolo → ciò che introduce; i blocchi impilati al telefono; il nome del footer → il suo filetto |
+  | `cta` | 32 → 48 px | 28 → 40 | Contenuto → il link o il pulsante che lo chiude |
+  | `gutter` | 40 → 80 px | 40 → 72 | Tra le colonne |
 
   Prima ogni sezione aveva i suoi valori: tra due contenuti consecutivi
-  della home c'erano 164, 192, 244, 245, 288, 352 e 225 px; ora 215 ovunque
+  della home c'erano 164, 192, 244, 245, 288, 352 e 225 px; poi 215 ovunque
   a 1440 px (128 al telefono), con due eccezioni volute (il nastro, il
-  footer).
+  footer). **Revisione del 30 novembre 2026, terza parte**: gli spazi
+  *dentro* le sezioni crescono di un quinto–un quarto (`title`, `block`,
+  `cta`), perché titolo, frase e contenuto si leggevano come un blocco
+  denso; la distanza tra due sezioni, già ampia, cresce poco (232 px a 1440,
+  144 al telefono). Altezza della home: 7026 → 7695 px a 1440, 8859 → 9243
+  px a 390, a parità di contenuti (meno le pillole delle occasioni).
 - Le aperture delle pagine interne (`PageHero`): `block` sopra, `section`
   sotto (la metà della distanza tra due sezioni, come le altre); `block`
   sotto nelle aperture compatte; più strette al telefono per il modulo.
@@ -506,7 +627,12 @@ Classi CSS in `@layer components`, non componenti React.
   servono (7/5 nel servizio, 5/7 nelle domande) e in due metà uguali dove
   due blocchi pesano uguale (la carta, il contatto finale). Niente più
   schede sfalsate.
-- Misura di lettura: 65–75 battute (`max-w-xl` / `max-w-2xl`).
+- Misura di lettura: 65–75 battute (`max-w-xl` / `max-w-2xl`); la prosa
+  lunga ha la sua, 34 rem (`max-w-measure`, § 4.5, «Prosa»).
+- Colonne laterali strette (contatto finale, «In breve», indice degli
+  articoli): 5 colonne su 12 tra 1024 e 1279 px, 4 da 1280. Con 11 spazi da
+  64 px una colonna a 1024 px misura 20 px, e 4 colonne (272 px) non
+  bastavano per un pulsante con l'etichetta lunga.
 - `.render-lazy` (`content-visibility: auto`) su «La carta» e sulle domande
   della home: il browser le impagina solo quando si avvicinano (§ 4.9). Non sul
   footer né sul contatto finale: fuori schermo non vengono dipinti, e gli
@@ -545,8 +671,24 @@ Leggero e fatto in casa: CSS e un piccolo componente
    sigillo ruota mentre la pagina scorre (`animation-timeline: view()` e
    `scroll()`): si muovono solo quando si muove chi legge, mai da soli, e si
    fermano con lui — niente da mettere in pausa (WCAG 2.2.2). Senza supporto
-   o con «riduci movimento» sono fermi.
-6. **Mai** — scorrimento dirottato, parallasse, cursori personalizzati,
+   o con «riduci movimento» sono fermi. **Dal 30 novembre 2026 (terza
+   parte)** sono quasi impercettibili, atmosfera e non spettacolo: il
+   sigillo fa 18° in tutta la pagina (era un giro intero), circa 2° mentre
+   l'apertura è sullo schermo; il nastro deriva del 3% della sua riga mentre
+   la fascia attraversa lo schermo — 0,16 px di lato per ogni pixel scorso
+   su un laptop, 0,09 al telefono (era impostato al 28%). Il nastro in realtà
+   era **fermo a metà corsa**: la timeline `view()` della riga si agganciava
+   al contenitore di scorrimento più vicino, e `overflow: hidden` (sul nastro
+   e sulla sua sezione) ne crea uno che non scorre mai. Ora la timeline ha un
+   nome, `--ribbon`, dichiarato sul nastro, e la sezione ritaglia con
+   `overflow: clip`, che non crea contenitori: la timeline appartiene allo
+   scorrimento della pagina, mentre il nastro continua a tagliare la riga al
+   bordo con `overflow: hidden` (e axe continua a riconoscere come fuori
+   schermo le parole tagliate). Misurato: avanzamento 0 → 1 mentre la fascia
+   attraversa lo schermo (prima 0,5 fisso).
+6. **Il cambio di tema** dissolve un tema nell'altro in 0,35 s (era 0,2: sulle
+   fasce che passano da avorio a carbone sembrava un taglio).
+7. **Mai** — scorrimento dirottato, parallasse, cursori personalizzati,
    animazioni necessarie per leggere, animazioni senza fine.
 
 `prefers-reduced-motion: reduce` azzera durate e ritardi (le animazioni
@@ -557,7 +699,9 @@ finiscono subito nello stato visibile) e apre le risposte senza transizione.
 Requisiti trattati come vincoli di build, non come rifiniture.
 
 - **Focus** — `:focus-visible` con outline `accent` da 2 px e offset di 3 px;
-  nei campi un bordo pieno più un alone.
+  nei campi un bordo pieno più un alone, anche con `:focus-within`: un campo
+  data in Chrome ha quattro fermate da tastiera e sull'ultima (il pulsante
+  del calendario) il campo non è `:focus`, e l'alone spariva.
 - **Skip link** — primo elemento del DOM, visibile al focus; «Torna su» nel
   footer porta allo stesso punto.
 - **HTML semantico** — un solo `h1` per pagina (l'occhiello dell'apertura è
@@ -606,6 +750,19 @@ Requisiti trattati come vincoli di build, non come rifiniture.
   errori mostrati, stato di invio, risposta 201, pagina di conferma con il
   riferimento e riga nel database con le scelte fatte in home. CLS 0 al
   telefono e da desktop con rete e CPU rallentate.
+- **Revisione del design system (30 novembre 2026, terza parte)** — axe
+  (WCAG 2.0/2.1/2.2 A e AA) su 36 pagine × telefono e desktop × chiaro e
+  scuro, sezioni differite dipinte e risposte aperte: zero violazioni; con
+  il menu del telefono aperto, nei due temi: zero. Un solo `h1` e nessun
+  livello saltato su 36 pagine; ogni `<img>` con `alt`, quello dell'apertura
+  descrittivo (era vuoto). Tastiera: 69 fermate sulla home, desktop e
+  telefono, tutte con anello visibile (prima una senza, il calendario).
+  Scorrimento orizzontale: 0 su 324 combinazioni pagina × larghezza (320 →
+  1440). Pulsanti: 1588 misurati su 36 pagine a 8 larghezze, menu compreso,
+  nessuno su due righe (prima, tra 320 e 390 px, la barra del telefono su
+  tutte le 17 pagine italiane, e a 1024 la colonna del contatto finale).
+  Testo sopra la foto, misurato sotto le lettere: minimo 7,8:1 (occhiello a
+  320 px). Dettagli in `18-revisione-design-system.md`.
 
 ## 4.9 Performance
 

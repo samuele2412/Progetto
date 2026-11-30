@@ -7,7 +7,7 @@ import { Ribbon, Seal } from '@/components/blocks/Ornaments';
 import { JsonLd } from '@/components/JsonLd';
 import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
-import { getFaqs, getFeaturedCocktails, getNavigationLandings } from '@/lib/queries';
+import { getFaqs, getFeaturedCocktails, getMediaAlt, getNavigationLandings } from '@/lib/queries';
 import { landingNavLabel, landingPath, path } from '@/lib/routes';
 import { absoluteUrl, serviceJsonLd, serviceName } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
@@ -96,10 +96,12 @@ function ArrowIcon() {
  * Every other path leads to the same place: the request form. The service
  * page, the party pages and the drinks list are a link away for whoever wants
  * more, and not repeated here. The bands alternate in either theme: night
- * (.tone-night), the page, paper (.tone-day). Every section is spaced with the
- * same scale (globals.css, "Vertical rhythm"): 112px above and below on a
- * laptop, 64px on a phone, and the same gaps inside — chapter mark to
- * heading, heading to text, text to content, content to link. Every photograph is a setting
+ * (.tone-night), the page, one band of paper (.tone-day, the occasions), and
+ * the questions on the page's second surface, so the close steps down in
+ * tone. Every section is spaced with the same scale (globals.css, "Vertical
+ * rhythm"): 116px above and below on a laptop, 72px on a phone, and the same
+ * gaps inside — chapter mark to heading, heading to text, text to content,
+ * content to link. Every photograph is a setting
  * (Home · Fotografie, or the hero and portrait), so the temporary stock
  * pictures are replaced from the panel, not here. See docs/04-design-system.md
  * and docs/13-brand-voice.md.
@@ -114,6 +116,11 @@ export async function HomePage({ locale }: { locale: Locale }) {
   const copy = d(locale);
   // A missing file would put the light placeholder under light type.
   const heroImage = mediaExists(settings.hero.imagePath) ? settings.hero.imagePath : '';
+  // The opening photograph is the first thing the page shows, not a texture:
+  // it is described with the words written for it in the media library
+  // (Media → testo alternativo), as the party pages describe theirs. Empty
+  // only when nobody has written them yet.
+  const heroAlt = heroImage ? await getMediaAlt(heroImage, locale) : '';
   // One sentence per line; a headline that is one sentence breaks at its
   // comma ("Il cocktail bar, / a casa tua."). Left to the width, a balanced
   // break fell inside a phrase.
@@ -141,15 +148,11 @@ export async function HomePage({ locale }: { locale: Locale }) {
         href: landing ? landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale) : undefined,
       };
     });
-  // The party pages not shown as a picture, in one line under the three.
-  const otherOccasions = landings
-    .filter((landing) => !OCCASION_PAGES.includes(landing.key ?? ''))
-    .map((landing) => ({
-      label: landingNavLabel(t(landing.heroTitle, locale), locale),
-      href: landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale),
-    }));
-
   // The ribbon names every party page linked from the site, in menu order.
+  // The pages without a picture here (18th birthdays, graduations) are not
+  // repeated as a row of pills beside the heading any more: they are in the
+  // ribbon, in the phone menu and in the footer, and the section is about
+  // the three cards.
   const ribbonWords = landings.map((landing) => landingNavLabel(t(landing.heroTitle, locale), locale));
 
   const facts = settings.about.facts[locale]?.length ? settings.about.facts[locale] : settings.about.facts.it;
@@ -176,7 +179,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
             own night covers that part anyway): a picture that fills the whole
             viewport is taken by Chrome for a background and left out of the
             page's largest paint, which then waited for a font instead. */}
-        <div className="pointer-events-none absolute inset-0 -z-10 max-lg:bottom-auto max-lg:h-[min(100%,84svh)]">
+        <div className="hero-media pointer-events-none absolute inset-0 -z-10 max-lg:bottom-auto max-lg:h-[min(100%,84svh)]">
           {settings.hero.videoPath ? (
             <video
               className="absolute inset-0 h-full w-full object-cover"
@@ -196,7 +199,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               <div className="hero-photo absolute inset-0">
                 <Media
                   src={heroImage}
-                  alt=""
+                  alt={heroAlt}
                   priority
                   sizes="100vw"
                   variant="background"
@@ -212,11 +215,14 @@ export async function HomePage({ locale }: { locale: Locale }) {
         </div>
 
         {/* The stamp, over the glass in the photograph: from a laptop up,
-            where there is room beside the copy. It turns with the scroll. */}
+            where there is room beside the copy. A quiet mark — smaller and
+            softer than it was, and it turns by a few degrees at most while
+            the opening is on screen (globals.css, "Seal") — so the eye goes
+            to the headline and the button, not to it. */}
         <Seal
           id="hero"
           text={`${settings.brand.name} · ${t(settings.brand.descriptor, locale)} · `}
-          className="hero-in absolute bottom-[clamp(7rem,12vh,9rem)] right-[max(4rem,env(safe-area-inset-right))] hidden w-[10.5rem] text-cream/90 xl:grid"
+          className="hero-in absolute bottom-[clamp(7.5rem,13vh,9.5rem)] right-[max(4rem,env(safe-area-inset-right))] hidden w-[9.5rem] text-cream/70 xl:grid"
         />
 
         <div className="hero-content container-page w-full pt-[max(9rem,30svh)] lg:pt-28">
@@ -284,7 +290,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               the picture before anything else is read. */}
           {heroFacts.length > 0 && (
             <ul
-              className="hero-foot hero-in mt-12 flex flex-col gap-x-10 gap-y-2.5 border-t border-[var(--hairline)] py-5 sm:flex-row sm:flex-wrap md:mt-12"
+              className="hero-foot hero-in mt-12 flex flex-col gap-x-10 gap-y-2.5 border-t border-[var(--hairline)] py-5 sm:flex-row sm:flex-wrap md:py-6"
               style={{ '--d': '0.85s' } as CSSProperties}
             >
               {heroFacts.map((fact) => (
@@ -303,9 +309,9 @@ export async function HomePage({ locale }: { locale: Locale }) {
           the work. Three arrangements of the same three blocks, by grid
           placement rather than source order:
             phone    heading · picture · points
-            tablet   heading over a row of picture + points
-            laptop   heading and points on the left, the pictures on the
-                     right from the chapter mark down. */}
+            tablet   heading over a row of the two pictures + points
+            laptop   heading and points on the left, the two pictures on
+                     the right from the chapter mark down to the link. */}
       <section id="servizio" className="section">
         <div className="container-page grid gap-y-block md:grid-cols-12 md:gap-x-10 lg:gap-x-gutter">
           <div className="md:col-span-12 lg:col-span-7 lg:row-start-1" data-reveal>
@@ -316,30 +322,29 @@ export async function HomePage({ locale }: { locale: Locale }) {
             <p className="lede mt-title max-w-xl">{typeset(t(settings.service.homeBody, locale))}</p>
           </div>
 
-          <div className="md:col-span-5 md:row-start-2 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
-            {/* The large picture, and from a laptop a smaller one laid over its
-                corner, as two prints on a table: the work, then the tools. */}
-            <div className="relative lg:pb-16">
-              <div className="frame aspect-[4/3] md:aspect-[4/5] lg:ml-auto lg:aspect-[3/4] lg:w-[88%]" data-reveal="image">
-                <Media
-                  src={photos.service1}
-                  alt={t(photos.service1Alt, locale)}
-                  sizes="(min-width: 1024px) 34vw, (min-width: 768px) 40vw, 100vw"
-                  placeholderLabel={locale === 'en' ? 'Photo' : 'Foto'}
-                />
-              </div>
-              <div
-                className="frame stacked-photo absolute bottom-0 left-0 hidden aspect-[4/3] w-[46%] lg:block"
-                data-reveal="image"
-                style={delay(0.2)}
-              >
-                <Media
-                  src={photos.service2}
-                  alt={t(photos.service2Alt, locale)}
-                  sizes="18vw"
-                  placeholderLabel={locale === 'en' ? 'Photo' : 'Foto'}
-                />
-              </div>
+          {/* Two prints one above the other, the work over the tools, with
+              the gap of every mosaic on the site between them — no longer the
+              small one laid over the corner of the large one, which read as
+              dropped there and ended at a different height at every width.
+              From a tablet up the pair fills the height of the words beside
+              it (3 : 2), so pictures and text begin and end on the same
+              lines; on a phone, the work alone. */}
+          <div className="flex flex-col gap-4 md:col-span-5 md:row-start-2 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:gap-6">
+            <div className="frame aspect-[4/3] md:aspect-auto md:min-h-[13rem] md:flex-[3]" data-reveal="image">
+              <Media
+                src={photos.service1}
+                alt={t(photos.service1Alt, locale)}
+                sizes="(min-width: 1024px) 34vw, (min-width: 768px) 40vw, 100vw"
+                placeholderLabel={locale === 'en' ? 'Photo' : 'Foto'}
+              />
+            </div>
+            <div className="frame hidden md:block md:min-h-[8.5rem] md:flex-[2]" data-reveal="image" style={delay(0.15)}>
+              <Media
+                src={photos.service2}
+                alt={t(photos.service2Alt, locale)}
+                sizes="(min-width: 1024px) 34vw, 40vw"
+                placeholderLabel={locale === 'en' ? 'Photo' : 'Foto'}
+              />
             </div>
           </div>
 
@@ -365,49 +370,28 @@ export async function HomePage({ locale }: { locale: Locale }) {
       </section>
 
       {/* ================= II. LE OCCASIONI ================= */}
-      {/* A band of paper in either theme (.tone-day): by night it is the light
-          spread between the dark bands. The ribbon opens it; then the heading
-          with the other parties beside it, and three cards on one line —
+      {/* A band of paper in either theme (.tone-day): by night it is the one
+          light spread of the page, between the dark bands. The ribbon opens
+          it; then the heading on its own, and three cards on one line —
           aligned, not staggered, so the three titles read as one row. Each
           card is one link: picture, title, line, the circle that fills. */}
-      <section className="tone-day overflow-hidden bg-paper-2 pb-section pt-band">
+      <section className="tone-day overflow-clip bg-paper-2 pb-section pt-band">
         <Ribbon words={ribbonWords} className="border-y border-[var(--hairline)] py-5 md:py-7" />
 
-        <div className="container-page mt-block grid gap-y-block md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-x-10">
-          <div className="md:col-start-1 md:row-start-1" data-reveal>
+        <div className="container-page mt-block">
+          <div data-reveal>
             <SectionMark numeral="II">{t(settings.home.occasionsEyebrow, locale)}</SectionMark>
             <h2 className="display-2 mt-eyebrow">{typeset(t(settings.home.occasionsTitle, locale))}</h2>
           </div>
-
-          {/* The party pages without a card. Beside the heading from a tablet
-              up, where the row had nothing on its right; after the cards on a
-              phone (CSS order: the reading order stays the source order). */}
-          {otherOccasions.length > 0 && (
-            <nav
-              aria-label={copy.nav.otherOccasions.replace(/:$/, '')}
-              className="order-last md:order-none md:col-start-2 md:row-start-1 md:justify-self-end md:pb-1.5"
-              data-reveal
-            >
-              <p className="text-sm text-ink-3">{copy.nav.otherOccasions}</p>
-              <ul className="mt-3 flex flex-wrap gap-2 md:justify-end">
-                {otherOccasions.map((link) => (
-                  <li key={link.href}>
-                    <Link href={link.href} className="menu-chip">
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
 
           {/* Three columns from a laptop up; on a tablet, three rows with the
               picture beside the words (three narrow columns broke every title
               over three lines); on a phone, picture over words. From a laptop
               each card is three rows of one shared grid (subgrid): picture,
               title, line — so a title on two lines pushes the other two lines
-              down with it, and the three texts start on the same line. */}
-          <ul className="grid gap-y-10 md:col-span-2 md:row-start-2 md:gap-y-8 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
+              down with it, the three texts start on the same line and the
+              three cards end on the same line. */}
+          <ul className="section-body grid gap-y-12 md:gap-y-10 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-0">
             {occasions.map((item, index) => {
               const body = (
                 <div className="md:max-lg:grid md:max-lg:grid-cols-[2fr_3fr] md:max-lg:items-center md:max-lg:gap-10 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
@@ -419,18 +403,19 @@ export async function HomePage({ locale }: { locale: Locale }) {
                       placeholderLabel={locale === 'en' ? 'Photo' : 'Foto'}
                     />
                   </div>
-                  <div className="mt-5 md:max-lg:mt-0 lg:row-span-2 lg:grid lg:grid-rows-subgrid" data-reveal style={delay(0.1 + index * 0.1)}>
+                  <div className="mt-6 md:max-lg:mt-0 lg:row-span-2 lg:grid lg:grid-rows-subgrid" data-reveal style={delay(0.1 + index * 0.1)}>
                     {/* The circle beside the heading, not in it: the heading's
-                        text is the occasion's name alone. */}
-                    <div className="flex items-start justify-between gap-5">
+                        text is the occasion's name alone. It sits on the
+                        middle of the title's first line (globals.css). */}
+                    <div className="flex items-start justify-between gap-6">
                       <h3 className="display-3">{typeset(item.title)}</h3>
                       {item.href && (
-                        <span aria-hidden className="arrow-circle mt-0.5">
+                        <span aria-hidden className="arrow-circle">
                           <ArrowIcon />
                         </span>
                       )}
                     </div>
-                    <p className="mt-2.5 max-w-sm text-[0.9375rem] leading-relaxed text-ink-2">{typeset(item.body)}</p>
+                    <p className="mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-ink-2">{typeset(item.body)}</p>
                   </div>
                 </div>
               );
@@ -455,18 +440,18 @@ export async function HomePage({ locale }: { locale: Locale }) {
           the band, set as what it is: something he says. Under it, the way he
           works and three names from the list on the left, three pictures of
           the light they are made in on the right — a tall print beside two
-          stacked ones, in their own proportions (4:5, 3:2, 1:1), with columns
-          in the ratio that makes both sides end on the same line. */}
+          stacked ones that always end on its line, whatever the width. */}
       <section className="section render-lazy tone-night grain bg-paper">
         <div className="container-page">
           <div data-reveal>
             <SectionMark numeral="III">{t(settings.home.cocktailsTitle, locale)}</SectionMark>
             {/* The quotation marks are drawn in the gold and hidden from screen
                 readers, so the heading is read as the sentence alone. The
-                opening one hangs in the margin, as a compositor would set it:
-                the words, not the mark, line up with the label above. */}
-            <h2 className="display-2 relative mt-eyebrow max-w-[19em] font-normal italic">
-              <span aria-hidden className="absolute right-full top-0 pr-[0.06em] text-brass">
+                opening one is set in the line, as the first character of the
+                sentence: it used to hang in the margin, and in a 20px phone
+                gutter it ended 8px from the edge of the screen. */}
+            <h2 className="display-2 mt-eyebrow max-w-[19em] font-normal italic">
+              <span aria-hidden className="mr-[0.05em] text-brass">
                 “
               </span>
               {typeset(t(settings.method.title, locale))}
@@ -500,15 +485,20 @@ export async function HomePage({ locale }: { locale: Locale }) {
               </MoreLink>
             </div>
 
-            <div className="grid grid-cols-[1.4fr_1fr] items-start gap-3 sm:gap-4 lg:col-span-6 lg:gap-5">
+            {/* The tall print sets the height (4:5); the two beside it share
+                that height 2 : 3 (a landscape over a near-square), so both
+                sides end on the same line at every width — fixed proportions
+                only met at 1440px. One gap everywhere, 16px on a phone and
+                24 on a laptop (it was 12–20). */}
+            <div className="grid grid-cols-[1.4fr_1fr] gap-4 lg:col-span-6 lg:gap-6">
               <div className="frame aspect-[4/5]" data-reveal="image">
                 <Media src={photos.mood1} alt={t(photos.mood1Alt, locale)} sizes="(min-width: 1024px) 33vw, 58vw" />
               </div>
-              <div className="grid gap-3 sm:gap-4 lg:gap-5">
-                <div className="frame aspect-[3/2]" data-reveal="image" style={delay(0.12)}>
+              <div className="grid grid-rows-[2fr_3fr] gap-4 lg:gap-6">
+                <div className="frame" data-reveal="image" style={delay(0.12)}>
                   <Media src={photos.mood2} alt={t(photos.mood2Alt, locale)} sizes="(min-width: 1024px) 24vw, 42vw" />
                 </div>
-                <div className="frame aspect-square" data-reveal="image" style={delay(0.2)}>
+                <div className="frame" data-reveal="image" style={delay(0.2)}>
                   <Media src={photos.mood3} alt={t(photos.mood3Alt, locale)} sizes="(min-width: 1024px) 24vw, 42vw" />
                 </div>
               </div>
@@ -531,7 +521,9 @@ export async function HomePage({ locale }: { locale: Locale }) {
                 with the dark top of the picture. Cropped from the centre,
                 which also keeps the face of the portrait that will replace
                 this stock photograph. */}
-            <div className="frame aspect-[4/3] md:aspect-[4/5]" data-reveal="image">
+            {/* A taller print beside the longer column of a tablet (3:4), the
+                laptop's 4:5 from 1024px. */}
+            <div className="frame aspect-[4/3] md:aspect-[3/4] lg:aspect-[4/5]" data-reveal="image">
               <Media
                 src={settings.about.imagePath}
                 alt={t(settings.about.imageAlt, locale)}
@@ -546,13 +538,15 @@ export async function HomePage({ locale }: { locale: Locale }) {
               <h2 className="display-2 mt-eyebrow">{typeset(t(settings.intro.title, locale))}</h2>
               <p className="lede mt-title max-w-xl">{typeset(t(settings.intro.body, locale))}</p>
             </div>
+            {/* The training as a short card of facts: the same rule, number
+                and spacing as the about page. */}
             {facts.length > 0 && (
               <div className="mt-block max-w-xl" data-reveal style={delay(0.1)}>
                 <p className="eyebrow">{t(settings.about.factsTitle, locale)}</p>
-                <ol className="bar-list mt-4 border-t border-[var(--hairline-strong)]">
+                <ol className="fact-list mt-5">
                   {facts.map((fact, index) => (
-                    <li key={fact} className="flex items-baseline gap-4 py-3.5 text-[0.9375rem] text-ink-2">
-                      <span aria-hidden className="bar-no w-7 shrink-0">
+                    <li key={fact}>
+                      <span aria-hidden className="bar-no">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       {fact}
@@ -571,11 +565,14 @@ export async function HomePage({ locale }: { locale: Locale }) {
       {/* ================= V. DOMANDE FREQUENTI ================= */}
       {/* The doubts that keep a visitor from writing — price, what he
           brings, what he needs, when he is free — answered just before the
-          request, on the second band of paper (.tone-day): between «Chi
-          sono» and the dark close, by night as by day. The rest are a link
-          away. */}
+          request. On the page's second surface (paper-2) in the visitor's
+          own theme, not on a band of ivory: by night the end of the page now
+          steps down — charcoal, espresso, the deepest night of the close —
+          where an ivory band between two dark ones flashed on and off right
+          before the request. The occasions remain the one light spread. By
+          day nothing changes: ivory, beige, night. The rest are a link away. */}
       {questions.length > 0 && (
-        <section className="tone-day section render-lazy bg-paper-2">
+        <section className="section render-lazy bg-paper-2">
           <div className="container-page grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
             <div className="lg:col-span-5" data-reveal>
               <SectionMark numeral="V">{t(settings.home.faqTitle, locale)}</SectionMark>

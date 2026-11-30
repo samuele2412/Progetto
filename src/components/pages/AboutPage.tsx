@@ -45,8 +45,11 @@ export async function AboutPage({ locale }: { locale: Locale }) {
               italic face is the home page's alone (docs/04, § 4.9). */}
           {quote && (
             <figure className="lg:col-span-5" data-reveal>
-              <blockquote className="display-aside relative font-[family-name:var(--font-display)] font-normal text-ink">
-                <span aria-hidden className="absolute right-full top-0 pr-[0.06em] text-brass">
+              {/* The opening mark is set in the line, as on the home page: it
+                  used to hang in the margin, a few pixels from the edge of a
+                  phone's screen. */}
+              <blockquote className="display-aside font-[family-name:var(--font-display)] font-normal text-ink">
+                <span aria-hidden className="mr-[0.05em] text-brass">
                   “
                 </span>
                 {typeset(quote)}
@@ -67,10 +70,10 @@ export async function AboutPage({ locale }: { locale: Locale }) {
             {facts.length > 0 && (
               <div className={rest.length > 0 ? 'mt-block' : ''}>
                 <h2 className="eyebrow">{t(about.factsTitle, locale)}</h2>
-                <ol className="bar-list mt-4 border-t border-[var(--hairline-strong)]">
+                <ol className="fact-list mt-5">
                   {facts.map((fact, index) => (
-                    <li key={fact} className="flex items-baseline gap-4 py-3.5 text-[0.9375rem] text-ink-2">
-                      <span aria-hidden className="bar-no w-8 shrink-0">
+                    <li key={fact}>
+                      <span aria-hidden className="bar-no">
                         {String(index + 1).padStart(2, '0')}
                       </span>
                       {fact}
@@ -80,7 +83,7 @@ export async function AboutPage({ locale }: { locale: Locale }) {
               </div>
             )}
             {!isPlaceholder(about.signature) && (
-              <p className="mt-8 font-[family-name:var(--font-display)] text-2xl italic text-accent">{about.signature}</p>
+              <p className="mt-cta font-[family-name:var(--font-display)] text-2xl italic text-accent">{about.signature}</p>
             )}
           </div>
         </div>

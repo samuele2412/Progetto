@@ -20,7 +20,7 @@ export const dictionary = {
     faq: { it: 'Domande frequenti', en: 'FAQ' },
     /** The same page, in the header, where four short words fit on one line. */
     faqShort: { it: 'FAQ', en: 'FAQ' },
-    /** On the home, before the party pages that have no picture of their own. */
+    /** Under a party page's text, before the closest other parties. */
     otherOccasions: { it: 'Altre occasioni:', en: 'Other occasions:' },
     /** On the service page, before the party pages. */
     occasions: { it: 'Le occasioni:', en: 'Occasions:' },

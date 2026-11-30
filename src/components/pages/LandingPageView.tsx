@@ -138,11 +138,11 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
       <section className="section">
         <div className="container-page grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
           <div className="lg:col-span-7">
-            <article className="prose-cordiale max-w-2xl">{renderMarkdown(body, undefined, { headingIds: true })}</article>
+            <article className="prose-cordiale">{renderMarkdown(body, undefined, { headingIds: true })}</article>
 
             {/* The same row as the home's other occasions. */}
             {related.length > 0 && (
-              <p className="mt-block flex max-w-2xl flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
+              <p className="mt-block flex max-w-measure flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
                 <span>{copy.nav.otherOccasions}</span>
                 {related.map((link) => (
                   <Link key={link.href} href={link.href} className="tap-target link-line text-ink-2 transition-colors hover:text-ink">
@@ -157,7 +157,7 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
               facts in short, and the button. Desktop only — on a phone the
               same facts are above and the button is in the bar at the foot
               of the screen. */}
-          <aside className="hidden lg:col-span-4 lg:col-start-9 lg:block">
+          <aside className="hidden lg:col-span-5 lg:col-start-8 lg:block xl:col-span-4 xl:col-start-9">
             <div className="sticky top-28 space-y-10">
               {headings.length > 1 && (
                 <nav aria-label={copy.misc.onThisPage} className="toc">

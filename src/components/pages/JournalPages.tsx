@@ -7,7 +7,7 @@ import type { Post } from '@/db/schema';
 import { d } from '@/lib/dictionary';
 import { formatDate, t, type Locale } from '@/lib/i18n';
 import { markdownHeadings, markdownToPlainText, renderMarkdown } from '@/lib/markdown';
-import { getPosts } from '@/lib/queries';
+import { getMediaAlt, getPosts } from '@/lib/queries';
 import { journalPath, path } from '@/lib/routes';
 import { absoluteUrl, articleJsonLd, breadcrumbJsonLd } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
@@ -19,6 +19,12 @@ function readingMinutes(body: string): number {
 export async function JournalIndexPage({ locale }: { locale: Locale }) {
   const [settings, posts] = await Promise.all([getSettings(), getPosts()]);
   const copy = d(locale);
+  // A cover is described with the words written for it in the media library
+  // (not with the article's title, which the link already says): empty only
+  // until somebody writes them.
+  const coverAlts = await Promise.all(
+    posts.map((post) => (mediaExists(post.coverImagePath) ? getMediaAlt(post.coverImagePath, locale) : Promise.resolve(''))),
+  );
 
   return (
     <>
@@ -56,7 +62,7 @@ export async function JournalIndexPage({ locale }: { locale: Locale }) {
                     >
                       {hasCover && (
                         <div className="frame aspect-[16/10]">
-                          <Media src={post.coverImagePath} alt="" sizes="(max-width: 640px) 100vw, 12rem" />
+                          <Media src={post.coverImagePath} alt={coverAlts[index]} sizes="(max-width: 640px) 100vw, 12rem" />
                         </div>
                       )}
                       <div>
@@ -159,12 +165,12 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
         )}
 
         <div className="container-page grid gap-y-block pb-section pt-block lg:grid-cols-12 lg:gap-x-gutter">
-          <div className="prose-cordiale max-w-2xl lg:col-span-7">{renderMarkdown(body, undefined, { headingIds: true })}</div>
+          <div className="prose-cordiale lg:col-span-7">{renderMarkdown(body, undefined, { headingIds: true })}</div>
 
           {/* The article's parts beside it, travelling with the reading, and
               the one way on once the question is answered. Desktop only. */}
           {headings.length > 2 && (
-            <aside className="hidden lg:col-span-4 lg:col-start-9 lg:block">
+            <aside className="hidden lg:col-span-5 lg:col-start-8 lg:block xl:col-span-4 xl:col-start-9">
               <div className="sticky top-28 space-y-8">
                 <nav aria-label={copy.misc.onThisPage} className="toc">
                   <p className="eyebrow">{copy.misc.onThisPage}</p>
