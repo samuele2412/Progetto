@@ -12,7 +12,7 @@ const excluded: RouteKey[] = ['thanks', 'privacy', 'cookies'];
  * The settings groups whose copy each coded page shows. The latest save among
  * them is the page's lastmod: a real date, written when the copy changed.
  *
- * Pages fed by tables without a timestamp (cocktails, questions, gallery) get
+ * Pages fed by tables without a timestamp (cocktails, questions) get
  * no lastmod at all. The previous fallback — the moment the server process
  * started — moved on every container restart while nothing on the page had
  * changed, which is how a crawler learns to ignore the field for the whole site.

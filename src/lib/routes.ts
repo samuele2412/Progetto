@@ -9,7 +9,6 @@ export const routeSlugs = {
   home: { it: '', en: '' },
   packages: { it: 'pacchetti', en: 'packages' },
   cocktails: { it: 'cocktail', en: 'cocktails' },
-  gallery: { it: 'galleria', en: 'gallery' },
   about: { it: 'chi-siamo', en: 'about' },
   partners: { it: 'collaboriamo', en: 'partners' },
   faq: { it: 'domande-frequenti', en: 'faq' },

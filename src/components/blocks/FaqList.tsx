@@ -28,21 +28,22 @@ export function FaqList({
   return (
     <div className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline-strong)]">
       {faqs.map((faq) => (
-        <details key={faq.id} className="faq-item group py-5">
+        <details key={faq.id} className="faq-item group">
+          {/* The question in the list-item title, the same as the steps and
+              the points of the service; the toggle in the circle every round
+              control on the site shares. */}
           <summary className="flex min-h-11 cursor-pointer list-none items-start justify-between gap-6 text-left">
-            <Heading className="font-[family-name:var(--font-display)] text-[1.4rem] leading-snug text-ink transition-colors group-hover:text-accent-strong md:text-[1.6rem]">
-              {t(faq.question, locale)}
-            </Heading>
+            <Heading className="title-item transition-colors group-hover:text-accent-strong">{t(faq.question, locale)}</Heading>
             <span
               aria-hidden
-              className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[var(--hairline-strong)] transition-transform duration-300 group-open:rotate-45"
+              className="faq-toggle flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--hairline-strong)] transition-[transform,background-color,border-color] duration-300 group-open:rotate-45"
             >
               <svg viewBox="0 0 14 14" className="h-3.5 w-3.5 text-accent" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
                 <path d="M7 2v10M2 7h10" strokeLinecap="round" />
               </svg>
             </span>
           </summary>
-          <div className="mt-3 max-w-3xl whitespace-pre-line leading-relaxed text-ink-2">
+          <div className="mt-3 max-w-2xl whitespace-pre-line pr-14 text-[0.98rem] leading-[1.7] text-ink-2">
             {t(faq.answer, locale)}
           </div>
         </details>

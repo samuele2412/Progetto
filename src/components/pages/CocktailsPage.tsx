@@ -76,7 +76,7 @@ export async function CocktailsPage({ locale }: { locale: Locale }) {
                         {cocktail.name}
                       </h3>
                       <span aria-hidden className="bar-leader" />
-                      <p className="text-sm text-accent max-sm:pl-[3.1rem]">{t(cocktail.ingredients, locale)}</p>
+                      <p className="bar-ingr text-sm text-accent">{t(cocktail.ingredients, locale)}</p>
                     </div>
                     <p className="max-w-2xl pb-4 pl-[3.1rem] text-[0.95rem] leading-relaxed text-ink-2">
                       {t(cocktail.description, locale)}

@@ -146,10 +146,31 @@
   --font-display: 'Cormorant Garamond', 'Cormorant Garamond Fallback', ui-serif, Georgia, 'Times New Roman', serif;
   --font-sans: 'DM Sans', 'DM Sans Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  /* Nearly square: photographs and panels read as printed, not as app cards. */
-  --radius-sm: 0.1875rem;  /* fields, chips */
-  --radius-card: 0.125rem; /* images, cards */
-  --radius-panel: 0.25rem; /* large panels */
+  /* Two shapes and no third: what is touched is round (buttons, pills, the
+     small circular controls), what holds things is nearly square — 2px for a
+     photograph, 4px for a field or a panel, so they read as printed matter,
+     not as app cards. */
+  --radius-sm: 0.25rem;    /* fields, choices in the form */
+  --radius-card: 0.125rem; /* photographs */
+  --radius-panel: 0.25rem; /* panels: the quick start, the side boxes */
+
+  /* Vertical rhythm — one scale for every page (docs/04, § 4.6), fluid from a
+     390px phone to a 1440px laptop and named by what the gap is for, so the
+     markup says `mt-title` or `py-section`, never a number picked by eye.
+       section  64 → 112  above and below the content of a section
+       band     40 →  64  a tight join: a band, the footer after the closing
+       eyebrow  16 →  22  chapter mark → heading
+       title    20 →  28  heading → its first paragraph
+       block    40 →  64  a section's heading group → what it introduces
+       cta      28 →  40  content → the link or button that closes it
+       gutter   40 →  72  between columns */
+  --spacing-section: clamp(4rem, 2.75rem + 4.4vw, 7rem);
+  --spacing-band: clamp(2.5rem, 1.9rem + 2.2vw, 4rem);
+  --spacing-eyebrow: clamp(1rem, 0.85rem + 0.5vw, 1.375rem);
+  --spacing-title: clamp(1.25rem, 1rem + 0.8vw, 1.75rem);
+  --spacing-block: clamp(2.5rem, 1.9rem + 2vw, 4rem);
+  --spacing-cta: clamp(1.75rem, 1.5rem + 0.9vw, 2.5rem);
+  --spacing-gutter: clamp(2.5rem, 1.75rem + 2.6vw, 4.5rem);
 
   --shadow-lift: 0 24px 48px -28px rgb(21 20 17 / 0.35);
   --shadow-soft: 0 1px 2px rgb(21 20 17 / 0.04), 0 12px 32px -20px rgb(21 20 17 / 0.25);
@@ -392,11 +413,14 @@
 
   /*
    * Section rhythm: the one value that most decides whether a page feels
-   * considered. Generous from a tablet up, as in print; on a phone it stays
-   * near 4.5rem so a page of seven sections does not become seven gaps.
+   * considered. 112px on a laptop (it was 144, and two sections in a row
+   * left 290px of nothing between their contents), 64px on a phone. Every
+   * section uses it above and below, so the distance between two contents is
+   * the same all the way down; a colour change between them splits it in two
+   * equal halves.
    */
   .section {
-    padding-block: clamp(4.5rem, 10vw, 9rem);
+    padding-block: var(--spacing-section);
   }
 
   /* Sections well below the first screen are laid out and painted only as
@@ -409,8 +433,7 @@
   }
 
   /* The gap between a section's heading and the content under it. */
-  .section-body { margin-top: 2.5rem; }
-  @media (min-width: 768px) { .section-body { margin-top: 4rem; } }
+  .section-body { margin-top: var(--spacing-block); }
 
   /* --- Type ------------------------------------------------------------- */
   /* The one place capitals are used: a short label over a section, once per
@@ -464,13 +487,38 @@
     line-height: 0.93;
     letter-spacing: -0.02em;
   }
-  .display-1 { font-size: clamp(2.9rem, 1.6rem + 4.6vw, 5.6rem); line-height: 0.98; letter-spacing: -0.018em; }
-  .display-2 { font-size: clamp(2.35rem, 1.55rem + 3vw, 4.25rem); line-height: 1.02; letter-spacing: -0.014em; }
-  .display-3 { font-size: clamp(1.6rem, 1.35rem + 0.9vw, 2.15rem); line-height: 1.1; letter-spacing: -0.008em; }
-  /* A section heading that sits beside its content rather than above it (the
-     quote of «La carta», the questions): a column is narrower than the page,
-     so a step below display-2 keeps it to two or three lines. */
-  .display-aside { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.4rem); line-height: 1.08; letter-spacing: -0.01em; }
+  /* Four steps and a fifth for quotes, each with one job. On a laptop: the
+     opening 122px, a page title or the closing 80, a section title 60, a
+     card or a column 31, an item in a list 26 — a ratio near 1.3 from one
+     to the next. Every section title on every page is display-2: there used
+     to be three sizes for the same role on the home page alone. */
+  .display-1 { font-size: clamp(2.75rem, 1.5rem + 4.2vw, 5rem); line-height: 0.98; letter-spacing: -0.018em; }
+  .display-2 { font-size: clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem); line-height: 1.04; letter-spacing: -0.014em; }
+  .display-3 { font-size: clamp(1.5rem, 1.3rem + 0.7vw, 2rem); line-height: 1.12; letter-spacing: -0.008em; }
+  /* His own sentence, set as a quote (italic on the home, «La carta»; roman
+     on «Chi sono»): a column is narrower than the page, so a step below
+     display-2 keeps it to three or four lines. */
+  .display-aside { font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem); line-height: 1.1; letter-spacing: -0.01em; }
+
+  /* The title of an item in a numbered list (the three points of the
+     service, the three steps of a request, the questions) and its number:
+     the same pair wherever a list of things is read in order. */
+  .title-item {
+    font-family: var(--font-display);
+    font-size: clamp(1.375rem, 1.25rem + 0.45vw, 1.625rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.005em;
+    color: var(--color-ink);
+  }
+  .num-item {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 1.3rem + 0.6vw, 1.875rem);
+    line-height: 1;
+    color: var(--color-accent);
+    font-variant-numeric: lining-nums;
+    font-feature-settings: 'lnum';
+  }
 
   .lede {
     font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
@@ -871,7 +919,15 @@
      it. On a phone the height is capped and the copy decides the rest. */
   .hero { min-height: min(92svh, 46rem); }
   @media (min-width: 768px) {
-    .hero { min-height: min(100svh, 60rem); }
+    /* The whole first screen up to 1088px: at 60rem a 1080p display showed
+       the next section's chapter mark cut in half under the photograph. */
+    .hero { min-height: min(100svh, 68rem); }
+  }
+  /* On a short laptop (1280×720, 1366×768) the headline gives way to the
+     height of the window, so the line of facts still closes the first screen;
+     from 900px of height up it is the width that decides, as before. */
+  @media (min-width: 1024px) {
+    .hero .display-hero { font-size: min(clamp(2.5rem, 1.15rem + 6.9vw, 7.6rem), 13svh); }
   }
 
   /* Tuned on the real photograph. Darkest where the copy is (the bottom on a
@@ -1006,10 +1062,17 @@
      Drinks set as on a printed bar card: the name, a dotted leader, the
      ingredients. On a phone the ingredients go under the name and the dots
      step aside. */
+  /* By the width of the list, not of the window (a container query): the
+     same list is a full-width column on a tablet and a narrow one beside the
+     photographs at 1024px, where name, dots and ingredients on one line broke
+     «Espresso Martini» and its number over two. */
+  .bar-list { container-type: inline-size; }
   .bar-list > li { border-bottom: 1px solid var(--hairline); }
   .bar-row { display: grid; gap: 0.25rem; padding-block: 1rem; }
   .bar-row .bar-leader { display: none; }
-  @media (min-width: 640px) {
+  .bar-row .bar-ingr { padding-left: 3.1rem; }
+  @container (min-width: 30rem) {
+    .bar-row .bar-ingr { padding-left: 0; }
     .bar-row {
       grid-template-columns: auto 1fr auto;
       align-items: baseline;
@@ -1033,6 +1096,7 @@
     font-family: var(--font-display);
     font-size: 0.95rem;
     letter-spacing: 0.02em;
+    white-space: nowrap;
     color: var(--color-accent);
     font-feature-settings: 'lnum';
   }
@@ -1103,26 +1167,93 @@
      phone they sit on the band itself under a rule, with the whole width for
      the fields and the button; from 640px up, in a panel a shade lighter
      than the band. */
-  .quick-start {
-    border-top: 1px solid var(--hairline-strong);
-    padding-top: 1.75rem;
+  /* On a phone the steps above already end on a rule: no second one. The
+     fields go two by two when the form itself is wide enough (a container
+     query): at 1024px the panel is a narrow column, and two dates side by
+     side were cut to «mm/dd/yy». */
+  .quick-start { container-type: inline-size; }
+  .qs-grid { display: grid; gap: 1.25rem 1rem; }
+  @container (min-width: 22rem) {
+    .qs-grid { grid-template-columns: 1fr 1fr; }
   }
   @media (min-width: 640px) {
     .quick-start {
       border: 1px solid var(--hairline-strong);
-      border-radius: var(--radius-card);
+      border-radius: var(--radius-panel);
       background: var(--color-paper-2);
-      padding: 2rem;
+      padding: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
     }
     .quick-start .field { background: var(--color-paper); }
   }
+
+  /* A box beside or inside a page: the quick start, «In breve» beside a party
+     page, the professional's note on Collaboriamo. One surface, one edge, one
+     radius, one padding, wherever it appears. */
+  .panel {
+    background: var(--color-paper-2);
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--radius-panel);
+    padding: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+  }
+
+  /* A numbered list read in order: the number in its own column, a title, a
+     line of text, a rule between items. The three points of the service and
+     the three steps of a request are the same list. */
+  .item-list { border-top: 1px solid var(--hairline-strong); }
+  .item-list > li {
+    display: grid;
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding-block: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+    border-bottom: 1px solid var(--hairline);
+  }
+  @media (min-width: 768px) {
+    .item-list > li { grid-template-columns: 3.75rem minmax(0, 1fr); }
+  }
+  .item-list .num-item { padding-top: 0.12em; }
+  .item-list .item-body {
+    margin-top: 0.4rem;
+    max-width: 34rem;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--color-ink-2);
+  }
+
+  /* A circle with an arrow: the way into a card. It fills with the ink
+     colour when the card is pointed at or focused — the same circle as the
+     question toggles and the theme switch, so every round control on the
+     site is one family. */
+  .arrow-circle {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    color: var(--color-ink);
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+  }
+  .arrow-circle svg { transition: transform 0.4s var(--ease-out-soft); }
+  .occasion:hover .arrow-circle,
+  .occasion:focus-visible .arrow-circle {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .occasion:hover .arrow-circle svg { transform: translateX(2px); }
   .quick-start fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 
   /* --- Questions -------------------------------------------------------- */
   /* Native <details>: the answer opens with a short ease where the browser
      can animate to `auto` (interpolate-size), and simply opens elsewhere. The
      answer is in the page either way, for search and find-in-page. */
-  .faq-item { interpolate-size: allow-keywords; }
+  .faq-item {
+    interpolate-size: allow-keywords;
+    padding-block: clamp(1.125rem, 1rem + 0.45vw, 1.5rem);
+  }
+  .faq-item[open] .faq-toggle { border-color: var(--color-ink); }
   .faq-item::details-content {
     block-size: 0;
     overflow: clip;

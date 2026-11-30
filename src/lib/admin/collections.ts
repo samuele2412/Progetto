@@ -215,7 +215,8 @@ export const collections: Record<string, CollectionDef> = {
     key: 'galleria',
     slug: 'galleria',
     title: 'Galleria',
-    description: 'Poche foto buone valgono più di quaranta mediocri.',
+    description:
+      'Le foto che la sezione «Galleria» del Page Builder mostra quando è impostata su «Tutte quelle della Galleria». Il sito non ha più una pagina Galleria: queste foto compaiono solo dove aggiungi quella sezione.',
     table: galleryItems,
     titleField: 'imagePath',
     orderBy: 'position',
