@@ -39,7 +39,7 @@ export type HeaderProps = {
   links: NavLink[];
   /** The party pages, as chips in the phone menu. */
   occasionLinks: NavLink[];
-  /** Gallery, partners, journal: small links at the foot of the phone menu. */
+  /** Partners, journal, pages from the panel: small links at the foot of the phone menu. */
   moreLinks: NavLink[];
   ctaLabel: string;
   /** The menu's own button has room for the full label. */
@@ -186,22 +186,28 @@ export function Header(props: HeaderProps) {
 
       <div
         className={cn(
-          'container-page relative z-10 flex items-center justify-between gap-4 transition-[height] duration-300 md:h-20',
-          solid ? 'h-14' : 'h-16',
+          // Three columns from a laptop up, the outer two sharing what is left
+          // equally, so the four links sit on the page's centre from 1280px;
+          // at 1024 the buttons' column takes the room it needs and the links
+          // move a little left rather than the button breaking in two lines.
+          // On a phone, the wordmark and the buttons only.
+          'container-page relative z-10 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 transition-[height] duration-300 lg:grid-cols-[1fr_auto_1fr] lg:gap-6 xl:gap-8',
+          // 80px at the top of a page, 64 once reading (56 and 64 on a phone).
+          solid ? 'h-14 md:h-16' : 'h-16 md:h-20',
         )}
       >
         {/* The wordmark alone. The descriptor used to sit under it, and every
             page then said "Bartender per feste private · Roma" twice in the
             first screen: the page's own eyebrow (or the home headline) says it
             once, where it is read. */}
-        <Link href={props.homeHref} className="group flex min-h-11 items-center" aria-label={props.brandName}>
+        <Link href={props.homeHref} className="group flex min-h-11 items-center justify-self-start" aria-label={props.brandName}>
           <span className="font-[family-name:var(--font-display)] text-[1.75rem] font-medium leading-none tracking-[-0.01em] text-ink transition-colors duration-300 group-hover:text-accent-strong md:text-[2rem]">
             {props.brandName}
           </span>
         </Link>
 
         {/* Desktop navigation */}
-        <nav aria-label="Primary" className="hidden items-center gap-8 lg:flex">
+        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex xl:gap-8">
           {props.links.map((link) => (
             <Link
               key={link.href}
@@ -214,7 +220,7 @@ export function Header(props: HeaderProps) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center justify-self-end gap-2 sm:gap-3">
           <LanguageSwitcher locale={props.locale} slugPairs={props.slugPairs} className="hidden sm:flex" />
           <ThemeToggle
             initialTheme={props.theme}
@@ -228,7 +234,7 @@ export function Header(props: HeaderProps) {
           <Link
             href={props.ctaHref}
             className={cn(
-              'btn hidden !min-h-11 !px-5 !py-2.5 text-sm lg:inline-flex',
+              'btn hidden !min-h-11 whitespace-nowrap !px-5 !py-2.5 text-sm lg:inline-flex',
               overImage ? 'btn-ghost' : 'btn-primary',
             )}
             data-track="quote"

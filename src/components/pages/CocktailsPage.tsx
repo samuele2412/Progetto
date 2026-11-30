@@ -33,7 +33,7 @@ export async function CocktailsPage({ locale }: { locale: Locale }) {
         intro={t(settings.home.cocktailsIntro, locale)}
       >
         {grouped.length > 1 && (
-          <nav aria-label={copy.nav.cocktails} className="mt-8 flex flex-wrap gap-2">
+          <nav aria-label={copy.nav.cocktails} className="mt-cta flex flex-wrap gap-2">
             {grouped.map((group) => (
               <a
                 key={group.category}
@@ -51,9 +51,9 @@ export async function CocktailsPage({ locale }: { locale: Locale }) {
           on the left, the drinks as on a printed bar list on the right —
           number, name, a dotted leader, the ingredients, then one line. */}
       <section className="section">
-        <div className="container-page grid gap-16 md:gap-24">
+        <div className="container-page grid gap-y-section">
           {grouped.map((group, groupIndex) => (
-            <div key={group.category} id={group.category} className="grid scroll-mt-28 gap-6 lg:grid-cols-12 lg:gap-12">
+            <div key={group.category} id={group.category} className="grid scroll-mt-28 gap-y-title lg:grid-cols-12 lg:gap-x-gutter">
               <div className="lg:col-span-3">
                 <div className="lg:sticky lg:top-28">
                   <p aria-hidden className="bar-no text-[1.1rem]">
@@ -76,7 +76,7 @@ export async function CocktailsPage({ locale }: { locale: Locale }) {
                         {cocktail.name}
                       </h3>
                       <span aria-hidden className="bar-leader" />
-                      <p className="text-sm text-accent max-sm:pl-[3.1rem]">{t(cocktail.ingredients, locale)}</p>
+                      <p className="bar-ingr text-sm text-accent">{t(cocktail.ingredients, locale)}</p>
                     </div>
                     <p className="max-w-2xl pb-4 pl-[3.1rem] text-[0.95rem] leading-relaxed text-ink-2">
                       {t(cocktail.description, locale)}

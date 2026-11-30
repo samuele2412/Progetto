@@ -91,7 +91,6 @@ export async function SiteShell({
         ]}
         occasionLinks={eventLinks}
         moreLinks={[
-          { label: copy.nav.gallery, href: path('gallery', locale) },
           { label: copy.nav.partners, href: path('partners', locale) },
           { label: copy.nav.journal, href: path('journal', locale) },
           ...panelLinks,
@@ -150,7 +149,6 @@ export async function SiteShell({
             links: [
               { label: copy.nav.packages, href: path('packages', locale) },
               { label: copy.nav.cocktails, href: path('cocktails', locale) },
-              { label: copy.nav.gallery, href: path('gallery', locale) },
               { label: copy.nav.about, href: path('about', locale) },
               { label: copy.nav.faq, href: path('faq', locale) },
               { label: copy.nav.partners, href: path('partners', locale) },

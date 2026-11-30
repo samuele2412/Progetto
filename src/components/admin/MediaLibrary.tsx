@@ -143,7 +143,7 @@ export function MediaLibrary({ assets, maxMb }: { assets: Asset[]; maxMb: number
           <p className="mx-auto mt-1 max-w-md text-sm text-stone-500">
             {query
               ? 'Prova con un’altra parola, o con una parte del nome del file.'
-              : 'Carica le prime foto: serviranno per gli hero, la galleria e le schede dei cocktail.'}
+              : 'Carica le prime foto: serviranno per le aperture, le sezioni e le schede dei cocktail.'}
           </p>
         </div>
       ) : (

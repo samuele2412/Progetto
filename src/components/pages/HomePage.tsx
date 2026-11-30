@@ -72,6 +72,15 @@ function MoreLink({ href, children, className }: { href: string; children: React
   );
 }
 
+/** The arrow inside a card's circle: drawn, so it sits on the circle's centre. */
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <path d="M2.5 8h11M9 3.5 13.5 8 9 12.5" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 /**
  * The home page, one argument from top to bottom, each part answering the
  * question the one before it raises:
@@ -85,9 +94,12 @@ function MoreLink({ href, children, className }: { href: string; children: React
  *   —        the first questions of the request itself           (FinalCta)
  *
  * Every other path leads to the same place: the request form. The service
- * page, the six party pages, the drinks list and the gallery are a link away
- * for whoever wants more, and not repeated here. Light and dark bands
- * alternate in either theme (.tone-night). Every photograph is a setting
+ * page, the party pages and the drinks list are a link away for whoever wants
+ * more, and not repeated here. The bands alternate in either theme: night
+ * (.tone-night), the page, paper (.tone-day). Every section is spaced with the
+ * same scale (globals.css, "Vertical rhythm"): 112px above and below on a
+ * laptop, 64px on a phone, and the same gaps inside — chapter mark to
+ * heading, heading to text, text to content, content to link. Every photograph is a setting
  * (Home · Fotografie, or the hero and portrait), so the temporary stock
  * pictures are replaced from the panel, not here. See docs/04-design-system.md
  * and docs/13-brand-voice.md.
@@ -207,7 +219,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
           className="hero-in absolute bottom-[clamp(7rem,12vh,9rem)] right-[max(4rem,env(safe-area-inset-right))] hidden w-[10.5rem] text-cream/90 xl:grid"
         />
 
-        <div className="hero-content container-page w-full pt-[max(9rem,30svh)] lg:pt-36">
+        <div className="hero-content container-page w-full pt-[max(9rem,30svh)] lg:pt-28">
           <div className="max-w-[62rem]">
             {/* The kicker sits inside the h1 on purpose: what he does and where
                 is read as part of the heading, with the promise. */}
@@ -240,12 +252,12 @@ export async function HomePage({ locale }: { locale: Locale }) {
                 ))}
               </span>
             </h1>
-            <p className="lede hero-lede hero-in mt-5 max-w-[34rem] md:mt-9" style={{ '--d': '0.6s' } as CSSProperties}>
+            <p className="lede hero-lede hero-in mt-5 max-w-[34rem] md:mt-8" style={{ '--d': '0.6s' } as CSSProperties}>
               {typeset(t(settings.hero.subtitle, locale))}
             </p>
 
             <div
-              className="hero-actions hero-in mt-7 flex flex-wrap items-center gap-x-8 gap-y-5 md:mt-11"
+              className="hero-actions hero-in mt-7 flex flex-wrap items-center gap-x-8 gap-y-5 md:mt-10"
               style={{ '--d': '0.7s' } as CSSProperties}
               data-cta-zone
             >
@@ -272,7 +284,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               the picture before anything else is read. */}
           {heroFacts.length > 0 && (
             <ul
-              className="hero-foot hero-in mt-12 flex flex-col gap-x-10 gap-y-2.5 border-t border-[var(--hairline)] py-5 sm:flex-row sm:flex-wrap md:mt-14"
+              className="hero-foot hero-in mt-12 flex flex-col gap-x-10 gap-y-2.5 border-t border-[var(--hairline)] py-5 sm:flex-row sm:flex-wrap md:mt-12"
               style={{ '--d': '0.85s' } as CSSProperties}
             >
               {heroFacts.map((fact) => (
@@ -287,35 +299,37 @@ export async function HomePage({ locale }: { locale: Locale }) {
       </section>
 
       {/* ================= I. IL SERVIZIO ================= */}
-      {/* Why a private bartender, in one sentence and three points, beside
-          two pictures of the work. On a phone the pictures come between the
-          sentence and the points (grid placement, not source order). */}
+      {/* Why a private bartender: a sentence, three points, two pictures of
+          the work. Three arrangements of the same three blocks, by grid
+          placement rather than source order:
+            phone    heading · picture · points
+            tablet   heading over a row of picture + points
+            laptop   heading and points on the left, the pictures on the
+                     right from the chapter mark down. */}
       <section id="servizio" className="section">
-        <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-x-16 lg:gap-y-0">
-          <div className="lg:col-span-6 lg:row-start-1" data-reveal>
+        <div className="container-page grid gap-y-block md:grid-cols-12 md:gap-x-10 lg:gap-x-gutter">
+          <div className="md:col-span-12 lg:col-span-7 lg:row-start-1" data-reveal>
             <SectionMark numeral="I">{t(settings.service.homeEyebrow, locale)}</SectionMark>
-            <h2 className="display-2 mt-6">
+            <h2 className="display-2 mt-eyebrow">
               <Sentences text={t(settings.service.homeTitle, locale)} />
             </h2>
-            <p className="lede mt-7 max-w-xl">{typeset(t(settings.service.homeBody, locale))}</p>
+            <p className="lede mt-title max-w-xl">{typeset(t(settings.service.homeBody, locale))}</p>
           </div>
 
-          <div className="lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-center">
-            {/* The large picture and a smaller one laid over its corner, as two
-                photographs on a table: the work, then the tools. Only beside
-                the text: in one column (phone, tablet) the pair stood taller
-                than a screen, so there the large one is enough, landscape. */}
-            <div className="relative lg:pb-20">
-              <div className="frame aspect-[4/3] lg:ml-auto lg:aspect-[4/5] lg:w-[88%]" data-reveal="image">
+          <div className="md:col-span-5 md:row-start-2 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1 lg:self-start">
+            {/* The large picture, and from a laptop a smaller one laid over its
+                corner, as two prints on a table: the work, then the tools. */}
+            <div className="relative lg:pb-16">
+              <div className="frame aspect-[4/3] md:aspect-[4/5] lg:ml-auto lg:aspect-[3/4] lg:w-[88%]" data-reveal="image">
                 <Media
                   src={photos.service1}
                   alt={t(photos.service1Alt, locale)}
-                  sizes="(min-width: 1024px) 36vw, 100vw"
+                  sizes="(min-width: 1024px) 34vw, (min-width: 768px) 40vw, 100vw"
                   placeholderLabel={locale === 'en' ? 'Photo' : 'Foto'}
                 />
               </div>
               <div
-                className="frame stacked-photo absolute bottom-0 -left-6 hidden aspect-[4/3] w-[48%] lg:block"
+                className="frame stacked-photo absolute bottom-0 left-0 hidden aspect-[4/3] w-[46%] lg:block"
                 data-reveal="image"
                 style={delay(0.2)}
               >
@@ -329,24 +343,21 @@ export async function HomePage({ locale }: { locale: Locale }) {
             </div>
           </div>
 
-          <div className="lg:col-span-6 lg:row-start-2 lg:pt-14" data-reveal style={delay(0.1)}>
-            <ol className="border-t border-[var(--hairline-strong)]">
+          <div className="md:col-span-7 md:row-start-2 lg:col-span-7 lg:col-start-1 lg:row-start-2" data-reveal style={delay(0.1)}>
+            <ol className="item-list">
               {serviceItems.map((item, index) => (
-                <li
-                  key={`${index}-${item.title}`}
-                  className="grid grid-cols-[2.75rem_1fr] gap-x-4 border-b border-[var(--hairline)] py-6 md:grid-cols-[3.5rem_1fr]"
-                >
-                  <span aria-hidden className="numeral pt-0.5 text-[1.9rem] leading-none md:text-[2.3rem]">
+                <li key={`${index}-${item.title}`}>
+                  <span aria-hidden className="num-item">
                     {String(index + 1).padStart(2, '0')}
                   </span>
                   <div>
-                    <h3 className="display-3">{typeset(item.title)}</h3>
-                    <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-ink-2">{typeset(item.body)}</p>
+                    <h3 className="title-item">{typeset(item.title)}</h3>
+                    <p className="item-body">{typeset(item.body)}</p>
                   </div>
                 </li>
               ))}
             </ol>
-            <MoreLink href={path('packages', locale)} className="mt-8">
+            <MoreLink href={path('packages', locale)} className="mt-cta">
               {t(settings.service.homeLinkLabel, locale)}
             </MoreLink>
           </div>
@@ -354,41 +365,68 @@ export async function HomePage({ locale }: { locale: Locale }) {
       </section>
 
       {/* ================= II. LE OCCASIONI ================= */}
-      {/* Three kinds of party, three pictures, three pages. Each card is one
-          link — picture, title and line — so the whole of it can be tapped. */}
-      {/* A band of paper in either theme (.tone-day): by night it is the one
-          light spread between the dark cover and the dark bands below. */}
-      <section className="tone-day section overflow-hidden bg-paper-2 !pt-8 md:!pt-12">
-        <Ribbon words={ribbonWords} className="mb-14 border-y border-[var(--hairline)] py-5 md:mb-20 md:py-7" />
-        <div className="container-page">
-          <div className="max-w-3xl" data-reveal>
+      {/* A band of paper in either theme (.tone-day): by night it is the light
+          spread between the dark bands. The ribbon opens it; then the heading
+          with the other parties beside it, and three cards on one line —
+          aligned, not staggered, so the three titles read as one row. Each
+          card is one link: picture, title, line, the circle that fills. */}
+      <section className="tone-day overflow-hidden bg-paper-2 pb-section pt-band">
+        <Ribbon words={ribbonWords} className="border-y border-[var(--hairline)] py-5 md:py-7" />
+
+        <div className="container-page mt-block grid gap-y-block md:grid-cols-[minmax(0,1fr)_auto] md:items-end md:gap-x-10">
+          <div className="md:col-start-1 md:row-start-1" data-reveal>
             <SectionMark numeral="II">{t(settings.home.occasionsEyebrow, locale)}</SectionMark>
-            <h2 className="display-2 mt-6">{typeset(t(settings.home.occasionsTitle, locale))}</h2>
+            <h2 className="display-2 mt-eyebrow">{typeset(t(settings.home.occasionsTitle, locale))}</h2>
           </div>
 
+          {/* The party pages without a card. Beside the heading from a tablet
+              up, where the row had nothing on its right; after the cards on a
+              phone (CSS order: the reading order stays the source order). */}
+          {otherOccasions.length > 0 && (
+            <nav
+              aria-label={copy.nav.otherOccasions.replace(/:$/, '')}
+              className="order-last md:order-none md:col-start-2 md:row-start-1 md:justify-self-end md:pb-1.5"
+              data-reveal
+            >
+              <p className="text-sm text-ink-3">{copy.nav.otherOccasions}</p>
+              <ul className="mt-3 flex flex-wrap gap-2 md:justify-end">
+                {otherOccasions.map((link) => (
+                  <li key={link.href}>
+                    <Link href={link.href} className="menu-chip">
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          )}
+
           {/* Three columns from a laptop up; on a tablet, three rows with the
-              picture beside the words (three narrow columns broke every
-              title over three lines); on a phone, picture over words. */}
-          <ul className="mt-12 grid gap-12 md:mt-16 md:gap-10 lg:grid-cols-3">
+              picture beside the words (three narrow columns broke every title
+              over three lines); on a phone, picture over words. From a laptop
+              each card is three rows of one shared grid (subgrid): picture,
+              title, line — so a title on two lines pushes the other two lines
+              down with it, and the three texts start on the same line. */}
+          <ul className="grid gap-y-10 md:col-span-2 md:row-start-2 md:gap-y-8 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-0">
             {occasions.map((item, index) => {
               const body = (
-                <div className="md:max-lg:grid md:max-lg:grid-cols-[2fr_3fr] md:max-lg:items-center md:max-lg:gap-10">
-                  <div className="frame aspect-[4/3] lg:aspect-[4/5]" data-reveal="image" style={delay(index * 0.12)}>
+                <div className="md:max-lg:grid md:max-lg:grid-cols-[2fr_3fr] md:max-lg:items-center md:max-lg:gap-10 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
+                  <div className="frame aspect-[4/3] lg:aspect-[4/5]" data-reveal="image" style={delay(index * 0.1)}>
                     <Media
                       src={item.photo?.src ?? ''}
                       alt={item.photo?.alt ?? ''}
-                      sizes="(min-width: 1024px) 30vw, (min-width: 768px) 40vw, 100vw"
+                      sizes="(min-width: 1024px) 30vw, (min-width: 768px) 38vw, 100vw"
                       placeholderLabel={locale === 'en' ? 'Photo' : 'Foto'}
                     />
                   </div>
-                  <div data-reveal style={delay(0.12 + index * 0.12)}>
-                    {/* The arrow beside the heading, not in it: the heading's
+                  <div className="mt-5 md:max-lg:mt-0 lg:row-span-2 lg:grid lg:grid-rows-subgrid" data-reveal style={delay(0.1 + index * 0.1)}>
+                    {/* The circle beside the heading, not in it: the heading's
                         text is the occasion's name alone. */}
-                    <div className="mt-6 flex items-baseline justify-between gap-4 md:max-lg:mt-0">
+                    <div className="flex items-start justify-between gap-5">
                       <h3 className="display-3">{typeset(item.title)}</h3>
                       {item.href && (
-                        <span aria-hidden className="arrow shrink-0 text-base text-accent">
-                          →
+                        <span aria-hidden className="arrow-circle mt-0.5">
+                          <ArrowIcon />
                         </span>
                       )}
                     </div>
@@ -397,9 +435,9 @@ export async function HomePage({ locale }: { locale: Locale }) {
                 </div>
               );
               return (
-                <li key={`${index}-${item.title}`} className={cn(index === 1 && 'lg:mt-16')}>
+                <li key={`${index}-${item.title}`} className="lg:row-span-3 lg:grid lg:grid-rows-subgrid">
                   {item.href ? (
-                    <Link href={item.href} className="occasion group block">
+                    <Link href={item.href} className="occasion group block lg:row-span-3 lg:grid lg:grid-rows-subgrid">
                       {body}
                     </Link>
                   ) : (
@@ -409,35 +447,25 @@ export async function HomePage({ locale }: { locale: Locale }) {
               );
             })}
           </ul>
-
-          {otherOccasions.length > 0 && (
-            <p className="mt-14 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3 md:mt-20" data-reveal>
-              <span>{copy.nav.otherOccasions}</span>
-              {otherOccasions.map((link) => (
-                <Link key={link.href} href={link.href} className="tap-target link-line text-ink-2 transition-colors hover:text-ink">
-                  {link.label}
-                </Link>
-              ))}
-            </p>
-          )}
         </div>
       </section>
 
       {/* ================= III. LA CARTA ================= */}
-      {/* The drinks: his own sentence about how he chooses them, three names
-          from the list and three pictures of the light they are made in. A
-          taste, not the catalogue: the list and the gallery are a link away. */}
+      {/* The drinks. His own sentence about how he chooses them runs across
+          the band, set as what it is: something he says. Under it, the way he
+          works and three names from the list on the left, three pictures of
+          the light they are made in on the right — a tall print beside two
+          stacked ones, in their own proportions (4:5, 3:2, 1:1), with columns
+          in the ratio that makes both sides end on the same line. */}
       <section className="section render-lazy tone-night grain bg-paper">
-        <div className="container-page grid gap-14 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5" data-reveal>
+        <div className="container-page">
+          <div data-reveal>
             <SectionMark numeral="III">{t(settings.home.cocktailsTitle, locale)}</SectionMark>
-            {/* His own sentence, set as what it is: something he says. The
-                quotation marks are drawn in the gold and hidden from screen
+            {/* The quotation marks are drawn in the gold and hidden from screen
                 readers, so the heading is read as the sentence alone. The
                 opening one hangs in the margin, as a compositor would set it:
-                the words, not the mark, line up with the label and the text
-                below. */}
-            <h2 className="display-aside relative mt-8 font-normal italic">
+                the words, not the mark, line up with the label above. */}
+            <h2 className="display-2 relative mt-eyebrow max-w-[19em] font-normal italic">
               <span aria-hidden className="absolute right-full top-0 pr-[0.06em] text-brass">
                 “
               </span>
@@ -446,46 +474,43 @@ export async function HomePage({ locale }: { locale: Locale }) {
                 ”
               </span>
             </h2>
-            <p className="copy mt-7 max-w-xl">{typeset(t(settings.method.body, locale))}</p>
-
-            {featured.length > 0 && (
-              <ul className="bar-list mt-10 border-t border-[var(--hairline-strong)]" aria-label={t(settings.home.cocktailsTitle, locale)}>
-                {featured.map((cocktail, index) => (
-                  <li key={cocktail.id} className="bar-row">
-                    <h3 className="flex items-baseline gap-3 text-[1.6rem] leading-tight">
-                      <span aria-hidden className="bar-no">
-                        N° {String(index + 1).padStart(2, '0')}
-                      </span>
-                      {cocktail.name}
-                    </h3>
-                    <span aria-hidden className="bar-leader" />
-                    <p className="text-sm text-ink-3 max-sm:pl-[3.1rem]">{t(cocktail.ingredients, locale)}</p>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="mt-8 flex flex-wrap gap-x-10 gap-y-4">
-              <MoreLink href={path('cocktails', locale)}>{t(settings.method.linkLabel, locale)}</MoreLink>
-              <MoreLink href={path('gallery', locale)}>{copy.cta.seeGallery}</MoreLink>
-            </div>
           </div>
 
-          {/* One tall picture against two small ones, the small pair set
-              lower so the edges do not line up like a grid. */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-6 lg:col-start-7 lg:grid-cols-[1.25fr_1fr] lg:gap-5">
-            <div className="col-span-2 lg:col-span-1 lg:row-span-2">
-              <div className="frame aspect-[4/3] lg:aspect-auto lg:h-full" data-reveal="image">
-                <Media src={photos.mood1} alt={t(photos.mood1Alt, locale)} sizes="(min-width: 1024px) 28vw, 100vw" />
-              </div>
+          <div className="mt-block grid gap-y-block lg:grid-cols-12 lg:items-center lg:gap-x-gutter">
+            <div className="lg:col-span-6" data-reveal>
+              <p className="lede max-w-xl">{typeset(t(settings.method.body, locale))}</p>
+              {featured.length > 0 && (
+                <ul className="bar-list mt-block border-t border-[var(--hairline-strong)]" aria-label={t(settings.home.cocktailsTitle, locale)}>
+                  {featured.map((cocktail, index) => (
+                    <li key={cocktail.id} className="bar-row">
+                      <h3 className="flex items-baseline gap-3 text-[1.6rem] leading-tight">
+                        <span aria-hidden className="bar-no">
+                          N° {String(index + 1).padStart(2, '0')}
+                        </span>
+                        {cocktail.name}
+                      </h3>
+                      <span aria-hidden className="bar-leader" />
+                      <p className="bar-ingr text-sm text-ink-3">{t(cocktail.ingredients, locale)}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <MoreLink href={path('cocktails', locale)} className="mt-cta">
+                {t(settings.method.linkLabel, locale)}
+              </MoreLink>
             </div>
-            <div className="lg:mt-16">
-              <div className="frame aspect-square" data-reveal="image" style={delay(0.12)}>
-                <Media src={photos.mood2} alt={t(photos.mood2Alt, locale)} sizes="(min-width: 1024px) 22vw, 50vw" />
+
+            <div className="grid grid-cols-[1.4fr_1fr] items-start gap-3 sm:gap-4 lg:col-span-6 lg:gap-5">
+              <div className="frame aspect-[4/5]" data-reveal="image">
+                <Media src={photos.mood1} alt={t(photos.mood1Alt, locale)} sizes="(min-width: 1024px) 33vw, 58vw" />
               </div>
-            </div>
-            <div>
-              <div className="frame aspect-square" data-reveal="image" style={delay(0.2)}>
-                <Media src={photos.mood3} alt={t(photos.mood3Alt, locale)} sizes="(min-width: 1024px) 22vw, 50vw" />
+              <div className="grid gap-3 sm:gap-4 lg:gap-5">
+                <div className="frame aspect-[3/2]" data-reveal="image" style={delay(0.12)}>
+                  <Media src={photos.mood2} alt={t(photos.mood2Alt, locale)} sizes="(min-width: 1024px) 24vw, 42vw" />
+                </div>
+                <div className="frame aspect-square" data-reveal="image" style={delay(0.2)}>
+                  <Media src={photos.mood3} alt={t(photos.mood3Alt, locale)} sizes="(min-width: 1024px) 24vw, 42vw" />
+                </div>
               </div>
             </div>
           </div>
@@ -493,45 +518,50 @@ export async function HomePage({ locale }: { locale: Locale }) {
       </section>
 
       {/* ================= IV. CHI SONO ================= */}
+      {/* Who he is, with the facts. Picture and words side by side from a
+          tablet up (one column of 700px pictures was a screen of photograph
+          before a word about him), the picture over the words on a phone. */}
       <section className="section">
-        <div className="container-page grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            {/* Landscape until the two columns sit side by side: a portrait
-                frame filled a phone's screen, mostly with the dark top of the
-                picture. Cropped from the centre, which also keeps the face of
-                the portrait that will replace this stock photograph. */}
-            <div className="frame aspect-[4/3] sm:aspect-[16/11] lg:aspect-[4/5]" data-reveal="image">
+        <div className="container-page grid gap-y-block md:grid-cols-12 md:items-start md:gap-x-10 lg:gap-x-gutter">
+          {/* Beside the words from a tablet up, and travelling with them while
+              they are read: centred on a long column it floated in the middle
+              of an empty band at 1024px. */}
+          <div className="md:sticky md:top-28 md:col-span-5">
+            {/* Landscape on a phone: a portrait frame filled the screen, mostly
+                with the dark top of the picture. Cropped from the centre,
+                which also keeps the face of the portrait that will replace
+                this stock photograph. */}
+            <div className="frame aspect-[4/3] md:aspect-[4/5]" data-reveal="image">
               <Media
                 src={settings.about.imagePath}
                 alt={t(settings.about.imageAlt, locale)}
-                sizes="(min-width: 1024px) 38vw, 100vw"
+                sizes="(min-width: 1024px) 36vw, (min-width: 768px) 40vw, 100vw"
                 placeholderLabel={locale === 'en' ? 'Photo' : 'Foto'}
               />
             </div>
           </div>
-          <div className="lg:col-span-6 lg:col-start-7">
+          <div className="md:col-span-7 lg:col-span-6 lg:col-start-7">
             <div data-reveal>
               <SectionMark numeral="IV">{t(settings.intro.eyebrow, locale)}</SectionMark>
-              <h2 className="display-2 mt-6">{typeset(t(settings.intro.title, locale))}</h2>
-              <p className="copy mt-7 max-w-xl">{typeset(t(settings.intro.body, locale))}</p>
+              <h2 className="display-2 mt-eyebrow">{typeset(t(settings.intro.title, locale))}</h2>
+              <p className="lede mt-title max-w-xl">{typeset(t(settings.intro.body, locale))}</p>
             </div>
             {facts.length > 0 && (
-              <div className="mt-10 max-w-xl" data-reveal style={delay(0.1)}>
-                <p className="text-sm font-medium text-ink">{t(settings.about.factsTitle, locale)}</p>
-                <ul className="mt-3 border-t border-[var(--hairline-strong)]">
-                  {facts.map((fact) => (
-                    <li
-                      key={fact}
-                      className="flex items-baseline gap-4 border-b border-[var(--hairline)] py-3.5 text-[0.9375rem] text-ink-2"
-                    >
-                      <span aria-hidden className="h-px w-4 shrink-0 translate-y-[-0.3em] bg-brass" />
+              <div className="mt-block max-w-xl" data-reveal style={delay(0.1)}>
+                <p className="eyebrow">{t(settings.about.factsTitle, locale)}</p>
+                <ol className="bar-list mt-4 border-t border-[var(--hairline-strong)]">
+                  {facts.map((fact, index) => (
+                    <li key={fact} className="flex items-baseline gap-4 py-3.5 text-[0.9375rem] text-ink-2">
+                      <span aria-hidden className="bar-no w-7 shrink-0">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
                       {fact}
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
             )}
-            <MoreLink href={path('about', locale)} className="mt-8">
+            <MoreLink href={path('about', locale)} className="mt-cta">
               {t(settings.intro.linkLabel, locale)}
             </MoreLink>
           </div>
@@ -541,18 +571,20 @@ export async function HomePage({ locale }: { locale: Locale }) {
       {/* ================= V. DOMANDE FREQUENTI ================= */}
       {/* The doubts that keep a visitor from writing — price, what he
           brings, what he needs, when he is free — answered just before the
-          request, not on a page of their own. The rest are a link away. */}
+          request, on the second band of paper (.tone-day): between «Chi
+          sono» and the dark close, by night as by day. The rest are a link
+          away. */}
       {questions.length > 0 && (
-        <section className="section render-lazy bg-paper-2">
-          <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <section className="tone-day section render-lazy bg-paper-2">
+          <div className="container-page grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
             <div className="lg:col-span-5" data-reveal>
               <SectionMark numeral="V">{t(settings.home.faqTitle, locale)}</SectionMark>
-              <h2 className="display-aside mt-6">{typeset(t(settings.home.faqIntro, locale))}</h2>
-              <MoreLink href={path('faq', locale)} className="mt-8">
+              <h2 className="display-2 mt-eyebrow">{typeset(t(settings.home.faqIntro, locale))}</h2>
+              <MoreLink href={path('faq', locale)} className="mt-cta">
                 {copy.cta.allQuestions}
               </MoreLink>
             </div>
-            <div className="lg:col-span-6 lg:col-start-7" data-reveal style={delay(0.1)}>
+            <div className="lg:col-span-7" data-reveal style={delay(0.1)}>
               <FaqList faqs={questions} locale={locale} />
             </div>
           </div>

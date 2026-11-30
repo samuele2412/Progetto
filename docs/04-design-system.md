@@ -1,5 +1,14 @@
 # 04 — Design system
 
+> **Restyling della home e ritmo verticale (30 novembre 2026, seconda
+> parte)** — dettagli e misure in
+> [`17-restyling-home.md`](17-restyling-home.md). Una **scala di spaziature
+> unica** per tutto il sito (§ 4.6: sette token, da `section` a `gutter`) al
+> posto dei valori scelti a occhio sezione per sezione; **una sola misura per
+> ogni ruolo tipografico** (§ 4.4); la home ricomposta sezione per sezione
+> (§ 4.5); tre componenti condivisi nuovi (`.panel`, `.item-list`,
+> `.arrow-circle`); la **pagina Galleria eliminata** (redirect 308 alla home).
+>
 > **Redesign del 30 novembre 2026** (dettagli, misure e test in
 > [`16-redesign-novembre-2026.md`](16-redesign-novembre-2026.md)). Stessa
 > palette, stessi font, stesse regole di accessibilità; cambia la presenza.
@@ -170,10 +179,11 @@ stesso spazio, e nulla si sposta quando arrivano (la tecnica di `next/font`).
 | Classe | Dimensione | Uso |
 | --- | --- | --- |
 | `.display-hero` | `clamp(2.5rem, 1.15rem + 6.9vw, 7.6rem)`, interlinea 0,93 | Il titolo dell'apertura, «Il cocktail bar, / a casa tua.»: va a capo alla virgola, l'ultima riga in corsivo. Il minimo è tarato perché «Il cocktail bar,» stia su una riga anche a 320 px |
-| `.display-1` | `clamp(2.9rem, 1.6rem + 4.6vw, 5.6rem)` | H1 delle pagine interne, il contatto finale |
-| `.display-2` | `clamp(2.35rem, 1.55rem + 3vw, 4.25rem)` | Titoli di sezione |
-| `.display-aside` | `clamp(2rem, 1.3rem + 2.6vw, 3.4rem)` | Titoli di sezione affiancati al contenuto (la citazione de «La carta», le domande): una colonna è più stretta della pagina |
-| `.display-3` | `clamp(1.6rem, 1.35rem + 0.9vw, 2.15rem)` | Titoli di colonna e di passaggio |
+| `.display-1` | `clamp(2.75rem, 1.5rem + 4.2vw, 5rem)` | H1 delle pagine interne, il contatto finale (80 px su un laptop) |
+| `.display-2` | `clamp(2.25rem, 1.5rem + 2.6vw, 3.75rem)` | **Tutti** i titoli di sezione, di ogni pagina (60 px): prima la home ne usava tre misure diverse per lo stesso ruolo |
+| `.display-aside` | `clamp(2rem, 1.4rem + 2.2vw, 3.25rem)` | La sua frase come citazione in «Chi sono» |
+| `.display-3` | `clamp(1.5rem, 1.3rem + 0.7vw, 2rem)` | Titoli di scheda e di colonna (le occasioni, le tre colonne del servizio) |
+| `.title-item` + `.num-item` | `clamp(1.375rem, …, 1.625rem)` + `clamp(1.5rem, …, 1.875rem)` | Il titolo e il numero di ogni elenco letto in ordine: i tre punti del servizio, i passaggi della richiesta, le domande, la linea dei passaggi del servizio |
 | `.lede` | `clamp(1.0625rem, 1rem + 0.35vw, 1.25rem)` | Sottotitoli |
 | `.copy` | `1.0625rem`, interlinea 1,75 | Testo corrente nelle sezioni |
 | `.eyebrow` | `0.8125rem` (13 px), maiuscolo, tracking 0,14em, `accent` | Occhielli; `.eyebrow-ruled` li fa precedere da un filetto champagne. **L'unico maiuscolo del sito** |
@@ -281,42 +291,50 @@ Classi CSS in `@layer components`, non componenti React.
   per sezione:
   - **I. Il servizio** (`#servizio`) — perché un bartender privato: il
     titolo «Tu pensi agli ospiti. / Al cocktail bar penso io.», una frase,
-    tre punti numerati 01–03 (preparati al momento, scelti sui tuoi gusti, il
-    resto lo porto io) e il link alla pagina del servizio. Da 1024 px, a
-    destra, due foto sovrapposte (`.stacked-photo`: la piccola con un anello
-    nel colore della pagina invece di un'ombra); al telefono e al tablet una
-    sola foto orizzontale tra la frase e i punti (in una colonna la coppia
-    era più alta di uno schermo).
-  - **II. Le occasioni** — tre schede, feste private, matrimoni, eventi
-    aziendali: foto, titolo con freccia, una riga. Ogni scheda è un solo
-    link (`.occasion`) alla sua pagina. Da 1024 px tre colonne, la centrale
-    sfalsata in basso; al tablet tre righe con la foto accanto al testo (tre
-    colonne strette spezzavano i titoli su tre righe); al telefono la foto
-    sopra il testo.
-    Sotto, in una riga, le altre pagine dei tipi di festa («Altre
-    occasioni:»). Nessun carosello.
-  - **III. La carta** — fascia scura: la sua frase in corsivo tra virgolette
-    champagne, il testo, tre cocktail «in evidenza» (nome e ingredienti, che
-    al telefono vanno sotto il nome), i link alla carta e alla galleria; a
-    destra un mosaico di tre foto (una alta, due quadrate sfalsate). Prende
-    il posto delle vecchie sezioni «Il mio modo di lavorare» e «Galleria».
-  - **IV. Chi sono** — il ritratto, i fatti, la formazione in elenco.
-  - **V. Domande frequenti** — le prime cinque domande generali (in ordine
-    di posizione, riordinabili dal pannello) a fisarmonica, e «Tutte le
-    domande». Prima stavano solo nella loro pagina: qui rispondono ai dubbi
-    proprio prima della richiesta.
+    tre punti numerati 01–03 (`.item-list`) e il link alla pagina del
+    servizio. Tre composizioni degli stessi blocchi: al telefono titolo,
+    foto orizzontale, punti; al tablet il titolo sopra una riga foto + punti;
+    da 1024 px titolo e punti a sinistra (7 colonne) e le due foto a destra
+    dall'occhiello in giù (`.stacked-photo`: la piccola sull'angolo della
+    grande, con un anello nel colore della pagina invece di un'ombra).
+  - **II. Le occasioni** — fascia avorio (`.tone-day`) aperta dal nastro.
+    Il titolo su una riga, con le altre feste come pillole alla sua destra
+    (dopo le schede al telefono). Tre schede allineate, non più sfalsate:
+    foto 4:5, titolo, una riga, un cerchio con la freccia (`.arrow-circle`)
+    che si riempie al passaggio. Da 1024 px ogni scheda è tre righe di una
+    griglia condivisa (`grid-rows-subgrid`): un titolo su due righe abbassa
+    anche le altre due, e i tre testi partono alla stessa altezza. Al tablet
+    tre righe con la foto accanto; al telefono la foto sopra.
+  - **III. La carta** — fascia scura con grana: la sua frase in corsivo
+    attraversa la fascia sotto l'occhiello (display-2, virgolette champagne
+    sospese nel margine); sotto, a sinistra il testo, tre cocktail «in
+    evidenza» come carta da bar e «Vedi la carta», a destra un mosaico di tre
+    foto nelle loro proporzioni (4:5 accanto a 3:2 e 1:1 impilate) con le
+    colonne in rapporto 1,4 : 1, così i due lati finiscono sulla stessa riga.
+    Due metà uguali da 1024 px.
+  - **IV. Chi sono** — il ritratto a sinistra, che accompagna il testo
+    mentre si legge (`sticky` da 768 px: centrato su una colonna lunga
+    galleggiava in una fascia vuota); a destra titolo, frase, formazione
+    numerata e «La mia storia».
+  - **V. Domande frequenti** — seconda fascia avorio: titolo a sinistra,
+    le prime cinque domande generali a destra, «Tutte le domande».
   - Poi il contatto finale con il modulo rapido.
 - **Domande** — `FaqList` usa `<details>` nativi (`.faq-item`): tastiera,
   ricerca nella pagina e lettura dei motori gratis. Dove il browser sa
   animare verso `auto` (`interpolate-size`) la risposta si apre in 0,35 s;
   altrove si apre e basta; con "riduci movimento" sempre subito.
 - **Contatto finale** — `FinalCta`, in fondo a ogni pagina: fascia scura,
-  titolo grande, pulsante e WhatsApp (se configurato), e un calice disegnato
-  a filo champagne (`CoupeMark`, l'unico disegno del sito). In home
-  (`quickStart`) al posto del pulsante c'è il **modulo rapido**: i tre
-  passaggi della richiesta a sinistra, a destra un riquadro (`.quick-start`;
-  al telefono niente riquadro, solo un filetto sopra, per dare tutta la
-  larghezza ai campi e al pulsante) con le prime quattro domande del modulo — che festa, quando, dove, quanti
+  l'occhiello «Preventivo gratuito» (prima un filetto senza parole), titolo
+  grande, pulsante e WhatsApp (se configurato), e il sigillo. Sotto si
+  attacca al footer con lo spazio stretto della scala (`band`): sono la
+  stessa notte, e con due sezioni intere di margine c'erano 225 px di nero
+  tra le due. In home (`quickStart`) al posto del pulsante c'è il **modulo
+  rapido**: i tre passaggi della richiesta a sinistra (lo stesso
+  `.item-list` dei punti del servizio), a destra un riquadro (`.quick-start`,
+  due metà uguali da 1024 px; al telefono niente riquadro e nessun secondo
+  filetto, per dare tutta la larghezza ai campi e al pulsante). I campi vanno
+  due a due quando è largo il modulo, non la finestra (una container query):
+  a 1024 px due date affiancate diventavano «mm/dd/yy». Le prime quattro domande del modulo — che festa, quando, dove, quanti
   ospiti — e «Richiedi un preventivo gratuito». È un normale modulo `GET`
   verso `/richiedi-preventivo`: non invia nulla, apre il modulo vero con
   quelle risposte già scelte (la pagina le controlla una per una e scarta le
@@ -324,6 +342,10 @@ Classi CSS in `@layer components`, non componenti React.
   Funziona anche senza JavaScript. Tutte le risposte sono facoltative.
 - **Intestazione** — il nome in Cormorant, quattro voci (Il servizio,
   Cocktail, Chi sono, FAQ), lingua, tema, pulsante. Nessun menu a tendina.
+  Da 1024 px una griglia a tre colonne con le due esterne che si dividono lo
+  spazio: le quattro voci stanno al centro della pagina da 1280 px; a 1024
+  la colonna dei pulsanti prende ciò che le serve e il pulsante non va mai
+  su due righe (`whitespace-nowrap`). 80 px in cima, 64 mentre si legge.
   Trasparente sopra la foto della home e in cima alle pagine; appena si
   scorre, la superficie (`.header-surface`, uno strato a sé) diventa carta
   traslucida con una sfocatura dietro (pieno dove il browser non la
@@ -347,7 +369,7 @@ Classi CSS in `@layer components`, non componenti React.
     «Classici, freschi e analcolici»…), freccia a destra; la pagina in cui
     si è sta in oro con un punto;
   - «Per quale festa»: le pagine dei tipi di festa come pillole;
-  - Galleria, Collaboriamo, Journal e le pagine del pannello segnate per i
+  - Collaboriamo, Journal e le pagine del pannello segnate per i
     link, in piccolo;
   - la lingua per esteso, «Italiano / English», come coppia di pillole;
   - in fondo, **fissato al bordo dello schermo** mentre il resto scorre sotto
@@ -376,7 +398,8 @@ Classi CSS in `@layer components`, non componenti React.
   footer, e non copre mai il pulsante del modulo rapido; un secondo
   IntersectionObserver con l'area estesa sopra lo schermo lo sa anche dopo
   uno scorrimento velocissimo. Non c'è nel modulo.
-- **Footer** — fascia scura con grana: l'occhiello con il filetto, la frase
+- **Footer** — fascia scura con grana, attaccata al contatto finale con lo
+  spazio stretto della scala: l'occhiello con il filetto, la frase
   del brand grande su due righe, tre colonne (Esplora, Occasioni, Contatti),
   solo i contatti e i profili davvero impostati; poi **il nome a tutta
   larghezza** (`.wordmark-mega`), dimensionato sulla colonna con un'unità di
@@ -385,7 +408,23 @@ Classi CSS in `@layer components`, non componenti React.
   disegno del marchio, `aria-hidden`, non un titolo. Sotto, le note legali e
   «Torna su».
 - **Passaggi** — `StepList` (pagina del servizio e page builder): numero
-  grande in `accent`, filetto che parte dal numero, titolo, testo.
+  grande in `accent`, filetto che parte dal numero, poi titolo e riga con le
+  stesse classi degli elenchi (`.title-item`, `.item-body`).
+- **Elenco numerato** — `.item-list`: numero nella sua colonna
+  (`.num-item`), titolo (`.title-item`), una riga (`.item-body`), un filetto
+  tra le voci. I tre punti del servizio e i tre passaggi della richiesta
+  sono lo stesso elenco.
+- **Riquadro** — `.panel`: fondo `paper-2`, bordo forte, raggio 4 px, un solo
+  padding. Lo usano il modulo rapido, «In breve» accanto alle pagine feste,
+  «Scrivimi come professionista» in Collaboriamo, «Hai fretta?» nel
+  preventivo, il riferimento nella conferma.
+- **Cerchio con freccia** — `.arrow-circle`: 44 px, bordo sottile, si
+  riempie del colore del testo al passaggio o al focus della scheda. Della
+  stessa famiglia dei cerchi delle domande (che si chiudono con il bordo
+  pieno quando la risposta è aperta) e del pulsante del tema.
+- **Raggi** — due forme e non una terza: tondo quello che si tocca
+  (pulsanti, pillole, cerchi), quasi squadrato quello che contiene (2 px le
+  foto, 4 px campi, scelte del modulo e riquadri).
 - **Immagini mancanti** — `Media` mostra un segnaposto tratteggiato
   (`.placeholder-hatch`); dove una foto è facoltativa la pagina usa
   `mediaExists()` e la omette.
@@ -440,9 +479,33 @@ Classi CSS in `@layer components`, non componenti React.
 - Contenitore: `max-width: 86rem`; margine laterale 1,25rem al telefono,
   2,5rem da 768 px, 4rem da 1280 px (mai sotto i 16 px, rispettando le
   tacche dei telefoni).
-- Sezione: `clamp(4.5rem, 10vw, 9rem)` in verticale.
-- Griglia a 12 colonne da `lg`; le composizioni sono asimmetriche per scelta
-  (7/5, 5/6, 6/6 con sfalsamenti verticali), mai centrate per comodità.
+- **Una scala sola** (30 novembre 2026), sette token in `@theme`
+  (`src/app/globals.css`, «Vertical rhythm»), fluidi da un telefono di 390
+  px a un laptop di 1440, che Tailwind trasforma in classi (`py-section`,
+  `mt-title`, `gap-x-gutter`…). Nel markup si scrive a cosa serve lo spazio,
+  mai un numero:
+
+  | Token | Telefono → laptop | Dove |
+  | --- | --- | --- |
+  | `section` | 64 → 112 px | Sopra e sotto il contenuto di ogni sezione (`.section`); tra due contenuti 128 → 224, con il cambio di colore a metà |
+  | `band` | 40 → 64 px | Un attacco stretto: il nastro in cima alle occasioni, il footer dopo il contatto finale |
+  | `eyebrow` | 16 → 22 px | Occhiello → titolo |
+  | `title` | 20 → 28 px | Titolo → primo paragrafo |
+  | `block` | 40 → 64 px | Il gruppo del titolo → ciò che introduce; i blocchi impilati al telefono |
+  | `cta` | 28 → 40 px | Contenuto → il link o il pulsante che lo chiude |
+  | `gutter` | 40 → 72 px | Tra le colonne |
+
+  Prima ogni sezione aveva i suoi valori: tra due contenuti consecutivi
+  della home c'erano 164, 192, 244, 245, 288, 352 e 225 px; ora 215 ovunque
+  a 1440 px (128 al telefono), con due eccezioni volute (il nastro, il
+  footer).
+- Le aperture delle pagine interne (`PageHero`): `block` sopra, `section`
+  sotto (la metà della distanza tra due sezioni, come le altre); `block`
+  sotto nelle aperture compatte; più strette al telefono per il modulo.
+- Griglia a 12 colonne da `lg`; le composizioni sono asimmetriche dove
+  servono (7/5 nel servizio, 5/7 nelle domande) e in due metà uguali dove
+  due blocchi pesano uguale (la carta, il contatto finale). Niente più
+  schede sfalsate.
 - Misura di lettura: 65–75 battute (`max-w-xl` / `max-w-2xl`).
 - `.render-lazy` (`content-visibility: auto`) su «La carta» e sulle domande
   della home: il browser le impagina solo quando si avvicinano (§ 4.9). Non sul

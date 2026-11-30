@@ -27,7 +27,7 @@ export async function PartnersPage({ locale }: { locale: Locale }) {
       />
 
       <section className="section">
-        <div className="container-page grid gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+        <div className="container-page grid gap-y-block lg:grid-cols-[1.2fr_1fr] lg:gap-x-gutter">
           <ul className="space-y-6">
             {tList(settings.partners.bullets, locale).map((bullet) => (
               <li key={bullet} className="flex gap-4 border-b border-[var(--hairline)] pb-6 last:border-0">
@@ -37,12 +37,12 @@ export async function PartnersPage({ locale }: { locale: Locale }) {
             ))}
           </ul>
 
-          <aside className="card h-fit p-7">
-            <h2 className="font-[family-name:var(--font-display)] text-2xl text-ink">
+          <aside className="panel h-fit">
+            <h2 className="display-3">
               {t(settings.partners.ctaLabel, locale)}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ink-2">{t(settings.partners.ctaBody, locale)}</p>
-            <div className="mt-7 space-y-3" data-cta-zone>
+            <div className="mt-cta space-y-3" data-cta-zone>
               <Link
                 href={path('request', locale, { evento: 'aziendale', partner: '1' })}
                 className="btn btn-primary w-full"

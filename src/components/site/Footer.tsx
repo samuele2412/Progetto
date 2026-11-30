@@ -48,16 +48,19 @@ export function Footer(props: FooterProps) {
 
   return (
     <footer className="tone-night grain mt-auto overflow-hidden border-t border-[var(--hairline)] bg-paper">
-      {/* pb-28 on small screens keeps the last rows clear of the fixed
-          mobile CTA bar, which otherwise covers the legal links. */}
-      <div className="container-page pb-28 pt-14 md:pb-16 md:pt-20 lg:pb-10">
-        <div className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+      {/* pb-24 on small screens keeps the last rows clear of the fixed
+          mobile CTA bar, which otherwise covers the legal links. The top is
+          the tight join of the rhythm scale: the closing band above is the
+          same night, and a full section's padding on each side of the rule
+          left 225px of nothing between them. */}
+      <div className="container-page pb-24 pt-band md:pb-12">
+        <div className="grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
           <div className="lg:col-span-5">
             <p className="eyebrow eyebrow-ruled">{keepParts(props.descriptor)}</p>
             {/* Roman, not italic: the footer is on every page, and the italic
                 face would then be downloaded by every landing page for this
                 one line. */}
-            <p className="mt-6 max-w-sm font-[family-name:var(--font-display)] text-[clamp(1.9rem,1.5rem+1.4vw,2.6rem)] leading-[1.08] text-ink">
+            <p className="mt-eyebrow max-w-sm font-[family-name:var(--font-display)] text-[clamp(1.9rem,1.5rem+1.4vw,2.6rem)] leading-[1.08] text-ink">
               {claimLines.map((line, index) => (
                 <Fragment key={index}>
                   {index > 0 && ' '}
@@ -147,7 +150,7 @@ export function Footer(props: FooterProps) {
         {/* The name as wide as the page, the last word on every page. A
             heading would be one too many on pages that already have theirs:
             it is the brand, shown, and the link home is in the header. */}
-        <div className="wordmark-wrap mt-14 md:mt-20">
+        <div className="wordmark-wrap mt-block">
           <p
             aria-hidden
             className="wordmark-mega -ml-[0.035em] select-none"
@@ -157,7 +160,7 @@ export function Footer(props: FooterProps) {
           </p>
         </div>
 
-        <div className="mt-8 flex flex-col gap-4 border-t border-[var(--hairline)] pt-6 text-[0.8125rem] text-ink-3 md:mt-10 md:flex-row md:items-center md:justify-between">
+        <div className="mt-cta flex flex-col gap-4 border-t border-[var(--hairline)] pt-6 text-[0.8125rem] text-ink-3 md:flex-row md:items-center md:justify-between">
           <p>
             © {year} {isPlaceholder(props.legalName) ? props.brandName : props.legalName}
             {isPlaceholder(props.vatNumber) ? '' : ` · P.IVA ${props.vatNumber}`} — {props.labels.rights}

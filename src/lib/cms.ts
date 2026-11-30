@@ -4,6 +4,7 @@ import { and, asc, eq, isNotNull, or } from 'drizzle-orm';
 import { db } from '@/db';
 import { pageSections, pages, sectionTemplates, type Page, type PublishedPage } from '@/db/schema';
 import type { Locale } from './i18n';
+import { routeSlugs } from './routes';
 
 /**
  * Read helpers for pages built in the panel.
@@ -135,9 +136,23 @@ export async function getPageForEditor(id: number): Promise<EditorPage | null> {
   return { page, sections };
 }
 
+/**
+ * A row registered for a page the code no longer has (the gallery, removed on
+ * 30 November 2026). The row stays in the database — nothing is deleted on an
+ * update — but the panel must not list a page that cannot be opened.
+ */
+export function isRetiredRouteKey(routeKey: string | null | undefined): boolean {
+  return Boolean(routeKey) && !(routeKey! in routeSlugs);
+}
+
+function isRetiredBuiltIn(page: Page): boolean {
+  return isRetiredRouteKey(page.routeKey);
+}
+
 /** All pages for the panel list, newest activity first within the manual order. */
 export async function listPages(): Promise<Page[]> {
-  return db.select().from(pages).orderBy(asc(pages.position), asc(pages.id));
+  const rows = await db.select().from(pages).orderBy(asc(pages.position), asc(pages.id));
+  return rows.filter((page) => !isRetiredBuiltIn(page));
 }
 
 /**

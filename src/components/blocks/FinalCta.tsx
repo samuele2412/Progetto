@@ -78,38 +78,43 @@ export async function FinalCta({
   return (
     // A dark band in either theme, and the last thing before the footer: the
     // page closes on the one question that matters, set as large as the
-    // opening. The coupe over the buttons is drawn, not photographed.
+    // opening. The seal over the buttons is drawn, not photographed. Below,
+    // the band joins the footer (the same night) with the tight join of the
+    // rhythm scale rather than a full section's padding: the two were 225px
+    // of empty dark apart.
     <section className="tone-night grain border-t border-[var(--hairline)] bg-paper">
-      <div className="section container-page">
-        <div className="grid gap-12 lg:grid-cols-12 lg:items-end lg:gap-16">
+      <div className="container-page pb-band pt-section">
+        <div className="grid gap-y-block lg:grid-cols-12 lg:items-end lg:gap-x-gutter">
           <div className={quickStart ? 'lg:col-span-6 lg:self-start' : 'lg:col-span-7'} data-reveal>
-            <div aria-hidden className="rule-brass" />
-            <h2 className="display-1 mt-8 max-w-[14ch]">{typeset(t(settings.home.finalCtaTitle, locale))}</h2>
+            {/* A chapter mark like every other section's, where a lone gold
+                rule used to stand: it says what the band is before the title
+                asks for it. */}
+            <p className="eyebrow eyebrow-ruled">{copy.cta.finalEyebrow}</p>
+            <h2 className="display-1 mt-eyebrow max-w-[14ch]">{typeset(t(settings.home.finalCtaTitle, locale))}</h2>
             {quickStart ? (
               // How a request goes, in three lines: what happens after the
-              // button is the last doubt before pressing it.
-              <ol className="mt-10 max-w-xl border-t border-[var(--hairline)]">
+              // button is the last doubt before pressing it. The same list as
+              // the three points of «Il servizio» on the home page.
+              <ol className="item-list mt-block lg:max-w-xl">
                 {steps.map((step, index) => (
-                  <li key={`${index}-${step.title}`} className="flex gap-5 border-b border-[var(--hairline)] py-5">
-                    <span aria-hidden className="numeral w-8 shrink-0 text-[1.75rem] leading-none">
+                  <li key={`${index}-${step.title}`}>
+                    <span aria-hidden className="num-item">
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <div>
-                      <h3 className="font-[family-name:var(--font-display)] text-[1.45rem] leading-tight text-ink">
-                        {typeset(step.title)}
-                      </h3>
-                      <p className="mt-1 text-[0.9375rem] leading-relaxed text-ink-2">{typeset(step.body)}</p>
+                      <h3 className="title-item">{typeset(step.title)}</h3>
+                      <p className="item-body">{typeset(step.body)}</p>
                     </div>
                   </li>
                 ))}
               </ol>
             ) : (
-              !brief && <p className="lede mt-7 max-w-xl">{typeset(t(settings.home.finalCtaBody, locale))}</p>
+              !brief && <p className="lede mt-title max-w-xl">{typeset(t(settings.home.finalCtaBody, locale))}</p>
             )}
           </div>
 
           {quickStart ? (
-            <div className="lg:col-span-5 lg:col-start-8" data-reveal style={{ '--reveal-delay': '0.12s' } as CSSProperties}>
+            <div className="lg:col-span-6 lg:col-start-7" data-reveal style={{ '--reveal-delay': '0.12s' } as CSSProperties}>
               <form
                 method="get"
                 action={path('request', locale)}
@@ -120,7 +125,7 @@ export async function FinalCta({
               >
                 <fieldset>
                   <legend className="eyebrow">{copy.quickStart.legend}</legend>
-                  <div className="mt-5 grid gap-x-4 gap-y-5 sm:grid-cols-2">
+                  <div className="qs-grid mt-5">
                     <div>
                       <label htmlFor="qs-evento" className="field-label">
                         {copy.quickStart.eventType}

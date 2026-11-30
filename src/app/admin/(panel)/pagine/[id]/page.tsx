@@ -4,7 +4,7 @@ import { desc, eq } from 'drizzle-orm';
 import { PageWorkspace } from '@/components/admin/builder/PageWorkspace';
 import { db } from '@/db';
 import { pageVersions } from '@/db/schema';
-import { getPageForEditor, listSectionTemplates } from '@/lib/cms';
+import { getPageForEditor, isRetiredRouteKey, listSectionTemplates } from '@/lib/cms';
 import { getCocktails, getFaqs, getGalleryItems, getPackages, getTestimonials } from '@/lib/queries';
 import type { Catalogues } from '@/components/admin/builder/FieldRenderer';
 
@@ -47,7 +47,9 @@ export default async function PageEditor({ params }: { params: Promise<{ id: str
   if (!Number.isInteger(pageId) || pageId <= 0) notFound();
 
   const found = await getPageForEditor(pageId);
-  if (!found) notFound();
+  // The row of a page removed from the code (the gallery) is kept in the
+  // database, but there is nothing left to edit or preview.
+  if (!found || isRetiredRouteKey(found.page.routeKey)) notFound();
 
   const [templates, catalogues, versions] = await Promise.all([
     listSectionTemplates(),

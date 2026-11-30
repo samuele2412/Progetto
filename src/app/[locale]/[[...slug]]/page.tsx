@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation';
 import { AboutPage } from '@/components/pages/AboutPage';
 import { CocktailsPage } from '@/components/pages/CocktailsPage';
 import { FaqPage } from '@/components/pages/FaqPage';
-import { GalleryPage } from '@/components/pages/GalleryPage';
 import { HomePage } from '@/components/pages/HomePage';
 import { JournalIndexPage, JournalPostPage } from '@/components/pages/JournalPages';
 import { LandingPageView } from '@/components/pages/LandingPageView';
@@ -90,7 +89,6 @@ function crumbName(key: RouteKey, locale: Locale): string | null {
   const names: Partial<Record<RouteKey, string>> = {
     packages: copy.nav.packages,
     cocktails: copy.nav.cocktails,
-    gallery: copy.nav.gallery,
     about: copy.nav.about,
     partners: copy.nav.partners,
     faq: copy.nav.faq,
@@ -202,10 +200,6 @@ export async function generateMetadata({
       description: en
         ? 'Cocktails to start from for your party: classics, fresh drinks and alcohol-free ones, made on the spot. Want something else? Ask: I start from your tastes.'
         : 'I cocktail da cui partire per la tua festa: classici, freschi e analcolici, preparati sul momento. Se cerchi altro, chiedimelo: parto dai tuoi gusti.',
-    },
-    gallery: {
-      title: t(settings.home.galleryTitle, locale),
-      description: t(settings.home.galleryIntro, locale),
     },
     about: {
       title: en ? 'I’m Samuele, a private bartender in Rome' : 'Sono Samuele, bartender a domicilio a Roma',
@@ -335,8 +329,6 @@ async function routeContent(key: RouteKey, locale: Locale, searchParams: Promise
       return <PackagesPage locale={locale} />;
     case 'cocktails':
       return <CocktailsPage locale={locale} />;
-    case 'gallery':
-      return <GalleryPage locale={locale} />;
     case 'about':
       return <AboutPage locale={locale} />;
     case 'partners':

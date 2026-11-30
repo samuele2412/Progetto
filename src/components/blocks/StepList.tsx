@@ -36,8 +36,10 @@ export function StepList({ steps, headingLevel = 3 }: {
             </span>
             <span aria-hidden className="h-px flex-1 bg-[var(--hairline-strong)]" />
           </div>
-          <Heading className="mt-5 font-[family-name:var(--font-display)] text-2xl leading-tight">{step.title}</Heading>
-          <p className="mt-2 leading-relaxed text-ink-2">{step.body}</p>
+          {/* The same title and line as every numbered list on the site
+              (globals.css, "title-item"): only the timeline is its own. */}
+          <Heading className="title-item mt-5">{step.title}</Heading>
+          <p className="item-body !mt-2">{step.body}</p>
         </li>
       ))}
     </ol>

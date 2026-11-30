@@ -115,8 +115,6 @@ export type SiteSettings = {
     occasions: LPairs;
     cocktailsTitle: L;
     cocktailsIntro: L;
-    galleryTitle: L;
-    galleryIntro: L;
     faqTitle: L;
     faqIntro: L;
     finalCtaTitle: L;
@@ -459,11 +457,6 @@ export const defaultSettings: SiteSettings = {
     cocktailsIntro: {
       it: 'I cocktail da cui partire per la tua festa: classici, freschi e analcolici. Se cerchi qualcosa che non c’è, chiedimelo: di solito parto da quello che bevi tu.',
       en: 'Cocktails to start from for your party: classics, fresh drinks and alcohol-free ones. If what you want isn’t here, just ask: I usually start from what you already drink.',
-    },
-    galleryTitle: { it: 'Galleria', en: 'Gallery' },
-    galleryIntro: {
-      it: 'Qualche immagine per darti un’idea dell’atmosfera.',
-      en: 'A few images to give you a feel for the atmosphere.',
     },
     faqTitle: { it: 'Domande frequenti', en: 'Frequently asked questions' },
     faqIntro: {

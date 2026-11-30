@@ -15,7 +15,6 @@ export const dictionary = {
     // The eyebrow of the party pages: the home calls them occasions too.
     events: { it: 'Occasioni', en: 'Occasions' },
     about: { it: 'Chi sono', en: 'About me' },
-    gallery: { it: 'Galleria', en: 'Gallery' },
     journal: { it: 'Journal', en: 'Journal' },
     partners: { it: 'Collaboriamo', en: 'Partners' },
     faq: { it: 'Domande frequenti', en: 'FAQ' },
@@ -58,6 +57,8 @@ export const dictionary = {
     // section. The form's own submit button says what it does: «Invia».
     quote: { it: 'Richiedi un preventivo', en: 'Request a quote' },
     quoteLong: { it: 'Richiedi un preventivo gratuito', en: 'Request a free quote' },
+    /** The chapter mark over the closing band of every page. */
+    finalEyebrow: { it: 'Preventivo gratuito', en: 'Free quote' },
     availability: { it: 'Verifica la disponibilità', en: 'Check availability' },
     whatsapp: { it: 'WhatsApp', en: 'WhatsApp' },
     whatsappLong: { it: 'Scrivimi su WhatsApp', en: 'Message me on WhatsApp' },
@@ -65,7 +66,6 @@ export const dictionary = {
     seeAll: { it: 'Vedi tutto', en: 'See all' },
     seePackages: { it: 'Come funziona', en: 'How it works' },
     seeCocktails: { it: 'Vedi la carta', en: 'See the list' },
-    seeGallery: { it: 'Vedi la galleria', en: 'See the gallery' },
     allQuestions: { it: 'Tutte le domande', en: 'All the questions' },
     /** Under «Quanto costa» on the service page: the article on what a quote contains. */
     priceArticle: { it: 'Cosa c’è dentro un preventivo', en: 'What goes into a quote' },

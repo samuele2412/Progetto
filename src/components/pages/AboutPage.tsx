@@ -39,7 +39,7 @@ export async function AboutPage({ locale }: { locale: Locale }) {
       />
 
       <section className="section">
-        <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="container-page grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
           {/* His own sentence on how he chooses the drinks, set as what it
               is: something he says to whoever calls him. In roman here: the
               italic face is the home page's alone (docs/04, § 4.9). */}
@@ -65,7 +65,7 @@ export async function AboutPage({ locale }: { locale: Locale }) {
               </div>
             )}
             {facts.length > 0 && (
-              <div className={rest.length > 0 ? 'mt-10' : ''}>
+              <div className={rest.length > 0 ? 'mt-block' : ''}>
                 <h2 className="eyebrow">{t(about.factsTitle, locale)}</h2>
                 <ol className="bar-list mt-4 border-t border-[var(--hairline-strong)]">
                   {facts.map((fact, index) => (
@@ -88,7 +88,7 @@ export async function AboutPage({ locale }: { locale: Locale }) {
 
       {approach.length > 0 && (
         <section className="tone-day section bg-paper-2">
-          <div className="container-page grid gap-6 lg:grid-cols-12 lg:gap-16">
+          <div className="container-page grid gap-y-title lg:grid-cols-12 lg:gap-x-gutter">
             <h2 className="display-2 lg:col-span-5">{t(about.approachTitle, locale)}</h2>
             <div className="copy space-y-5 lg:col-span-6 lg:col-start-7 lg:pt-2">
               {approach.map((paragraph, index) => (

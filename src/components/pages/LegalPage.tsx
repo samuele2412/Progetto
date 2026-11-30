@@ -51,7 +51,7 @@ export async function LegalPage({ locale, kind }: { locale: Locale; kind: 'priva
             {stillDraft && (
               <div
                 role="note"
-                className="mb-10 rounded-xl border border-danger/40 bg-danger/10 p-5 text-sm leading-relaxed text-ink-2"
+                className="mb-10 rounded-[var(--radius-panel)] border border-danger/40 bg-danger/10 p-5 text-sm leading-relaxed text-ink-2"
               >
                 <strong className="block text-ink">
                   {locale === 'en' ? 'Draft — not yet in force' : 'Bozza — non ancora valida'}
@@ -66,7 +66,7 @@ export async function LegalPage({ locale, kind }: { locale: Locale; kind: 'priva
 
             <div className="prose-cordiale">{renderMarkdown(filled)}</div>
 
-            <p className="mt-12 border-t border-[var(--hairline)] pt-6 text-xs text-ink-3">
+            <p className="mt-block border-t border-[var(--hairline)] pt-6 text-xs text-ink-3">
               {locale === 'en' ? 'Last updated' : 'Ultimo aggiornamento'}:{' '}
               {formatDate(settings.legal.lastUpdated, locale)}
             </p>

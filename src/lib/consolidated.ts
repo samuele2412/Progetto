@@ -20,6 +20,19 @@ export const consolidatedLandings = [
   },
 ] as const;
 
+/**
+ * Coded pages removed from the site, and where their addresses go: the gallery
+ * (removed on 30 November 2026) showed temporary stock photographs only, and
+ * the same mood is on the home page. Permanent, one hop, like the landings.
+ */
+export const retiredPages = [
+  {
+    key: 'gallery',
+    it: { from: 'galleria', to: '/it' },
+    en: { from: 'gallery', to: '/en' },
+  },
+] as const;
+
 /** The landing slugs that only redirect now, both languages. */
 export const consolidatedSlugs: ReadonlySet<string> = new Set(
   consolidatedLandings.flatMap((entry) => [entry.it.from, entry.en.from]),

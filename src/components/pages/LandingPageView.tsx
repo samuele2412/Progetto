@@ -92,7 +92,7 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
         imagePath={heroImage}
         imageAlt={heroAlt}
       >
-        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4" data-cta-zone>
+        <div className="mt-cta flex flex-wrap items-center gap-x-7 gap-y-4" data-cta-zone>
           <Link
             href={path('request', locale, {
               evento: landing.eventTypeSlug || undefined,
@@ -136,13 +136,13 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
       )}
 
       <section className="section">
-        <div className="container-page grid gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="container-page grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
           <div className="lg:col-span-7">
             <article className="prose-cordiale max-w-2xl">{renderMarkdown(body, undefined, { headingIds: true })}</article>
 
             {/* The same row as the home's other occasions. */}
             {related.length > 0 && (
-              <p className="mt-14 flex max-w-2xl flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
+              <p className="mt-block flex max-w-2xl flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
                 <span>{copy.nav.otherOccasions}</span>
                 {related.map((link) => (
                   <Link key={link.href} href={link.href} className="tap-target link-line text-ink-2 transition-colors hover:text-ink">
@@ -178,7 +178,7 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
               )}
 
               {highlights.length > 0 && (
-                <div className="border border-[var(--hairline-strong)] bg-paper-2 p-6">
+                <div className="panel">
                   <p className="eyebrow">{copy.misc.inShort}</p>
                   <ul className="mt-4 space-y-3">
                     {highlights.map((item) => (
@@ -218,16 +218,18 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
         </div>
       </section>
 
+      {/* The questions on a band of paper (.tone-day), as on the home page:
+          wherever the doubts are answered, the page turns light. */}
       {shownFaqs.length > 0 && (
-        <section className="section border-t border-[var(--hairline)] bg-paper-2">
-          <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-16">
-            <div className="lg:col-span-4">
-              <h2 className="display-aside">{t(settings.home.faqTitle, locale)}</h2>
-              <Link href={path('faq', locale)} className="link-more mt-6">
+        <section className="tone-day section bg-paper-2">
+          <div className="container-page grid gap-y-block lg:grid-cols-12 lg:gap-x-gutter">
+            <div className="lg:col-span-5">
+              <h2 className="display-2">{t(settings.home.faqTitle, locale)}</h2>
+              <Link href={path('faq', locale)} className="link-more mt-cta">
                 <span className="label">{copy.cta.allQuestions}</span> <span aria-hidden className="arrow">→</span>
               </Link>
             </div>
-            <div className="lg:col-span-7 lg:col-start-6">
+            <div className="lg:col-span-7">
               <FaqList faqs={shownFaqs} locale={locale} />
             </div>
           </div>

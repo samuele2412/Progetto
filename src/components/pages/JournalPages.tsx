@@ -111,15 +111,15 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
           was the one page off the site's vertical line. */}
       <article>
         <header className="page-glow border-b border-[var(--hairline)]">
-          <div className="container-page py-14 md:py-20">
+          <div className="container-page pb-block pt-block">
             <div className="max-w-3xl">
               <Link href={path('journal', locale)} className="tap-target text-sm text-ink-3 transition-colors hover:text-ink">
                 ← Journal
               </Link>
-              <h1 className="display-2 hero-rise mt-6">{t(post.title, locale)}</h1>
+              <h1 className="display-2 hero-rise mt-eyebrow">{t(post.title, locale)}</h1>
               {/* Who wrote it and when, in the open: the same facts the
                   structured data gives Google (author, published, modified). */}
-              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
+              <p className="mt-title flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
                 <span className="text-ink">{authorName}</span>
                 <span aria-hidden>·</span>
                 <span>
@@ -139,13 +139,13 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
                   {readingMinutes(body)} {copy.misc.readingTime}
                 </span>
               </p>
-              <p className="lede mt-6 max-w-2xl">{t(post.excerpt, locale)}</p>
+              <p className="lede mt-title max-w-2xl">{t(post.excerpt, locale)}</p>
             </div>
           </div>
         </header>
 
         {mediaExists(post.coverImagePath) && (
-          <div className="container-page py-10">
+          <div className="container-page pt-block">
             <div className="frame aspect-[16/9] max-w-4xl">
               <Media
                 src={post.coverImagePath}
@@ -158,7 +158,7 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
           </div>
         )}
 
-        <div className="container-page grid gap-12 pb-16 pt-10 md:pb-24 md:pt-14 lg:grid-cols-12 lg:gap-16">
+        <div className="container-page grid gap-y-block pb-section pt-block lg:grid-cols-12 lg:gap-x-gutter">
           <div className="prose-cordiale max-w-2xl lg:col-span-7">{renderMarkdown(body, undefined, { headingIds: true })}</div>
 
           {/* The article's parts beside it, travelling with the reading, and
@@ -199,12 +199,12 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
       </article>
 
       {others.length > 0 && (
-        <section className="border-t border-[var(--hairline)] py-14">
+        <section className="border-t border-[var(--hairline)] py-block">
           <div className="container-page">
             <h2 className="display-3">
               {locale === 'en' ? 'Keep reading' : 'Continua a leggere'}
             </h2>
-            <ul className="mt-6 grid max-w-4xl gap-x-10 sm:grid-cols-2">
+            <ul className="mt-title grid max-w-4xl gap-x-10 sm:grid-cols-2">
               {others.map((item) => {
                 const otherSlug = locale === 'en' ? item.slugEn : item.slugIt;
                 return (

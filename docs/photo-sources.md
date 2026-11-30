@@ -78,6 +78,10 @@ obbligo da riportare sul sito.
 | `atmosfera-sour.webp` | Home, «La carta», foto grande | [wordpress](https://wordpress.org/photos/photo/4866536b93/) | CC0-1.0 |
 | `atmosfera-coppa.webp` | Home, «La carta» | [rawpixel](https://www.rawpixel.com/image/6036261) | CC0-1.0 |
 
+La pagina Galleria non c'è più (30 novembre 2026): le otto foto «galleria-»
+restano nella collezione *Galleria* del pannello, che la sezione Galleria del
+Page Builder può mostrare, e non vanno cancellate.
+
 La home usa anche `galleria-ghiaccio-fiamma.webp`, già nell'elenco, nella
 sezione «La carta».
 

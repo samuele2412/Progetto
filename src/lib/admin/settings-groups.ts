@@ -36,7 +36,7 @@ export const settingsGroupMeta: Record<string, { title: string; description: str
   home: {
     title: 'Home · II. Le occasioni, V. Domande e titoli delle pagine',
     description:
-      'Le tre occasioni della home (ognuna apre la sua pagina: feste private, matrimoni, eventi aziendali, in quest’ordine), i titoli di cocktail, galleria e domande frequenti (in home compaiono le prime cinque domande generali) e il blocco di contatto in fondo a ogni pagina.',
+      'Le tre occasioni della home (ognuna apre la sua pagina: feste private, matrimoni, eventi aziendali, in quest’ordine), i titoli di cocktail e domande frequenti (in home compaiono le prime cinque domande generali) e il blocco di contatto in fondo a ogni pagina.',
   },
   about: {
     title: 'Chi sono',
@@ -114,8 +114,6 @@ export const settingsFieldLabels: Record<string, string> = {
   occasions: 'Le tre occasioni (Titolo | Testo, una per riga: feste private, matrimoni, eventi aziendali)',
   cocktailsTitle: 'Titolo — cocktail',
   cocktailsIntro: 'Introduzione — cocktail',
-  galleryTitle: 'Titolo — galleria',
-  galleryIntro: 'Introduzione — galleria',
   faqTitle: 'Sopratitolo — domande frequenti',
   faqIntro: 'Titolo — domande frequenti',
   finalCtaTitle: 'Titolo — contatto finale',
@@ -187,7 +185,6 @@ export const longFields = new Set([
   'areaBody',
   'approachBody',
   'cocktailsIntro',
-  'galleryIntro',
   'faqIntro',
   'finalCtaBody',
   'ctaBody',

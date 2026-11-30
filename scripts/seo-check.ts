@@ -31,7 +31,7 @@
  * Exit code 1 if anything fails. Set SEO_CHECK_UA to use another user agent
  * (for instance if a firewall challenges a non-Google "Googlebot").
  */
-import { consolidatedLandings } from '../src/lib/consolidated';
+import { consolidatedLandings, retiredPages } from '../src/lib/consolidated';
 import { routeSlugs } from '../src/lib/routes';
 
 const BASE_URL = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
@@ -319,8 +319,9 @@ async function checkSite(siteOrigin: string) {
     if (/^Host:/im.test(robots.body)) fail('/robots.txt', 'contiene ancora Host:');
   }
 
-  // Retired addresses: one hop, to a page that answers 200
-  for (const entry of consolidatedLandings) {
+  // Retired addresses (folded landings, removed pages): one hop, to a page
+  // that answers 200
+  for (const entry of [...consolidatedLandings, ...retiredPages]) {
     for (const locale of ['it', 'en'] as const) {
       const from = `/${locale}/${entry[locale].from}`;
       const first = await get(`${BASE_URL}${from}`);
