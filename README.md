@@ -367,6 +367,11 @@ Finché un'immagine non esiste, il sito mostra un segnaposto grafico coerente
 con il design, non un'icona rotta: si può andare online e sostituire le foto a
 mano a mano.
 
+Le pagine dei tipi di festa usano in apertura la foto della pagina
+(*Pagine SEO → Immagine hero*) e, finché non c'è, quella del suo tipo di
+evento (*Tipi di evento → Immagine*), con il testo alternativo scritto per
+quella foto in *Media*.
+
 Le fotografie attualmente in linea sono **temporanee** (CC0, più tre sotto
 Unsplash License per le occasioni della home; elenco, autori e licenze in
 [`docs/photo-sources.md`](docs/photo-sources.md)) e sono contrassegnate come tali
@@ -726,6 +731,7 @@ Le decisioni di prodotto e di mercato sono documentate, non improvvisate:
 | [`docs/13-brand-voice.md`](docs/13-brand-voice.md) | Chi è Samuele, come parla il sito, cosa non promettere, le informazioni ancora mancanti |
 | [`docs/14-prompt-seo.md`](docs/14-prompt-seo.md) | Il brief del lavoro SEO di novembre 2026 |
 | [`docs/15-seo-audit-e-report.md`](docs/15-seo-audit-e-report.md) | Audit, piano, modifiche, test e azioni per il proprietario del lavoro SEO |
+| [`docs/16-redesign-novembre-2026.md`](docs/16-redesign-novembre-2026.md) | Redesign del 30 novembre: menu del telefono, fasce, pagine interne, misure, test, cosa resta |
 | [`docs/photo-sources.md`](docs/photo-sources.md) | Le fotografie temporanee: da dove vengono, con che licenza, come sostituirle |
 
 ---

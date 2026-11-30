@@ -6,6 +6,7 @@ import { getCocktails } from '@/lib/queries';
 import { getSettings } from '@/lib/settings';
 
 const order = ['signature', 'classics', 'fresh', 'zero'] as const;
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 /**
  * The cocktail list, set like a printed menu: name, ingredients, one line on
@@ -37,7 +38,7 @@ export async function CocktailsPage({ locale }: { locale: Locale }) {
               <a
                 key={group.category}
                 href={`#${group.category}`}
-                className="inline-flex min-h-11 items-center rounded-full border border-[var(--hairline-strong)] px-4 text-sm text-ink-2 transition-colors hover:border-ink hover:text-ink"
+                className="menu-chip"
               >
                 {copy.cocktails[group.category]}
               </a>
@@ -46,20 +47,43 @@ export async function CocktailsPage({ locale }: { locale: Locale }) {
         )}
       </PageHero>
 
+      {/* Each family of drinks a chapter of the card: its numeral and name
+          on the left, the drinks as on a printed bar list on the right —
+          number, name, a dotted leader, the ingredients, then one line. */}
       <section className="section">
-        <div className="container-page grid gap-14 md:gap-20">
-          {grouped.map((group) => (
+        <div className="container-page grid gap-16 md:gap-24">
+          {grouped.map((group, groupIndex) => (
             <div key={group.category} id={group.category} className="grid scroll-mt-28 gap-6 lg:grid-cols-12 lg:gap-12">
-              <h2 className="display-3 lg:col-span-3">{copy.cocktails[group.category]}</h2>
-              <ul className="grid border-t border-[var(--hairline-strong)] md:grid-cols-2 md:gap-x-12 lg:col-span-9">
-                {group.items.map((cocktail) => (
-                  <li key={cocktail.id} className="border-b border-[var(--hairline)] py-5">
-                    <h3 className="font-[family-name:var(--font-display)] text-2xl leading-tight">{cocktail.name}</h3>
-                    <p className="mt-1.5 text-sm text-accent">{t(cocktail.ingredients, locale)}</p>
-                    <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-2">{t(cocktail.description, locale)}</p>
+              <div className="lg:col-span-3">
+                <div className="lg:sticky lg:top-28">
+                  <p aria-hidden className="bar-no text-[1.1rem]">
+                    {ROMAN[groupIndex] ?? groupIndex + 1}
+                  </p>
+                  <h2 className="display-3 mt-2">{copy.cocktails[group.category]}</h2>
+                  <p className="mt-2 text-sm text-ink-3">
+                    {group.items.length} {locale === 'en' ? 'drinks' : 'drink'}
+                  </p>
+                </div>
+              </div>
+              <ol className="bar-list border-t border-[var(--hairline-strong)] lg:col-span-9">
+                {group.items.map((cocktail, index) => (
+                  <li key={cocktail.id} className="py-1">
+                    <div className="bar-row !pb-1">
+                      <h3 className="flex items-baseline gap-3 font-[family-name:var(--font-display)] text-[1.7rem] leading-tight">
+                        <span aria-hidden className="bar-no">
+                          N° {String(index + 1).padStart(2, '0')}
+                        </span>
+                        {cocktail.name}
+                      </h3>
+                      <span aria-hidden className="bar-leader" />
+                      <p className="text-sm text-accent max-sm:pl-[3.1rem]">{t(cocktail.ingredients, locale)}</p>
+                    </div>
+                    <p className="max-w-2xl pb-4 pl-[3.1rem] text-[0.95rem] leading-relaxed text-ink-2">
+                      {t(cocktail.description, locale)}
+                    </p>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </div>
           ))}
         </div>

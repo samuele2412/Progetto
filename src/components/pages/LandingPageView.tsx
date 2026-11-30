@@ -8,12 +8,13 @@ import { CheckIcon, WhatsAppIcon } from '@/components/icons';
 import type { LandingPage } from '@/db/schema';
 import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
-import { renderMarkdown } from '@/lib/markdown';
-import { getFaqs, getLandingPages, getNavigationLandings, getPackages } from '@/lib/queries';
+import { markdownHeadings, renderMarkdown } from '@/lib/markdown';
+import { getEventTypeBySlug, getFaqs, getLandingPages, getMediaAlt, getNavigationLandings, getPackages } from '@/lib/queries';
 import { landingNavLabel, landingPath, path } from '@/lib/routes';
 import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { typeset, whatsappLink } from '@/lib/utils';
+import { mediaExists } from '@/components/Media';
 
 /**
  * The parties closest to each one, for the «Altre occasioni» row under the
@@ -31,13 +32,25 @@ const RELATED: Record<string, string[]> = {
 
 export async function LandingPageView({ locale, landing }: { locale: Locale; landing: LandingPage }) {
   const topic = landing.faqTopic || 'general';
-  const [settings, packages, faqs, landings, navLandings] = await Promise.all([
+  const [settings, packages, faqs, landings, navLandings, eventType] = await Promise.all([
     getSettings(),
     getPackages(),
     getFaqs(topic),
     getLandingPages(),
     getNavigationLandings(),
+    getEventTypeBySlug(landing.eventTypeSlug),
   ]);
+  // The page's own photograph once there is one; until then the picture of
+  // its kind of party from the event types (the same mood photographs the
+  // form shows), described with the words written for that picture.
+  const heroImage = mediaExists(landing.heroImagePath)
+    ? landing.heroImagePath
+    : mediaExists(eventType?.imagePath)
+      ? eventType!.imagePath
+      : '';
+  const heroAlt = await getMediaAlt(heroImage, locale);
+  const body = t(landing.body, locale);
+  const headings = markdownHeadings(body);
   const copy = d(locale);
   const whatsappHref = whatsappLink(settings.contact.whatsapp, t(settings.contact.whatsappMessage, locale));
   const recommended = packages.find((pkg) => pkg.slug === landing.recommendedPackage);
@@ -76,7 +89,8 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
         eyebrow={copy.nav.events}
         title={t(landing.heroTitle, locale)}
         intro={t(landing.heroSubtitle, locale)}
-        imagePath={landing.heroImagePath}
+        imagePath={heroImage}
+        imageAlt={heroAlt}
       >
         <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-4" data-cta-zone>
           <Link
@@ -106,29 +120,29 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
         </div>
       </PageHero>
 
+      {/* On a phone the facts come straight after the opening, as a short
+          list; from a laptop up they move into the column beside the text. */}
       {highlights.length > 0 && (
-        <section className="border-b border-[var(--hairline)]">
-          <div className="container-page py-8 md:py-10">
-            <ul className="grid gap-x-10 gap-y-4 sm:grid-cols-2 lg:grid-cols-4">
-              {highlights.map((item) => (
-                <li key={item} className="flex items-start gap-3">
-                  <CheckIcon className="mt-1 h-3.5 w-3.5 text-accent" />
-                  <span className="text-[0.95rem] leading-relaxed text-ink-2">{typeset(item)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <section className="border-b border-[var(--hairline)] lg:hidden">
+          <ul className="container-page grid gap-x-8 gap-y-3.5 py-8 sm:grid-cols-2">
+            {highlights.map((item) => (
+              <li key={item} className="flex items-start gap-3">
+                <CheckIcon className="mt-1 h-3.5 w-3.5 text-accent" />
+                <span className="text-[0.95rem] leading-relaxed text-ink-2">{typeset(item)}</span>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 
       <section className="section">
-        <div className={`container-page grid gap-14 lg:gap-20 ${recommended ? 'lg:grid-cols-[1.5fr_1fr]' : ''}`}>
-          <div className="max-w-2xl">
-            <article className="prose-cordiale">{renderMarkdown(t(landing.body, locale))}</article>
+        <div className="container-page grid gap-14 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-7">
+            <article className="prose-cordiale max-w-2xl">{renderMarkdown(body, undefined, { headingIds: true })}</article>
 
             {/* The same row as the home's other occasions. */}
             {related.length > 0 && (
-              <p className="mt-14 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
+              <p className="mt-14 flex max-w-2xl flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
                 <span>{copy.nav.otherOccasions}</span>
                 {related.map((link) => (
                   <Link key={link.href} href={link.href} className="tap-target link-line text-ink-2 transition-colors hover:text-ink">
@@ -139,28 +153,82 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
             )}
           </div>
 
-          {recommended && (
-            <aside className="h-fit lg:sticky lg:top-28">
-              <p className="eyebrow mb-4">
-                {locale === 'en' ? 'Recommended format' : 'Formula consigliata'}
-              </p>
-              <PackageCard pkg={recommended} locale={locale} copy={copy} compact />
-            </aside>
-          )}
+          {/* Beside the text, travelling with it: where each part is, the
+              facts in short, and the button. Desktop only — on a phone the
+              same facts are above and the button is in the bar at the foot
+              of the screen. */}
+          <aside className="hidden lg:col-span-4 lg:col-start-9 lg:block">
+            <div className="sticky top-28 space-y-10">
+              {headings.length > 1 && (
+                <nav aria-label={copy.misc.onThisPage} className="toc">
+                  <p className="eyebrow">{copy.misc.onThisPage}</p>
+                  <ol className="mt-4 border-t border-[var(--hairline-strong)]">
+                    {headings.map((heading, index) => (
+                      <li key={heading.id}>
+                        <a href={`#${heading.id}`}>
+                          <span aria-hidden className="bar-no">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <span>{heading.text}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )}
+
+              {highlights.length > 0 && (
+                <div className="border border-[var(--hairline-strong)] bg-paper-2 p-6">
+                  <p className="eyebrow">{copy.misc.inShort}</p>
+                  <ul className="mt-4 space-y-3">
+                    {highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-3">
+                        <CheckIcon className="mt-1 h-3.5 w-3.5 text-accent" />
+                        <span className="text-[0.9375rem] leading-relaxed text-ink-2">{typeset(item)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link
+                    href={path('request', locale, {
+                      evento: landing.eventTypeSlug || undefined,
+                      pacchetto: packageSlug,
+                    })}
+                    className="btn btn-primary mt-6 w-full"
+                    data-track="quote"
+                    data-track-location="landing-aside"
+                  >
+                    {copy.cta.quote}
+                    <span aria-hidden className="arrow">
+                      →
+                    </span>
+                  </Link>
+                </div>
+              )}
+
+              {recommended && (
+                <div>
+                  <p className="eyebrow mb-4">
+                    {locale === 'en' ? 'Recommended format' : 'Formula consigliata'}
+                  </p>
+                  <PackageCard pkg={recommended} locale={locale} copy={copy} compact />
+                </div>
+              )}
+            </div>
+          </aside>
         </div>
       </section>
 
       {shownFaqs.length > 0 && (
-        <section className="section border-t border-[var(--hairline)]">
-          <div className="container-page">
-            <div className="max-w-4xl">
-              <h2 className="display-2">{t(settings.home.faqTitle, locale)}</h2>
-              <div className="mt-8">
-                <FaqList faqs={shownFaqs} locale={locale} />
-              </div>
+        <section className="section border-t border-[var(--hairline)] bg-paper-2">
+          <div className="container-page grid gap-10 lg:grid-cols-12 lg:gap-16">
+            <div className="lg:col-span-4">
+              <h2 className="display-aside">{t(settings.home.faqTitle, locale)}</h2>
               <Link href={path('faq', locale)} className="link-more mt-6">
                 <span className="label">{copy.cta.allQuestions}</span> <span aria-hidden className="arrow">→</span>
               </Link>
+            </div>
+            <div className="lg:col-span-7 lg:col-start-6">
+              <FaqList faqs={shownFaqs} locale={locale} />
             </div>
           </div>
         </section>

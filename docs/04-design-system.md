@@ -1,5 +1,18 @@
 # 04 — Design system
 
+> **Redesign del 30 novembre 2026** (dettagli, misure e test in
+> [`16-redesign-novembre-2026.md`](16-redesign-novembre-2026.md)). Stessa
+> palette, stessi font, stesse regole di accessibilità; cambia la presenza.
+> Il **menu del telefono** è riprogettato da zero (§ 4.5). Una **fascia
+> avorio** (`.tone-day`) entra anche nel tema scuro, dove la pagina era una
+> fila di neri. Le superfici notturne hanno una **grana** leggera. Tre segni
+> nuovi, tutti disegnati: il **nastro** delle occasioni e il **sigillo**,
+> che si muovono solo con lo scorrimento, e il **nome a tutta larghezza**
+> in fondo a ogni pagina. La carta è impaginata come un **menu da bar
+> stampato** (N°, puntini guida). Le pagine interne hanno un'**apertura a
+> due colonne** con la luce calda di una lampada (`.page-glow`) e, dove c'è,
+> la foto. Pagine feste e articoli hanno a lato l'**indice** e il pulsante.
+>
 > **Missione premium (25 ottobre 2026).** Meno dispersione, più carattere,
 > più chiarezza. La palette è quella del brief — carbone `#151411`, avorio
 > `#F3EEE4`, champagne desaturato `#C8B58F` solo come accento, marrone
@@ -252,6 +265,18 @@ Classi CSS in `@layer components`, non componenti React.
   link porta giù. `.hero-scrim` vela la foto dove sta il testo. Su ogni
   schermo, da 320×568 a 1920×1080 e col telefono in orizzontale, il titolo
   sta su due righe e il pulsante è nella prima schermata.
+  **Al telefono** (dal 30 novembre 2026) la foto è la parte alta dello
+  schermo e non più una trama sotto un blocco di testo: il velo è leggero
+  dove non c'è scritto nulla e il testo porta la sua notte
+  (`.hero-content::before`), che si addensa poco sopra l'occhiello, quindi
+  il contrasto non dipende più dall'altezza dello schermo (occhiello 10:1,
+  titolo 15:1, testo 12,8:1 su iPhone 13, SE e Pixel 7). Il testo parte da
+  `max(9rem, 30svh)`, «Scopri il servizio» sparisce sotto i 640 px (si
+  scende scorrendo) e la frase passa a 16 px. Lo strato della foto si ferma
+  all'84% dello schermo: un'immagine che copre tutta la finestra è per
+  Chrome uno sfondo e non conta come elemento più grande, e la misura
+  ricadeva sul nome nell'intestazione in attesa del font. Da 1280 px il
+  sigillo sta sopra il bicchiere della foto.
 - **Sezioni della home** (`src/components/pages/HomePage.tsx`), una domanda
   per sezione:
   - **I. Il servizio** (`#servizio`) — perché un bartender privato: il
@@ -298,14 +323,50 @@ Classi CSS in `@layer components`, non componenti React.
   date passate o i valori inventati), dove si lasciano nome e numero.
   Funziona anche senza JavaScript. Tutte le risposte sono facoltative.
 - **Intestazione** — il nome in Cormorant, quattro voci (Il servizio,
-  Cocktail, Chi sono, FAQ), lingua, tema, pulsante. Nessun menu a tendina: i
-  tipi di festa sono nelle occasioni della home e nel footer. Trasparente
-  sopra la foto della home, poi piena con un filetto e 8 px più bassa quando
-  si scorre.
-- **Menu del telefono** — a tutta altezza, sempre nella pagina e animato in
-  entrata e in uscita (`.mobile-menu`): le quattro voci grandi con il loro
-  numero, lingua e pulsante in fondo. Chiuso è `visibility: hidden`, quindi
-  fuori dal `Tab` e dai lettori di schermo.
+  Cocktail, Chi sono, FAQ), lingua, tema, pulsante. Nessun menu a tendina.
+  Trasparente sopra la foto della home e in cima alle pagine; appena si
+  scorre, la superficie (`.header-surface`, uno strato a sé) diventa carta
+  traslucida con una sfocatura dietro (pieno dove il browser non la
+  supporta) e la barra si abbassa di 8 px. La sfocatura sta su uno strato
+  separato e non sull'`<header>`: un `backdrop-filter` sull'intestazione la
+  renderebbe il contenitore del menu fisso, alto 64 px.
+- **Pulsante del menu** — una parola e due linee («Menu», `.menu-toggle`):
+  le linee da sole sono una convenzione, la parola lo dice. All'apertura la
+  parola scorre su «Chiudi» (le due parole condividono una cella di griglia,
+  quindi il pulsante non cambia larghezza) e le linee si incrociano. Nome
+  accessibile «Apri il menu» / «Chiudi il menu», che contiene la parola
+  visibile (WCAG 2.5.3).
+- **Menu del telefono** (`#site-menu`, `.site-menu`) — la notte del bar su
+  tutto lo schermo, in entrambi i temi (`tone-night`, grana, una luce calda
+  in alto dove sta il pulsante e un'ombra espresso in basso). Si apre come
+  un **cerchio che cresce dal pulsante** premuto (il centro è misurato al
+  tocco) e si richiude dentro di lui; i nomi delle pagine salgono da una
+  maschera uno dopo l'altro, il resto arriva subito dopo. Dall'alto:
+  - «Pagine»: le quattro voci grandi (2,05–2,8 rem), ciascuna con il suo
+    numero e **una riga che dice cosa c'è** («Cosa porto e come funziona»,
+    «Classici, freschi e analcolici»…), freccia a destra; la pagina in cui
+    si è sta in oro con un punto;
+  - «Per quale festa»: le pagine dei tipi di festa come pillole;
+  - Galleria, Collaboriamo, Journal e le pagine del pannello segnate per i
+    link, in piccolo;
+  - la lingua per esteso, «Italiano / English», come coppia di pillole;
+  - in fondo, **fissato al bordo dello schermo** mentre il resto scorre sotto
+    (`.menu-dock`): «Richiedi un preventivo gratuito», WhatsApp se il numero
+    è impostato, e la disponibilità («Rispondo io, anche quando sono a
+    bordo.»). Su un iPhone SE il pulsante resta nella prima schermata.
+
+  Comportamento: lo scorrimento della pagina è bloccato su `<html>` (l'unico
+  che regge su iOS Safari) e la larghezza della barra di scorrimento è resa
+  come margine, così nulla salta; il menu scorre da solo e trattiene il
+  gesto (`overscroll-behavior: contain`). Tutto il resto della pagina è
+  `inert`, quindi `Tab` gira tra barra e menu. `Esc` chiude e rimette il
+  focus sul pulsante; qualsiasi link lo chiude, anche quello della pagina in
+  cui si è (che non cambia indirizzo); passare a desktop lo chiude e sblocca
+  lo scorrimento. Chiuso è `visibility: hidden` dopo l'animazione: fuori dal
+  `Tab` e dai lettori di schermo. Con «riduci movimento» appare e basta.
+  Durante l'apertura l'intestazione si posa sulla notte del menu, con una
+  banda sfumata che lascia scorrere i link sotto il nome. Provato con 24
+  controlli automatici (§ 4.8).
 - **Barra del telefono** — `MobileActionBar`: compare dopo l'apertura
   (560 px di scorrimento) e si fa da parte dove la pagina mostra già i suoi
   pulsanti, gli elementi marcati `data-cta-zone` (apertura della home e delle
@@ -315,17 +376,64 @@ Classi CSS in `@layer components`, non componenti React.
   footer, e non copre mai il pulsante del modulo rapido; un secondo
   IntersectionObserver con l'area estesa sopra lo schermo lo sa anche dopo
   uno scorrimento velocissimo. Non c'è nel modulo.
-- **Footer** — fascia scura e più corta: il nome (più piccolo di prima),
-  il descrittore, la frase del brand su due righe, tre colonne (Esplora,
-  Occasioni, Contatti), solo i contatti e i profili davvero impostati, le
-  note legali e «Torna su». «Occasioni» elenca tutte le pagine dei tipi di
-  festa collegate dal sito; le pagine create nel pannello e segnate per i
-  link del sito (prima finivano nel menu «Eventi») stanno in «Esplora».
+- **Footer** — fascia scura con grana: l'occhiello con il filetto, la frase
+  del brand grande su due righe, tre colonne (Esplora, Occasioni, Contatti),
+  solo i contatti e i profili davvero impostati; poi **il nome a tutta
+  larghezza** (`.wordmark-mega`), dimensionato sulla colonna con un'unità di
+  contenitore e sulla lunghezza del nome (`--chars`), così tocca entrambi i
+  margini a ogni larghezza anche se il nome cambia dal pannello; è un
+  disegno del marchio, `aria-hidden`, non un titolo. Sotto, le note legali e
+  «Torna su».
 - **Passaggi** — `StepList` (pagina del servizio e page builder): numero
   grande in `accent`, filetto che parte dal numero, titolo, testo.
 - **Immagini mancanti** — `Media` mostra un segnaposto tratteggiato
   (`.placeholder-hatch`); dove una foto è facoltativa la pagina usa
   `mediaExists()` e la omette.
+
+- **Fascia avorio** — `.tone-day`, il contrario di `.tone-night`: impone i
+  valori del tema chiaro a una sezione in entrambi i temi. La usano le
+  occasioni della home, «Quanto costa» nel servizio e «Come lavoro» in Chi
+  sono. Di notte la home alterna così copertina scura, una doppia pagina
+  chiara e le fasce scure; di giorno quelle sezioni restano sul
+  `paper-2`. I contrasti sono quelli del tema chiaro (§ 4.2).
+- **Grana** — `.grain`: un tassello di rumore grigio al 5,5% (SVG
+  `feTurbulence` in un `data:` URI, 180 px, ripetuto) sopra il colore e
+  sotto il contenuto: apertura della home, «La carta», contatto finale,
+  footer, menu del telefono. Abbassa il contrasto di poco (titolo
+  dell'apertura 15:1 invece di 16,6:1).
+- **Nastro** — `Ribbon` (`src/components/blocks/Ornaments.tsx`, `.ribbon`):
+  i nomi delle pagine feste in corsivo grande, uno pieno e uno a filo
+  alternati, separati da una stella a quattro punte, in cima alla fascia
+  delle occasioni. Decorativo (`aria-hidden`): le stesse pagine sono link
+  subito sotto.
+- **Sigillo** — `Seal`: un timbro rotondo con il calice al centro e una riga
+  di testo attorno («Cordiale · Bartender privato · Roma e provincia ·»),
+  sopra la foto dell'apertura da 1280 px e nel contatto finale al posto del
+  calice di prima. `aria-hidden`.
+- **Carta da bar** — `.bar-list`, `.bar-row`, `.bar-no`: «N° 01», il nome,
+  una riga di puntini in champagne, gli ingredienti; al telefono gli
+  ingredienti vanno sotto il nome e i puntini spariscono. La usano «La
+  carta» in home, la pagina Cocktail (con i capitoli I, II, III a sinistra,
+  fissi mentre si scorre) e la formazione in Chi sono. `.bar-no` è anche il
+  numero di indici, capitoli e voci del menu.
+- **Apertura delle pagine interne** — `PageHero`: luce calda dall'angolo
+  (`.page-glow`, due gradienti radiali). Con una foto che esiste davvero,
+  da 1024 px testo a sinistra (7 colonne) e foto a destra (5, proporzione
+  5:6), al telefono la foto sotto il testo (4:3). La usano Chi sono (il
+  ritratto), il servizio (`homePhotos.service1`) e le pagine feste (la foto
+  della pagina, o quella del suo tipo di evento finché non c'è, con l'`alt`
+  scritto per quella foto nella libreria). `variant="form"` per il modulo:
+  titolo più piccolo e spazi stretti al telefono, così la prima domanda è
+  nella prima schermata.
+- **Indice e «In breve»** — accanto al testo delle pagine feste e degli
+  articoli, da 1024 px, una colonna che segue la lettura: «In questa pagina»
+  (i `##` del testo, numerati, con ancore generate da `markdownHeadings`) e,
+  nelle feste, i punti chiave con il pulsante del preventivo che porta già
+  il tipo di evento. Al telefono i punti chiave stanno subito dopo
+  l'apertura e il pulsante è nella barra in basso.
+- **Capitoli** — domande frequenti e cocktail: numero romano, nome e conteggio
+  a sinistra, fissi mentre si scorre; le voci a destra. In apertura, i temi
+  come pillole (`.menu-chip`) che portano al capitolo.
 
 ## 4.6 Spaziature e griglia
 
@@ -370,7 +478,12 @@ Leggero e fatto in casa: CSS e un piccolo componente
    errori che scendono, chip, la risposta delle domande che si apre, il
    pulsante dell'intestazione che si riempie, menu del telefono, cambio di
    tema. Solo `transform`, `opacity`, colori e, per le risposte, l'altezza.
-5. **Mai** — scorrimento dirottato, parallasse, cursori personalizzati,
+5. **Legato allo scorrimento** — il nastro delle occasioni scorre di lato e il
+   sigillo ruota mentre la pagina scorre (`animation-timeline: view()` e
+   `scroll()`): si muovono solo quando si muove chi legge, mai da soli, e si
+   fermano con lui — niente da mettere in pausa (WCAG 2.2.2). Senza supporto
+   o con «riduci movimento» sono fermi.
+6. **Mai** — scorrimento dirottato, parallasse, cursori personalizzati,
    animazioni necessarie per leggere, animazioni senza fine.
 
 `prefers-reduced-motion: reduce` azzera durate e ritardi (le animazioni
@@ -437,6 +550,11 @@ Requisiti trattati come vincoli di build, non come rifiniture.
   animazione. `ScrollReveal` legge le posizioni dalle notifiche
   dell'IntersectionObserver invece di misurare ogni elemento, così non
   costringe il browser a impaginare tutta la pagina al caricamento.
+- **Il corsivo resta della home** (30 novembre 2026) — numeri, capitoli,
+  voce attiva del menu e citazione di Chi sono sono in tondo: un solo
+  numerale in corsivo, anche nel menu nascosto, faceva scaricare il file da
+  39 KB su ogni pagina. Il nastro e il titolo dell'apertura, che lo usano,
+  sono in home, dove è precaricato.
 - **Font** — precaricati solo Cormorant tondo e DM Sans (66 KB in tutto,
   contro i 115 KB di prima); il corsivo è precaricato solo dalla home, dove il
   titolo lo usa subito, e fuori dalla home non si scarica affatto (la frase

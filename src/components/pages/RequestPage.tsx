@@ -64,10 +64,10 @@ export async function RequestPage({
         eyebrow={t(settings.brand.descriptor, locale)}
         title={t(settings.requestForm.title, locale)}
         intro={t(settings.requestForm.intro, locale)}
-        compact
+        variant="form"
       />
 
-      <section className="section !pt-10">
+      <section className="section !pt-6 md:!pt-10">
         <div className="container-page grid gap-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
           <div>
             <RequestForm

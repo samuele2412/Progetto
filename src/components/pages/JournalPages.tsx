@@ -6,7 +6,7 @@ import { Media, mediaExists } from '@/components/Media';
 import type { Post } from '@/db/schema';
 import { d } from '@/lib/dictionary';
 import { formatDate, t, type Locale } from '@/lib/i18n';
-import { markdownToPlainText, renderMarkdown } from '@/lib/markdown';
+import { markdownHeadings, markdownToPlainText, renderMarkdown } from '@/lib/markdown';
 import { getPosts } from '@/lib/queries';
 import { journalPath, path } from '@/lib/routes';
 import { absoluteUrl, articleJsonLd, breadcrumbJsonLd } from '@/lib/seo';
@@ -45,7 +45,7 @@ export async function JournalIndexPage({ locale }: { locale: Locale }) {
             // choosing what to read actually needs. A cover appears beside its
             // article as soon as the file exists.
             <ul className="max-w-4xl border-t border-[var(--hairline-strong)]">
-              {posts.map((post) => {
+              {posts.map((post, index) => {
                 const slug = locale === 'en' ? post.slugEn : post.slugIt;
                 const hasCover = mediaExists(post.coverImagePath);
                 return (
@@ -60,9 +60,14 @@ export async function JournalIndexPage({ locale }: { locale: Locale }) {
                         </div>
                       )}
                       <div>
-                        <p className="text-xs text-ink-3">
-                          {formatDate(post.publishedAt, locale)} · {readingMinutes(t(post.body, locale))}{' '}
-                          {copy.misc.readingTime}
+                        <p className="flex items-baseline gap-3 text-xs text-ink-3">
+                          <span aria-hidden className="bar-no text-[0.95rem]">
+                            N° {String(posts.length - index).padStart(2, '0')}
+                          </span>
+                          <span>
+                            {formatDate(post.publishedAt, locale)} · {readingMinutes(t(post.body, locale))}{' '}
+                            {copy.misc.readingTime}
+                          </span>
                         </p>
                         <h2 className="display-3 mt-2 transition-colors group-hover:text-accent-strong">{t(post.title, locale)}</h2>
                         <p className="mt-3 max-w-xl leading-relaxed text-ink-2">{t(post.excerpt, locale)}</p>
@@ -94,6 +99,10 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
   // The last real change: saved from the panel or by a content update. Never
   // before the publication date, which the panel lets the owner move.
   const modified = new Date(Math.max(published.getTime(), new Date(post.updatedAt).getTime()));
+  // Shown only when the article really changed after the day it came out.
+  const updated = formatDate(modified, locale) !== formatDate(published, locale);
+  const headings = markdownHeadings(body);
+  const authorName = settings.about.personName.trim() || 'Samuele';
 
   return (
     <>
@@ -101,16 +110,34 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
           footer), with the measure kept by the inner width: a centred column
           was the one page off the site's vertical line. */}
       <article>
-        <header className="border-b border-[var(--hairline)]">
+        <header className="page-glow border-b border-[var(--hairline)]">
           <div className="container-page py-14 md:py-20">
             <div className="max-w-3xl">
               <Link href={path('journal', locale)} className="tap-target text-sm text-ink-3 transition-colors hover:text-ink">
                 ← Journal
               </Link>
-              <h1 className="display-2 mt-6">{t(post.title, locale)}</h1>
-              <p className="mt-5 text-sm text-ink-3">
-                {copy.misc.published} {formatDate(post.publishedAt, locale)} · {readingMinutes(body)}{' '}
-                {copy.misc.readingTime}
+              <h1 className="display-2 hero-rise mt-6">{t(post.title, locale)}</h1>
+              {/* Who wrote it and when, in the open: the same facts the
+                  structured data gives Google (author, published, modified). */}
+              <p className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-3">
+                <span className="text-ink">{authorName}</span>
+                <span aria-hidden>·</span>
+                <span>
+                  {copy.misc.published}{' '}
+                  <time dateTime={published.toISOString()}>{formatDate(published, locale)}</time>
+                </span>
+                {updated && (
+                  <>
+                    <span aria-hidden>·</span>
+                    <span>
+                      {copy.misc.updated} <time dateTime={modified.toISOString()}>{formatDate(modified, locale)}</time>
+                    </span>
+                  </>
+                )}
+                <span aria-hidden>·</span>
+                <span>
+                  {readingMinutes(body)} {copy.misc.readingTime}
+                </span>
               </p>
               <p className="lede mt-6 max-w-2xl">{t(post.excerpt, locale)}</p>
             </div>
@@ -131,8 +158,43 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
           </div>
         )}
 
-        <div className="container-page pb-16 pt-10 md:pb-24 md:pt-14">
-          <div className="prose-cordiale max-w-2xl">{renderMarkdown(body)}</div>
+        <div className="container-page grid gap-12 pb-16 pt-10 md:pb-24 md:pt-14 lg:grid-cols-12 lg:gap-16">
+          <div className="prose-cordiale max-w-2xl lg:col-span-7">{renderMarkdown(body, undefined, { headingIds: true })}</div>
+
+          {/* The article's parts beside it, travelling with the reading, and
+              the one way on once the question is answered. Desktop only. */}
+          {headings.length > 2 && (
+            <aside className="hidden lg:col-span-4 lg:col-start-9 lg:block">
+              <div className="sticky top-28 space-y-8">
+                <nav aria-label={copy.misc.onThisPage} className="toc">
+                  <p className="eyebrow">{copy.misc.onThisPage}</p>
+                  <ol className="mt-4 border-t border-[var(--hairline-strong)]">
+                    {headings.map((heading, index) => (
+                      <li key={heading.id}>
+                        <a href={`#${heading.id}`}>
+                          <span aria-hidden className="bar-no">
+                            {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <span>{heading.text}</span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+                <Link
+                  href={path('request', locale)}
+                  className="btn btn-primary w-full"
+                  data-track="quote"
+                  data-track-location="article-aside"
+                >
+                  {copy.cta.quoteLong}
+                  <span aria-hidden className="arrow">
+                    →
+                  </span>
+                </Link>
+              </div>
+            </aside>
+          )}
         </div>
       </article>
 
@@ -175,7 +237,7 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
           modifiedTime: modified.toISOString(),
           locale,
           // He writes them: the author is the person, not the brand.
-          authorName: settings.about.personName.trim() || 'Samuele',
+          authorName,
         })}
       />
       <JsonLd

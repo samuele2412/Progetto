@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Media, mediaExists } from '@/components/Media';
 import { FaqList } from '@/components/blocks/FaqList';
 import { FinalCta } from '@/components/blocks/FinalCta';
+import { Ribbon, Seal } from '@/components/blocks/Ornaments';
 import { JsonLd } from '@/components/JsonLd';
 import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
@@ -136,6 +137,9 @@ export async function HomePage({ locale }: { locale: Locale }) {
       href: landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale),
     }));
 
+  // The ribbon names every party page linked from the site, in menu order.
+  const ribbonWords = landings.map((landing) => landingNavLabel(t(landing.heroTitle, locale), locale));
+
   const facts = settings.about.facts[locale]?.length ? settings.about.facts[locale] : settings.about.facts.it;
   const featured = cocktails.slice(0, 3);
   const questions = faqs.slice(0, HOME_QUESTIONS);
@@ -155,8 +159,12 @@ export async function HomePage({ locale }: { locale: Locale }) {
           CSS only (globals.css, "The hero's opening") and ends on the page as
           it would be without it. */}
       <section className="hero on-image relative isolate -mt-16 flex flex-col justify-end overflow-hidden bg-night md:-mt-20">
-        {/* Background only: nothing in it should catch a click or a tap. */}
-        <div className="pointer-events-none absolute inset-0 -z-10">
+        {/* Background only: nothing in it should catch a click or a tap.
+            On a phone it stops short of the foot of the screen (the copy's
+            own night covers that part anyway): a picture that fills the whole
+            viewport is taken by Chrome for a background and left out of the
+            page's largest paint, which then waited for a font instead. */}
+        <div className="pointer-events-none absolute inset-0 -z-10 max-lg:bottom-auto max-lg:h-[min(100%,84svh)]">
           {settings.hero.videoPath ? (
             <video
               className="absolute inset-0 h-full w-full object-cover"
@@ -188,9 +196,18 @@ export async function HomePage({ locale }: { locale: Locale }) {
           )}
           <div aria-hidden className="hero-veil absolute inset-0" />
           <div aria-hidden className="hero-scrim absolute inset-0" />
+          <div aria-hidden className="grain absolute inset-0" />
         </div>
 
-        <div className="hero-content container-page w-full pt-32 md:pt-36">
+        {/* The stamp, over the glass in the photograph: from a laptop up,
+            where there is room beside the copy. It turns with the scroll. */}
+        <Seal
+          id="hero"
+          text={`${settings.brand.name} · ${t(settings.brand.descriptor, locale)} · `}
+          className="hero-in absolute bottom-[clamp(7rem,12vh,9rem)] right-[max(4rem,env(safe-area-inset-right))] hidden w-[10.5rem] text-cream/90 xl:grid"
+        />
+
+        <div className="hero-content container-page w-full pt-[max(9rem,30svh)] lg:pt-36">
           <div className="max-w-[62rem]">
             {/* The kicker sits inside the h1 on purpose: what he does and where
                 is read as part of the heading, with the promise. */}
@@ -209,7 +226,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               </span>
               {/* Invisible between two blocks, but without it the heading's
                   text reads "…Roma e provinciaIl cocktail bar" to a crawler. */}{' '}
-              <span className="display-hero hero-title mt-6 block md:mt-8">
+              <span className="display-hero hero-title mt-5 block md:mt-8">
                 {heroLines.map((line, index) => (
                   <Fragment key={index}>
                     {index > 0 && ' '}
@@ -223,12 +240,12 @@ export async function HomePage({ locale }: { locale: Locale }) {
                 ))}
               </span>
             </h1>
-            <p className="lede hero-in mt-7 max-w-[34rem] md:mt-9" style={{ '--d': '0.6s' } as CSSProperties}>
+            <p className="lede hero-lede hero-in mt-5 max-w-[34rem] md:mt-9" style={{ '--d': '0.6s' } as CSSProperties}>
               {typeset(t(settings.hero.subtitle, locale))}
             </p>
 
             <div
-              className="hero-actions hero-in mt-9 flex flex-wrap items-center gap-x-8 gap-y-5 md:mt-11"
+              className="hero-actions hero-in mt-7 flex flex-wrap items-center gap-x-8 gap-y-5 md:mt-11"
               style={{ '--d': '0.7s' } as CSSProperties}
               data-cta-zone
             >
@@ -245,7 +262,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
               </Link>
               {/* Down to the next section, not away to another page: the
                   first screen leads into the second. */}
-              <a href="#servizio" className="link-more">
+              <a href="#servizio" className="link-more max-sm:hidden">
                 <span className="label">{t(settings.hero.secondaryCta, locale)}</span>
               </a>
             </div>
@@ -339,7 +356,10 @@ export async function HomePage({ locale }: { locale: Locale }) {
       {/* ================= II. LE OCCASIONI ================= */}
       {/* Three kinds of party, three pictures, three pages. Each card is one
           link — picture, title and line — so the whole of it can be tapped. */}
-      <section className="section bg-paper-2">
+      {/* A band of paper in either theme (.tone-day): by night it is the one
+          light spread between the dark cover and the dark bands below. */}
+      <section className="tone-day section overflow-hidden bg-paper-2 !pt-8 md:!pt-12">
+        <Ribbon words={ribbonWords} className="mb-14 border-y border-[var(--hairline)] py-5 md:mb-20 md:py-7" />
         <div className="container-page">
           <div className="max-w-3xl" data-reveal>
             <SectionMark numeral="II">{t(settings.home.occasionsEyebrow, locale)}</SectionMark>
@@ -407,7 +427,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
       {/* The drinks: his own sentence about how he chooses them, three names
           from the list and three pictures of the light they are made in. A
           taste, not the catalogue: the list and the gallery are a link away. */}
-      <section className="section render-lazy tone-night bg-paper">
+      <section className="section render-lazy tone-night grain bg-paper">
         <div className="container-page grid gap-14 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5" data-reveal>
             <SectionMark numeral="III">{t(settings.home.cocktailsTitle, locale)}</SectionMark>
@@ -429,14 +449,17 @@ export async function HomePage({ locale }: { locale: Locale }) {
             <p className="copy mt-7 max-w-xl">{typeset(t(settings.method.body, locale))}</p>
 
             {featured.length > 0 && (
-              <ul className="mt-10 border-t border-[var(--hairline-strong)]" aria-label={t(settings.home.cocktailsTitle, locale)}>
-                {featured.map((cocktail) => (
-                  <li
-                    key={cocktail.id}
-                    className="grid gap-1 border-b border-[var(--hairline)] py-4 sm:flex sm:items-baseline sm:justify-between sm:gap-6"
-                  >
-                    <h3 className="text-[1.6rem] leading-tight">{cocktail.name}</h3>
-                    <p className="text-sm text-ink-3">{t(cocktail.ingredients, locale)}</p>
+              <ul className="bar-list mt-10 border-t border-[var(--hairline-strong)]" aria-label={t(settings.home.cocktailsTitle, locale)}>
+                {featured.map((cocktail, index) => (
+                  <li key={cocktail.id} className="bar-row">
+                    <h3 className="flex items-baseline gap-3 text-[1.6rem] leading-tight">
+                      <span aria-hidden className="bar-no">
+                        N° {String(index + 1).padStart(2, '0')}
+                      </span>
+                      {cocktail.name}
+                    </h3>
+                    <span aria-hidden className="bar-leader" />
+                    <p className="text-sm text-ink-3 max-sm:pl-[3.1rem]">{t(cocktail.ingredients, locale)}</p>
                   </li>
                 ))}
               </ul>

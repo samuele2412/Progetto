@@ -19,10 +19,17 @@ export function LanguageSwitcher({
   locale,
   slugPairs,
   className,
+  variant = 'short',
 }: {
   locale: Locale;
   slugPairs: SlugPair[];
   className?: string;
+  /**
+   * 'short': "IT / EN", in the header bar. 'full': the two languages by their
+   * own names as a pair of pills, in the phone menu, where there is room to
+   * say it plainly.
+   */
+  variant?: 'short' | 'full';
 }) {
   const pathname = usePathname() ?? `/${locale}`;
   const searchParams = useSearchParams();
@@ -57,6 +64,25 @@ export function LanguageSwitcher({
     }
 
     return `/${target}`;
+  }
+
+  if (variant === 'full') {
+    return (
+      <div className={cn('lang-pills', className)}>
+        {locales.map((target) => (
+          <Link
+            key={target}
+            href={translate(target)}
+            hrefLang={target}
+            lang={target}
+            aria-current={target === locale ? 'true' : undefined}
+            className="lang-pill"
+          >
+            {localeLabel[target]}
+          </Link>
+        ))}
+      </div>
+    );
   }
 
   return (

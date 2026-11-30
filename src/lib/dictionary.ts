@@ -33,6 +33,25 @@ export const dictionary = {
     toLightTheme: { it: 'Passa al tema chiaro', en: 'Switch to the light theme' },
     toDarkTheme: { it: 'Passa al tema scuro', en: 'Switch to the dark theme' },
   },
+  /**
+   * The phone menu. Each of the four pages gets one line saying what is on
+   * it, so the menu answers "where do I find…" without a tap: the same facts
+   * the pages themselves state, nothing new.
+   */
+  menu: {
+    /** The visible word on the button, beside the two lines. */
+    open: { it: 'Menu', en: 'Menu' },
+    close: { it: 'Chiudi', en: 'Close' },
+    pages: { it: 'Pagine', en: 'Pages' },
+    occasions: { it: 'Per quale festa', en: 'For which party' },
+    more: { it: 'Altro', en: 'More' },
+    language: { it: 'Lingua', en: 'Language' },
+    current: { it: 'pagina attuale', en: 'current page' },
+    packagesNote: { it: 'Cosa porto e come funziona', en: 'What I bring and how it works' },
+    cocktailsNote: { it: 'Classici, freschi e analcolici', en: 'Classics, fresh drinks, alcohol-free' },
+    aboutNote: { it: 'Bartender da quando avevo 16 anni', en: 'Behind the bar since I was 16' },
+    faqNote: { it: 'Costi, date, cosa serve sul posto', en: 'Cost, dates, what I need on site' },
+  },
   cta: {
     // One name for the one action, everywhere: short where space is short
     // (header, phone bar, footer), with «gratuito» where the button leads a
@@ -206,7 +225,12 @@ export const dictionary = {
   },
   misc: {
     reference: { it: 'Riferimento', en: 'Reference' },
+    /** The contents list beside a long page. */
+    onThisPage: { it: 'In questa pagina', en: 'On this page' },
+    /** The box of key facts beside a party page. */
+    inShort: { it: 'In breve', en: 'In short' },
     published: { it: 'Pubblicato il', en: 'Published on' },
+    updated: { it: 'Aggiornato il', en: 'Updated on' },
     readingTime: { it: 'min di lettura', en: 'min read' },
     notFoundTitle: { it: 'Pagina non trovata', en: 'Page not found' },
     notFoundBody: {
@@ -283,6 +307,7 @@ export function d(locale: Locale) {
 
   return {
     nav: resolve(dictionary.nav),
+    menu: resolve(dictionary.menu),
     cta: resolve(dictionary.cta),
     footer: resolve(dictionary.footer),
     packages: resolve(dictionary.packages),

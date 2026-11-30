@@ -262,6 +262,38 @@
   }
 
   /*
+   * A day band — the ivory palette whatever the theme: the counterpart of
+   * .tone-night. By night the page is a run of near-blacks, and one band of
+   * paper in the middle of it gives the home the rhythm of a printed
+   * magazine, a dark cover and a light spread. Every value is the light
+   * theme's own, so the contrast figures in docs/04 hold unchanged.
+   */
+  .tone-day {
+    color-scheme: light;
+    --color-paper: #f3eee4;
+    --color-paper-2: #ebe4d7;
+    --color-paper-3: #ddd2bf;
+    --color-field: #faf7f1;
+    --color-ink: #151411;
+    --color-ink-2: #3b342c;
+    --color-ink-3: #69625a;
+    --color-accent: #73603e;
+    --color-accent-strong: #49382c;
+    --color-accent-soft: #efe7d9;
+    --color-brass: #c8b58f;
+    --color-danger: #a23b2a;
+    --hairline: rgb(21 20 17 / 0.12);
+    --hairline-strong: rgb(21 20 17 / 0.26);
+    --field-border: rgb(21 20 17 / 0.5);
+    --focus-ring: rgb(115 96 62 / 0.24);
+    --cta: #151411;
+    --cta-hover: #49382c;
+    --cta-text: #f3eee4;
+    background-color: var(--color-paper);
+    color: var(--color-ink-2);
+  }
+
+  /*
    * Copy over a darkened photograph — the home hero, and the header while it
    * floats over it. The same roles, re-pointed at light values, so everything
    * inside (headings, the lede, links, the primary button, focus rings) needs
@@ -860,9 +892,15 @@
     }
   }
 
-  /* The eyebrow's separator becomes a line break on a phone (see HomePage). */
+  /* An eyebrow's separator becomes a line break on a phone (HomePage,
+     PageHero): "Bartender privato" over "Roma e provincia", whatever the
+     face. Left to the width, the fallback (wider in capitals: 346px against
+     313 in Italian, 363 against 325 in English) wrapped where the real font
+     did not, and the opening jumped by a line when the font arrived — on the
+     inner pages too, between 400 and 440px. */
   @media (max-width: 639px) {
     .eyebrow-sep { display: block; height: 0; overflow: hidden; }
+    .hero-lede { font-size: 1rem; line-height: 1.58; }
   }
 
   /* The last line of the headline in italic, set a little in: the turn from
@@ -871,6 +909,181 @@
   .hero-title .line-last { font-style: italic; font-weight: 400; }
   @media (min-width: 768px) {
     .hero-title .line { padding-left: calc(var(--i, 0) * 0.42em); }
+  }
+
+  /* On a phone the photograph is the top of the screen, not a texture under
+     a block of copy: the veil is light where nothing is written, and the
+     copy carries its own night under it (::before), deepening from a few
+     lines above the eyebrow down. Its contrast therefore no longer depends
+     on how tall the screen is or how long the headline runs. */
+  @media (max-width: 1023px) {
+    .hero { min-height: min(100svh, 52rem); }
+    .hero-scrim {
+      background:
+        linear-gradient(to bottom, rgb(16 15 12 / 0.7) 0%, rgb(16 15 12 / 0.18) 16%, rgb(16 15 12 / 0.08) 32%, rgb(16 15 12 / 0.3) 52%);
+    }
+    .hero-content { position: relative; z-index: 0; }
+    .hero-content::before {
+      content: '';
+      position: absolute;
+      z-index: -1;
+      inset: calc(max(9rem, 30svh) - 7rem) 0 0 0;
+      background: linear-gradient(to bottom, rgb(16 15 12 / 0) 0, rgb(16 15 12 / 0.84) 5.5rem, rgb(16 15 12 / 0.94) 8rem, rgb(16 15 12 / 0.97) 100%);
+      pointer-events: none;
+    }
+  }
+
+  /* --- Ribbon ----------------------------------------------------------- */
+  /* The parties he works, set large in the italic and drifting sideways as
+     the page scrolls past — moved by the reader's own scroll, never on a
+     timer, so nothing moves on its own (WCAG 2.2.2) and it stops when the
+     reader stops. Without scroll-driven animations, or with reduced motion,
+     it is a still line, cut by the edge of the screen like a headline that
+     runs off the page. Decorative: the same pages are linked right below. */
+  .ribbon { overflow: hidden; white-space: nowrap; }
+  .ribbon-track {
+    display: flex;
+    width: max-content;
+    align-items: center;
+    gap: clamp(1.5rem, 3vw, 3rem);
+    padding-inline: clamp(1.5rem, 3vw, 3rem);
+  }
+  .ribbon-word {
+    font-family: var(--font-display);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(2.6rem, 1.6rem + 4.6vw, 6.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+  }
+  .ribbon-word:nth-child(4n + 3) {
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-accent);
+  }
+  .ribbon-star { width: clamp(0.9rem, 0.6rem + 1vw, 1.5rem); color: var(--color-brass); flex-shrink: 0; }
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ribbon-track {
+        animation: ribbon-drift linear both;
+        animation-timeline: view();
+        animation-range: cover;
+      }
+    }
+  }
+  @keyframes ribbon-drift {
+    from { transform: translateX(0); }
+    to { transform: translateX(-28%); }
+  }
+
+  /* --- Seal --------------------------------------------------------------
+     A round stamp — the coupe in the middle, a line of text round the edge —
+     the one mark that is the brand's own. The ring turns with the page's
+     scroll (a full turn over the whole page), so it moves only when the
+     reader does; still elsewhere. */
+  .seal { position: relative; display: grid; place-items: center; aspect-ratio: 1; }
+  .seal > svg { grid-area: 1 / 1; width: 100%; height: 100%; }
+  .seal-text {
+    font-family: var(--font-sans);
+    font-size: 8.6px;
+    font-weight: 500;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    fill: currentColor;
+  }
+  @supports (animation-timeline: scroll()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .seal-ring {
+        transform-origin: 50% 50%;
+        animation: seal-turn linear both;
+        animation-timeline: scroll(root);
+      }
+    }
+  }
+  @keyframes seal-turn { to { transform: rotate(360deg); } }
+
+  /* --- Bar menu list -----------------------------------------------------
+     Drinks set as on a printed bar card: the name, a dotted leader, the
+     ingredients. On a phone the ingredients go under the name and the dots
+     step aside. */
+  .bar-list > li { border-bottom: 1px solid var(--hairline); }
+  .bar-row { display: grid; gap: 0.25rem; padding-block: 1rem; }
+  .bar-row .bar-leader { display: none; }
+  @media (min-width: 640px) {
+    .bar-row {
+      grid-template-columns: auto 1fr auto;
+      align-items: baseline;
+      gap: 0 0.9rem;
+    }
+    .bar-row .bar-leader {
+      display: block;
+      align-self: end;
+      margin-bottom: 0.45em;
+      height: 1px;
+      background-image: radial-gradient(circle, var(--color-brass) 0.8px, transparent 1.1px);
+      background-size: 7px 2px;
+      background-repeat: repeat-x;
+      opacity: 0.8;
+    }
+  }
+  /* Roman, not italic: these figures are on every page (the menu, the
+     contents lists), and the italic face is downloaded by the home page only
+     — anywhere else one italic numeral cost the whole 39 KB file. */
+  .bar-no {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    color: var(--color-accent);
+    font-feature-settings: 'lnum';
+  }
+
+  /* --- Inner page opening ---------------------------------------------- */
+  /* A warm light at the top of every inner page, as from a lamp over the
+     bar: one radial gradient, no image, no request. */
+  .page-glow { position: relative; isolation: isolate; }
+  .page-glow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(55% 70% at 100% 0%, color-mix(in srgb, var(--color-brass) 14%, transparent), transparent 70%),
+      radial-gradient(40% 60% at 0% 100%, color-mix(in srgb, var(--color-accent-strong) 8%, transparent), transparent 70%);
+  }
+
+  /* --- On this page ----------------------------------------------------- */
+  .toc a {
+    display: grid;
+    grid-template-columns: 1.75rem 1fr;
+    gap: 0.5rem;
+    padding-block: 0.55rem;
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--color-ink-2);
+    border-bottom: 1px solid var(--hairline);
+    transition: color 0.25s;
+  }
+  .toc a:hover { color: var(--color-ink); }
+  .toc a .bar-no { font-size: 0.9rem; }
+
+  /* --- Footer wordmark -------------------------------------------------- */
+  /* The name as large as the page is wide: the last thing on every page,
+     set like the masthead of a magazine read from the back. */
+  .wordmark-wrap { container-type: inline-size; }
+  .wordmark-mega {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 500;
+    /* Sized to the column, so the name meets both margins at any width:
+       "Cordiale" measures 3.04 ems in Cormorant at this spacing, about 0.38
+       of an em a letter. --chars (Footer.tsx) carries the name's length, so
+       a different name from the panel is sized the same way. */
+    font-size: calc(100cqi / (var(--chars, 8) * 0.385));
+    line-height: 0.78;
+    letter-spacing: -0.045em;
+    color: var(--color-ink);
+    white-space: nowrap;
   }
 
   /* --- Home sections -------------------------------------------------- */
@@ -936,32 +1149,198 @@
   .frame img { transition: transform 1.2s var(--ease-out-soft); }
   a:hover .frame img { transform: scale(1.035); }
 
-  /* --- Mobile menu ------------------------------------------------------ */
-  /* Kept in the page and faded rather than mounted on demand, so it can
-     animate both ways. Closed, it is `visibility: hidden` — out of the tab
-     order and the accessibility tree, exactly like `hidden` — and only after
-     the fade has run. */
-  .mobile-menu {
+  /* --- Header ----------------------------------------------------------- */
+  /* The bar's surface: nothing over the home photograph or at the top of a
+     page, then a translucent paper with a blur once the page is being read,
+     so the copy passing under it is felt rather than cut off. Where the
+     browser has no backdrop-filter the paper is simply solid. */
+  .header-surface {
+    border-bottom: 1px solid transparent;
+    transition: background-color 0.35s, border-color 0.35s;
+  }
+  .header-surface.is-solid {
+    background: var(--color-paper);
+    border-bottom-color: var(--hairline);
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .header-surface.is-solid {
+      background: color-mix(in srgb, var(--color-paper) 84%, transparent);
+      -webkit-backdrop-filter: saturate(1.3) blur(16px);
+      backdrop-filter: saturate(1.3) blur(16px);
+    }
+  }
+
+  /* Over the open menu the bar keeps a band of the menu's own night, so the
+     links scrolling up pass under it instead of through the wordmark. */
+  .header-surface.is-menu {
+    background: linear-gradient(to bottom, var(--color-paper) 72%, transparent);
+  }
+
+  /* The menu button: a word and two lines. The word slides to the other one
+     and the lines cross as the menu opens; both words share one grid cell,
+     so the button keeps its width either way. */
+  .menu-toggle-word { display: grid; overflow: hidden; line-height: 1.2; }
+  .menu-toggle-word > span {
+    grid-area: 1 / 1;
+    text-align: right;
+    transition: transform 0.5s var(--ease-out-expo), opacity 0.3s;
+  }
+  .menu-toggle-word .word-close { transform: translateY(110%); opacity: 0; }
+  [data-menu-open='true'] .menu-toggle-word .word-open { transform: translateY(-110%); opacity: 0; }
+  [data-menu-open='true'] .menu-toggle-word .word-close { transform: none; opacity: 1; }
+  .menu-toggle-lines { position: relative; display: block; width: 1.125rem; height: 0.625rem; }
+  .menu-toggle-lines > span {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 1.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.55s var(--ease-out-expo), width 0.4s var(--ease-out-soft);
+  }
+  .menu-toggle-lines > span:first-child { top: 0; }
+  .menu-toggle-lines > span:last-child { bottom: 0; width: 66%; left: auto; right: 0; }
+  .menu-toggle:hover .menu-toggle-lines > span:last-child { width: 100%; }
+  [data-menu-open='true'] .menu-toggle-lines > span:first-child { transform: translateY(4.25px) rotate(45deg); }
+  [data-menu-open='true'] .menu-toggle-lines > span:last-child { width: 100%; transform: translateY(-4.25px) rotate(-45deg); }
+
+  /* --- Phone menu --------------------------------------------------------
+     The night of the bar over the whole screen, opening as a circle that
+     grows out of the button (its centre is measured on the tap, Header.tsx),
+     and closing back into it. The page names come up from behind a mask one
+     after the other, the rest settles in after them. Closed, the panel is
+     `visibility: hidden` — out of the tab order and the accessibility tree —
+     only once the closing has played. Everything is transform, opacity and
+     one clip-path; "reduce motion" makes it simply appear. */
+  .site-menu {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
     visibility: hidden;
-    opacity: 0;
-    transform: translateY(-0.5rem);
-    transition: opacity 0.35s var(--ease-out-soft), transform 0.45s var(--ease-out-soft), visibility 0s linear 0.45s;
+    clip-path: circle(0 at var(--menu-x, calc(100% - 3rem)) var(--menu-y, 2rem));
+    transition: clip-path 0.6s cubic-bezier(0.6, 0, 0.3, 1), visibility 0s linear 0.6s;
   }
-  .mobile-menu[data-open='true'] {
+  .site-menu[data-open='true'] {
     visibility: visible;
-    opacity: 1;
-    transform: none;
-    transition: opacity 0.35s var(--ease-out-soft), transform 0.45s var(--ease-out-soft), visibility 0s;
+    clip-path: circle(150vmax at var(--menu-x, calc(100% - 3rem)) var(--menu-y, 2rem));
+    transition: clip-path 0.9s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s;
   }
-  .mobile-menu .menu-item {
+  /* The light the bar is lit by: warm at the top, where the button was, and
+     an espresso shadow low on the other side. */
+  .site-menu-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(70% 45% at 88% 0%, rgb(200 181 143 / 0.15), transparent 70%),
+      radial-gradient(60% 40% at 0% 100%, rgb(73 56 44 / 0.4), transparent 70%);
+  }
+  .site-menu-scroll {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  /* The page names: each line its own mask, so the word rises into place
+     instead of fading. Padded so Cormorant's descenders are not clipped. */
+  .menu-line { display: block; overflow: hidden; padding-block: 0.06em 0.16em; margin-block: -0.06em -0.16em; }
+  .menu-rise {
+    display: inline-block;
+    transform: translateY(115%);
+    transition: transform 0.4s cubic-bezier(0.5, 0, 0.75, 0);
+  }
+  .site-menu[data-open='true'] .menu-rise {
+    transform: none;
+    transition: transform 1s var(--ease-out-expo);
+    transition-delay: calc(0.2s + var(--i, 0) * 0.07s);
+  }
+  .menu-fade {
     opacity: 0;
-    transform: translateY(0.75rem);
-    transition: opacity 0.4s var(--ease-out-soft), transform 0.6s var(--ease-out-soft);
+    translate: 0 0.6rem;
+    transition: opacity 0.2s, translate 0.2s;
   }
-  .mobile-menu[data-open='true'] .menu-item {
+  .site-menu[data-open='true'] .menu-fade {
     opacity: 1;
-    transform: none;
-    transition-delay: calc(0.06s + var(--i, 0) * 0.045s);
+    translate: none;
+    transition: opacity 0.7s var(--ease-out-soft), translate 0.9s var(--ease-out-expo);
+    transition-delay: calc(0.34s + var(--i, 0) * 0.06s);
+  }
+  .menu-link .menu-rise { transition-property: transform, color; }
+  .menu-link:hover .menu-rise,
+  .menu-link:active .menu-rise { color: var(--color-accent-strong); }
+  /* The current page in the gold, with a small dot after it (roman: the
+     menu is on every page, the italic face only on the home). */
+  .menu-link[aria-current='page'] .menu-rise { color: var(--color-accent); }
+  .menu-link[aria-current='page'] .menu-rise::after {
+    content: '';
+    display: inline-block;
+    width: 0.4rem;
+    height: 0.4rem;
+    margin-left: 0.6rem;
+    vertical-align: 0.5em;
+    border-radius: 999px;
+    background: currentColor;
+  }
+  .menu-arrow { display: inline-block; transition: transform 0.35s var(--ease-out-soft); }
+  .menu-link:hover .menu-arrow,
+  .menu-link:focus-visible .menu-arrow { transform: translateX(4px); }
+  /* The way out, pinned to the foot of the screen with the night fading in
+     above it, so links scrolling under it never collide with the button. */
+  .menu-dock {
+    position: sticky;
+    bottom: 0;
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+    background: linear-gradient(to bottom, transparent, var(--color-paper) 2.25rem);
+  }
+
+  /* The party pages as pills: a row of choices, not a second list. */
+  .menu-chip {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    color: var(--color-ink-2);
+    transition: border-color 0.25s, background-color 0.25s, color 0.25s;
+  }
+  .menu-chip:hover { border-color: var(--color-ink); color: var(--color-ink); }
+  .menu-chip:active { background: color-mix(in srgb, var(--color-ink) 8%, transparent); }
+  .menu-chip[aria-current='page'] { border-color: var(--color-accent); color: var(--color-accent); }
+
+  /* The language, said in full, as a pair of pills. */
+  .lang-pills {
+    display: inline-flex;
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+  }
+  .lang-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.5rem;
+    padding: 0 0.95rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+    transition: background-color 0.25s, color 0.25s;
+  }
+  .lang-pill:hover { color: var(--color-ink); }
+  .lang-pill[aria-current='true'] {
+    background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+    color: var(--color-ink);
+  }
+
+  /* --- Texture ---------------------------------------------------------- */
+  /* Film grain on the night surfaces: a 6% grey noise tile drawn once by the
+     browser and repeated, under the content and over the colour. It keeps a
+     large dark area from reading as a flat screen colour. */
+  .grain {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 0 .055'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
   }
 }
 

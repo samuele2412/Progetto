@@ -1,13 +1,11 @@
 import { FinalCta } from '@/components/blocks/FinalCta';
 import { PageHero } from '@/components/blocks/PageHero';
 import { JsonLd } from '@/components/JsonLd';
-import { Media } from '@/components/Media';
-import { CheckIcon } from '@/components/icons';
 import { t, tList, type Locale } from '@/lib/i18n';
 import { path } from '@/lib/routes';
 import { aboutPageJsonLd, absoluteUrl } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
-import { isPlaceholder } from '@/lib/utils';
+import { isPlaceholder, typeset } from '@/lib/utils';
 
 /** Paragraphs are separated by a blank line in the panel's text areas. */
 function paragraphs(text: string): string[] {
@@ -24,40 +22,61 @@ export async function AboutPage({ locale }: { locale: Locale }) {
   const facts = tList(about.facts, locale);
   const approach = paragraphs(t(about.approachBody, locale));
 
+  const story = paragraphs(t(about.body, locale));
+  const [opening, ...rest] = story;
+  const quote = t(settings.method.title, locale);
+
   return (
     <>
-      <PageHero eyebrow={t(about.eyebrow, locale)} title={t(about.title, locale)} />
+      {/* The portrait beside the name, and the first lines of the story as
+          the opening sentence: who he is is the first thing on the page. */}
+      <PageHero
+        eyebrow={t(about.eyebrow, locale)}
+        title={t(about.title, locale)}
+        intro={opening}
+        imagePath={about.imagePath}
+        imageAlt={t(about.imageAlt, locale)}
+      />
 
       <section className="section">
-        <div className="container-page grid gap-10 sm:gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-          {/* Landscape until the two columns open, as on the home page: a capped
-              portrait left half the row empty on a tablet. */}
-          <div className="frame aspect-[4/3] sm:aspect-[16/10] lg:aspect-[4/5]">
-            <Media
-              src={about.imagePath}
-              alt={t(about.imageAlt, locale)}
-              sizes="(max-width: 1024px) 100vw, 42vw"
-              priority
-              placeholderLabel={locale === 'en' ? 'Portrait of the bartender' : 'Ritratto del bartender'}
-            />
-          </div>
-          <div>
-            <div className="copy space-y-5">
-              {paragraphs(t(about.body, locale)).map((paragraph, index) => (
-                <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
-              ))}
-            </div>
+        <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
+          {/* His own sentence on how he chooses the drinks, set as what it
+              is: something he says to whoever calls him. In roman here: the
+              italic face is the home page's alone (docs/04, § 4.9). */}
+          {quote && (
+            <figure className="lg:col-span-5" data-reveal>
+              <blockquote className="display-aside relative font-[family-name:var(--font-display)] font-normal text-ink">
+                <span aria-hidden className="absolute right-full top-0 pr-[0.06em] text-brass">
+                  “
+                </span>
+                {typeset(quote)}
+                <span aria-hidden className="ml-[0.08em] text-brass">
+                  ”
+                </span>
+              </blockquote>
+            </figure>
+          )}
+          <div className={quote ? 'lg:col-span-6 lg:col-start-7' : 'max-w-2xl'} data-reveal>
+            {rest.length > 0 && (
+              <div className="copy space-y-5">
+                {rest.map((paragraph, index) => (
+                  <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
+                ))}
+              </div>
+            )}
             {facts.length > 0 && (
-              <div className="mt-9 border-t border-[var(--hairline)] pt-8">
+              <div className={rest.length > 0 ? 'mt-10' : ''}>
                 <h2 className="eyebrow">{t(about.factsTitle, locale)}</h2>
-                <ul className="mt-4 space-y-3 text-sm text-ink-2">
-                  {facts.map((fact) => (
-                    <li key={fact} className="flex gap-3">
-                      <CheckIcon className="mt-1 h-3.5 w-3.5 text-accent" />
-                      <span>{fact}</span>
+                <ol className="bar-list mt-4 border-t border-[var(--hairline-strong)]">
+                  {facts.map((fact, index) => (
+                    <li key={fact} className="flex items-baseline gap-4 py-3.5 text-[0.9375rem] text-ink-2">
+                      <span aria-hidden className="bar-no w-8 shrink-0">
+                        {String(index + 1).padStart(2, '0')}
+                      </span>
+                      {fact}
                     </li>
                   ))}
-                </ul>
+                </ol>
               </div>
             )}
             {!isPlaceholder(about.signature) && (
@@ -68,10 +87,10 @@ export async function AboutPage({ locale }: { locale: Locale }) {
       </section>
 
       {approach.length > 0 && (
-        <section className="section border-t border-[var(--hairline)]">
-          <div className="container-page grid gap-6 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
-            <h2 className="display-2">{t(about.approachTitle, locale)}</h2>
-            <div className="copy space-y-5 lg:pt-2">
+        <section className="tone-day section bg-paper-2">
+          <div className="container-page grid gap-6 lg:grid-cols-12 lg:gap-16">
+            <h2 className="display-2 lg:col-span-5">{t(about.approachTitle, locale)}</h2>
+            <div className="copy space-y-5 lg:col-span-6 lg:col-start-7 lg:pt-2">
               {approach.map((paragraph, index) => (
                 <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
               ))}
@@ -87,7 +106,7 @@ export async function AboutPage({ locale }: { locale: Locale }) {
         data={aboutPageJsonLd({
           url: absoluteUrl(path('about', locale)),
           name: t(about.title, locale),
-          description: paragraphs(t(about.body, locale))[0] ?? '',
+          description: opening ?? '',
           locale,
         })}
       />
