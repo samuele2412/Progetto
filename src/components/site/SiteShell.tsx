@@ -131,9 +131,6 @@ export async function SiteShell({
       <Footer
         locale={locale}
         brandName={settings.brand.name}
-        descriptor={t(settings.brand.descriptor, locale)}
-        claim={t(settings.brand.claim, locale)}
-        serviceArea={t(settings.contact.serviceArea, locale)}
         availability={t(settings.contact.availability, locale)}
         email={settings.contact.email}
         phone={settings.contact.phone}

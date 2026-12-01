@@ -20,9 +20,8 @@ export type LPairs = { it: { title: string; body: string }[]; en: { title: strin
 export type SiteSettings = {
   brand: {
     name: string;
-    /** Sits under the wordmark in the header and the footer. */
+    /** The eyebrow of the inner pages, the stamp of the opening, the manifest. */
     descriptor: L;
-    claim: L;
     legalName: string;
     vatNumber: string;
   };
@@ -33,7 +32,6 @@ export type SiteSettings = {
     whatsapp: string;
     whatsappMessage: L;
     email: string;
-    serviceArea: L;
     availability: L;
     /**
      * When Samuele is in Rome and taking parties, in his own words. He works
@@ -138,12 +136,6 @@ export type SiteSettings = {
     occasion2Alt: L;
     occasion3: string;
     occasion3Alt: L;
-    mood1: string;
-    mood1Alt: L;
-    mood2: string;
-    mood2Alt: L;
-    mood3: string;
-    mood3Alt: L;
   };
   about: {
     eyebrow: L;
@@ -208,15 +200,12 @@ export const defaultSettings: SiteSettings = {
   brand: {
     name: 'Cordiale',
     // The same words as the home's opening line, everywhere they appear
-    // (footer, the inner pages' eyebrow, the manifest).
+    // (the inner pages' eyebrow, the stamp of the opening, the manifest).
+    // The claim and the service area the footer used to set large under them
+    // went with the footer's brand block (docs/19).
     descriptor: {
       it: 'Bartender privato · Roma e provincia',
       en: 'Private bartender · Rome and province',
-    },
-    // The opening's headline, signed again at the foot of every page.
-    claim: {
-      it: 'Il cocktail bar, a casa tua.',
-      en: 'The cocktail bar, at your place.',
     },
     legalName: 'LEGAL_NAME_HERE',
     vatNumber: 'VAT_NUMBER_HERE',
@@ -230,10 +219,6 @@ export const defaultSettings: SiteSettings = {
       en: 'Hi Samuele! I’d like a bartender for a party. Here are the details: ',
     },
     email: 'EMAIL_HERE',
-    serviceArea: {
-      it: 'Roma e provincia. Più lontano? Chiedimi pure.',
-      en: 'Rome and its province. Further away? Just ask.',
-    },
     availability: {
       it: 'Rispondo io, anche quando sono a bordo.',
       en: 'I reply myself, even when I’m on board.',
@@ -481,10 +466,12 @@ export const defaultSettings: SiteSettings = {
   // low light. None of them shows Samuele or one of his parties, and the copy
   // around them never says they do.
   homePhotos: {
-    service1: '/images/stock/servizio-limone.webp',
+    // Since 1 December 2026 (docs/19): the craft of the stirred drink — a
+    // bar spoon in a crystal mixing glass — in place of the lemon squeezer.
+    service1: '/images/stock/servizio-miscelazione.webp',
     service1Alt: {
-      it: 'Mani che spremono un limone con lo spremiagrumi direttamente nello shaker',
-      en: 'Hands squeezing a lemon with a citrus press straight into the shaker',
+      it: 'Una mano mescola un cocktail con il bar spoon in un mixing glass di cristallo, lo strainer accanto sul bancone',
+      en: 'A hand stirring a cocktail with a bar spoon in a crystal mixing glass, the strainer beside it on the bar',
     },
     service2: '/images/stock/servizio-attrezzatura.webp',
     service2Alt: {
@@ -505,21 +492,6 @@ export const defaultSettings: SiteSettings = {
     occasion3Alt: {
       it: 'Brindisi tra un cocktail ambrato e un calice di vino rosso',
       en: 'A toast between an amber cocktail and a glass of red wine',
-    },
-    mood1: '/images/stock/atmosfera-sour.webp',
-    mood1Alt: {
-      it: 'Whisky sour in coppa con una fetta d’arancia essiccata, sul bancone di legno',
-      en: 'A whisky sour in a coupe with a dried orange slice, on a wooden bar',
-    },
-    mood2: '/images/stock/atmosfera-coppa.webp',
-    mood2Alt: {
-      it: 'Una mano posa una coppa di cristallo sul bancone, tra luci calde sfocate',
-      en: 'A hand setting a crystal coupe down on the bar, warm lights blurred behind',
-    },
-    mood3: '/images/stock/galleria-ghiaccio-fiamma.webp',
-    mood3Alt: {
-      it: 'Bicchiere e ghiaccio illuminati da una fiamma su fondo nero',
-      en: 'Glass and ice lit by a flame against a black background',
     },
   },
 

@@ -33,6 +33,13 @@
  * values it starts from are frozen in scripts/content/seo-v4-baseline.json:
  * the same three-way rule, a field moves only if it still holds one of them.
  *
+ * A fourth pass (revision 5, 1 December 2026, docs/19) replaces the first
+ * photograph of the home's «Il servizio» (the lemon squeezer, now a bar spoon
+ * in a mixing glass): the revision-3 rule, applied to those two fields only.
+ * A group «Home · Fotografie» saved from the panel still holding the old stock
+ * photograph and its description moves to the new ones; a photograph of the
+ * owner's own stays where it is.
+ *
  *   npm run content:update              apply once (does nothing if already applied)
  *   npm run content:update -- --dry     list what would change, write nothing
  *   npm run content:restore             undo the latest pass (fields edited since are kept)
@@ -54,6 +61,7 @@ import { consolidatedLandings } from '../src/lib/consolidated';
 const LOG_KEY = 'content.update.v2';
 const LOG_KEY_V3 = 'content.update.v3';
 const LOG_KEY_V4 = 'content.update.v4';
+const LOG_KEY_V5 = 'content.update.v5';
 /** Serialises two containers starting at once; any constant will do. */
 const LOCK_ID = 7_420_002;
 
@@ -74,7 +82,7 @@ type Change =
   | { kind: 'insert'; table: string; id: number; after: Record<string, unknown> };
 
 type Log = {
-  revision: 2 | 3 | 4;
+  revision: 2 | 3 | 4 | 5;
   appliedAt: string;
   restoredAt?: string;
   changes: Change[];
@@ -354,7 +362,12 @@ async function update(client: PoolClient): Promise<Log> {
 /* Revision 3: the settings after the home redesign                           */
 /* -------------------------------------------------------------------------- */
 
-async function updateSettings(client: PoolClient): Promise<Log> {
+async function updateSettings(
+  client: PoolClient,
+  revision: 3 | 5 = 3,
+  /** Only these fields of these groups; every field of every group when absent. */
+  scope?: Record<string, string[]>,
+): Promise<Log> {
   const changes: Change[] = [];
   const kept: string[] = [];
   const defaults = defaultSettings as unknown as Record<string, Record<string, unknown>>;
@@ -365,9 +378,11 @@ async function updateSettings(client: PoolClient): Promise<Log> {
   const result = await client.query('select key, value from settings');
   for (const { key, value } of result.rows as { key: string; value: Record<string, unknown> }[]) {
     if (!(key in defaults) || !value || typeof value !== 'object') continue;
+    if (scope && !(key in scope)) continue;
     const next = { ...value };
     let touched = false;
     for (const field of Object.keys(defaults[key])) {
+      if (scope && !scope[key].includes(field)) continue;
       if (!(field in value) || same(value[field], defaults[key][field])) continue;
       const previous = shipped[key]?.[field] ?? [];
       if (!previous.some((old) => same(old, value[field]))) {
@@ -384,7 +399,7 @@ async function updateSettings(client: PoolClient): Promise<Log> {
       await client.query('update settings set value = $1::jsonb, updated_at = now() where key = $2', [JSON.stringify(next), key]);
     }
   }
-  return { revision: 3, appliedAt: new Date().toISOString(), changes, kept };
+  return { revision, appliedAt: new Date().toISOString(), changes, kept };
 }
 
 /* -------------------------------------------------------------------------- */
@@ -653,6 +668,11 @@ const passes = [
   { key: LOG_KEY, label: 'testi', run: update },
   { key: LOG_KEY_V3, label: 'testi della nuova home', run: updateSettings },
   { key: LOG_KEY_V4, label: 'SEO: titoli, pagine evento, articoli e domande', run: updateSeo },
+  {
+    key: LOG_KEY_V5,
+    label: 'foto del servizio in home',
+    run: (client: PoolClient) => updateSettings(client, 5, { homePhotos: ['service1', 'service1Alt'] }),
+  },
 ];
 
 async function main() {

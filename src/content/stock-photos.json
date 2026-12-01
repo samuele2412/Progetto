@@ -500,6 +500,26 @@
     }
   },
   {
+    "name": "servizio-miscelazione",
+    "slot": "home",
+    "file": "public/images/stock/servizio-miscelazione.webp",
+    "bytes": 74638,
+    "w": 1200,
+    "h": 1500,
+    "alt_it": "Una mano mescola un cocktail con il bar spoon in un mixing glass di cristallo, lo strainer accanto sul bancone",
+    "alt_en": "A hand stirring a cocktail with a bar spoon in a crystal mixing glass, the strainer beside it on the bar",
+    "source": {
+      "provider": "pexels",
+      "title": "Person Pouring Water on Clear Drinking Glass",
+      "creator": "cottonbro studio",
+      "creator_url": "https://www.pexels.com/@cottonbro",
+      "license": "pexels",
+      "license_url": "https://www.pexels.com/license/",
+      "landing": "https://www.pexels.com/photo/person-pouring-water-on-clear-drinking-glass-4667024/",
+      "original": "https://images.pexels.com/photos/4667024/pexels-photo-4667024.jpeg"
+    }
+  },
+  {
     "name": "servizio-limone",
     "slot": "home",
     "file": "public/images/stock/servizio-limone.webp",

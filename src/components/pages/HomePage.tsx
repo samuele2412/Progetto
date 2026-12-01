@@ -2,8 +2,8 @@ import { Fragment, type CSSProperties, type ReactNode } from 'react';
 import Link from 'next/link';
 import { Media, mediaExists } from '@/components/Media';
 import { FaqList } from '@/components/blocks/FaqList';
-import { FinalCta } from '@/components/blocks/FinalCta';
-import { Ribbon, Seal } from '@/components/blocks/Ornaments';
+import { OccasionSlider } from '@/components/blocks/OccasionSlider';
+import { Seal } from '@/components/blocks/Ornaments';
 import { JsonLd } from '@/components/JsonLd';
 import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
@@ -87,24 +87,25 @@ function ArrowIcon() {
  *
  *   opening  what it is, where, the button                       (hero)
  *   I        why have a bartender at all                         (service)
- *   II       for which party — three pictures, three pages       (occasions)
+ *   II       for which party — every party, three pictures       (occasions)
  *   III      the drinks, and the one thing that is his           (dark band)
  *   IV       who he is, with the facts                           (about)
  *   V        the doubts left before writing                      (questions)
- *   —        the first questions of the request itself           (FinalCta)
  *
- * Every other path leads to the same place: the request form. The service
- * page, the party pages and the drinks list are a link away for whoever wants
- * more, and not repeated here. The bands alternate in either theme: night
- * (.tone-night), the page, one band of paper (.tone-day, the occasions), and
- * the questions on the page's second surface, so the close steps down in
- * tone. Every section is spaced with the same scale (globals.css, "Vertical
- * rhythm"): 116px above and below on a laptop, 72px on a phone, and the same
- * gaps inside — chapter mark to heading, heading to text, text to content,
- * content to link. Every photograph is a setting
- * (Home · Fotografie, or the hero and portrait), so the temporary stock
- * pictures are replaced from the panel, not here. See docs/04-design-system.md
- * and docs/13-brand-voice.md.
+ * and then the footer: the closing band with the first questions of the
+ * request was taken off the home on 1 December 2026 (docs/19) — the button
+ * of the opening, the header, the phone's bar and the footer all lead to the
+ * request form. The service page, the party pages and the drinks list are a
+ * link away for whoever wants more, and not repeated here. The bands
+ * alternate in either theme: night (.tone-night), the page, one band of paper
+ * (.tone-day, the occasions), and the questions on the page's second
+ * surface, which steps down in tone to the night of the footer. Every
+ * section is spaced with the same scale (globals.css, "Vertical rhythm"):
+ * 116px above and below on a laptop, 72px on a phone, and the same gaps
+ * inside — chapter mark to heading, heading to text, text to content,
+ * content to link. Every photograph is a setting (Home · Fotografie, or the
+ * hero and portrait), so the temporary stock pictures are replaced from the
+ * panel, not here. See docs/04-design-system.md and docs/13-brand-voice.md.
  */
 export async function HomePage({ locale }: { locale: Locale }) {
   const [settings, cocktails, landings, faqs] = await Promise.all([
@@ -148,12 +149,13 @@ export async function HomePage({ locale }: { locale: Locale }) {
         href: landing ? landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale) : undefined,
       };
     });
-  // The ribbon names every party page linked from the site, in menu order.
-  // The pages without a picture here (18th birthdays, graduations) are not
-  // repeated as a row of pills beside the heading any more: they are in the
-  // ribbon, in the phone menu and in the footer, and the section is about
-  // the three cards.
-  const ribbonWords = landings.map((landing) => landingNavLabel(t(landing.heroTitle, locale), locale));
+  // The slider names every party page linked from the site, in menu order,
+  // and opens each one: the three with a card below and the two without
+  // (18th birthdays, graduations), which have no pills of their own here.
+  const slides = landings.map((landing) => ({
+    label: landingNavLabel(t(landing.heroTitle, locale), locale),
+    href: landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale),
+  }));
 
   const facts = settings.about.facts[locale]?.length ? settings.about.facts[locale] : settings.about.facts.it;
   const featured = cocktails.slice(0, 3);
@@ -371,12 +373,19 @@ export async function HomePage({ locale }: { locale: Locale }) {
 
       {/* ================= II. LE OCCASIONI ================= */}
       {/* A band of paper in either theme (.tone-day): by night it is the one
-          light spread of the page, between the dark bands. The ribbon opens
-          it; then the heading on its own, and three cards on one line —
-          aligned, not staggered, so the three titles read as one row. Each
-          card is one link: picture, title, line, the circle that fills. */}
+          light spread of the page, between the dark bands. The slider of the
+          parties opens it; then the heading on its own, and three cards on
+          one line — aligned, not staggered, so the three titles read as one
+          row, and parted by a hairline. Each card is one link: picture,
+          title, line, the circle that fills. */}
       <section className="tone-day overflow-clip bg-paper-2 pb-section pt-band">
-        <Ribbon words={ribbonWords} className="border-y border-[var(--hairline)] py-5 md:py-7" />
+        <OccasionSlider
+          slides={slides}
+          label={copy.nav.occasionsSlider}
+          previousLabel={copy.nav.previousOccasion}
+          nextLabel={copy.nav.nextOccasion}
+          className="occasion-slider border-y border-[var(--hairline)]"
+        />
 
         <div className="container-page mt-block">
           <div data-reveal>
@@ -390,8 +399,11 @@ export async function HomePage({ locale }: { locale: Locale }) {
               each card is three rows of one shared grid (subgrid): picture,
               title, line — so a title on two lines pushes the other two lines
               down with it, the three texts start on the same line and the
-              three cards end on the same line. */}
-          <ul className="section-body grid gap-y-12 md:gap-y-10 lg:grid-cols-3 lg:gap-x-10 lg:gap-y-0">
+              three cards end on the same line. Between two occasions a
+              hairline (globals.css, "occasion-grid"): a column rule beside
+              the words from a laptop up, a rule across between the rows on a
+              tablet and a phone. */}
+          <ul className="occasion-grid section-body grid lg:grid-cols-3 lg:gap-x-10">
             {occasions.map((item, index) => {
               const body = (
                 <div className="md:max-lg:grid md:max-lg:grid-cols-[2fr_3fr] md:max-lg:items-center md:max-lg:gap-10 lg:row-span-3 lg:grid lg:grid-rows-subgrid">
@@ -438,9 +450,7 @@ export async function HomePage({ locale }: { locale: Locale }) {
       {/* ================= III. LA CARTA ================= */}
       {/* The drinks. His own sentence about how he chooses them runs across
           the band, set as what it is: something he says. Under it, the way he
-          works and three names from the list on the left, three pictures of
-          the light they are made in on the right — a tall print beside two
-          stacked ones that always end on its line, whatever the width. */}
+          works and three names from the list, set as a bar card. */}
       <section className="section render-lazy tone-night grain bg-paper">
         <div className="container-page">
           <div data-reveal>
@@ -461,48 +471,43 @@ export async function HomePage({ locale }: { locale: Locale }) {
             </h2>
           </div>
 
-          <div className="mt-block grid gap-y-block lg:grid-cols-12 lg:items-center lg:gap-x-gutter">
-            <div className="lg:col-span-6" data-reveal>
-              <p className="lede max-w-xl">{typeset(t(settings.method.body, locale))}</p>
-              {featured.length > 0 && (
-                <ul className="bar-list mt-block border-t border-[var(--hairline-strong)]" aria-label={t(settings.home.cocktailsTitle, locale)}>
-                  {featured.map((cocktail, index) => (
-                    <li key={cocktail.id} className="bar-row">
-                      <h3 className="flex items-baseline gap-3 text-[1.6rem] leading-tight">
-                        <span aria-hidden className="bar-no">
-                          N° {String(index + 1).padStart(2, '0')}
-                        </span>
-                        {cocktail.name}
-                      </h3>
-                      <span aria-hidden className="bar-leader" />
-                      <p className="bar-ingr text-sm text-ink-3">{t(cocktail.ingredients, locale)}</p>
-                    </li>
-                  ))}
-                </ul>
-              )}
-              <MoreLink href={path('cocktails', locale)} className="mt-cta">
-                {t(settings.method.linkLabel, locale)}
-              </MoreLink>
-            </div>
-
-            {/* The tall print sets the height (4:5); the two beside it share
-                that height 2 : 3 (a landscape over a near-square), so both
-                sides end on the same line at every width — fixed proportions
-                only met at 1440px. One gap everywhere, 16px on a phone and
-                24 on a laptop (it was 12–20). */}
-            <div className="grid grid-cols-[1.4fr_1fr] gap-4 lg:col-span-6 lg:gap-6">
-              <div className="frame aspect-[4/5]" data-reveal="image">
-                <Media src={photos.mood1} alt={t(photos.mood1Alt, locale)} sizes="(min-width: 1024px) 33vw, 58vw" />
-              </div>
-              <div className="grid grid-rows-[2fr_3fr] gap-4 lg:gap-6">
-                <div className="frame" data-reveal="image" style={delay(0.12)}>
-                  <Media src={photos.mood2} alt={t(photos.mood2Alt, locale)} sizes="(min-width: 1024px) 24vw, 42vw" />
-                </div>
-                <div className="frame" data-reveal="image" style={delay(0.2)}>
-                  <Media src={photos.mood3} alt={t(photos.mood3Alt, locale)} sizes="(min-width: 1024px) 24vw, 42vw" />
-                </div>
-              </div>
-            </div>
+          {/* No pictures (1 December 2026, docs/19): the card is the words.
+              From a laptop up the way he works on the left, with the way to
+              the whole list under it, and the three drinks on the right as
+              on a printed bar card — the link ends on the line of the last
+              drink, so both columns finish together. On a phone: the
+              sentence, the drinks, the link. */}
+          <div className="mt-block grid lg:grid-cols-12 lg:gap-x-gutter">
+            <p className="lede max-w-xl lg:col-span-5 lg:row-start-1" data-reveal>
+              {typeset(t(settings.method.body, locale))}
+            </p>
+            {featured.length > 0 && (
+              <ul
+                className="bar-list mt-block border-t border-[var(--hairline-strong)] lg:col-span-6 lg:col-start-7 lg:row-span-2 lg:row-start-1 lg:mt-0"
+                aria-label={t(settings.home.cocktailsTitle, locale)}
+                data-reveal
+                style={delay(0.1)}
+              >
+                {featured.map((cocktail, index) => (
+                  <li key={cocktail.id} className="bar-row">
+                    <h3 className="flex items-baseline gap-3 text-[1.6rem] leading-tight">
+                      <span aria-hidden className="bar-no">
+                        N° {String(index + 1).padStart(2, '0')}
+                      </span>
+                      {cocktail.name}
+                    </h3>
+                    <span aria-hidden className="bar-leader" />
+                    <p className="bar-ingr text-sm text-ink-3">{t(cocktail.ingredients, locale)}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <MoreLink
+              href={path('cocktails', locale)}
+              className="mt-cta justify-self-start lg:col-span-5 lg:row-start-2 lg:self-end"
+            >
+              {t(settings.method.linkLabel, locale)}
+            </MoreLink>
           </div>
         </div>
       </section>
@@ -587,9 +592,6 @@ export async function HomePage({ locale }: { locale: Locale }) {
           </div>
         </section>
       )}
-
-      {/* ================= CONTATTO ================= */}
-      <FinalCta locale={locale} quickStart />
 
       <JsonLd
         data={serviceJsonLd({
