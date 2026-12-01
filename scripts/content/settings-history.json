@@ -154,6 +154,15 @@
         "it": "Cocktail ambrato in un bicchiere lavorato davanti alle luci del bar",
         "en": "Amber cocktail in a textured glass against bar lights"
       }
+    ],
+    "service1": [
+      "/images/stock/servizio-limone.webp"
+    ],
+    "service1Alt": [
+      {
+        "it": "Mani che spremono un limone con lo spremiagrumi direttamente nello shaker",
+        "en": "Hands squeezing a lemon with a citrus press straight into the shaker"
+      }
     ]
   }
 }

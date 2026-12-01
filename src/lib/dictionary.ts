@@ -24,6 +24,10 @@ export const dictionary = {
     otherOccasions: { it: 'Altre occasioni:', en: 'Other occasions:' },
     /** On the service page, before the party pages. */
     occasions: { it: 'Le occasioni:', en: 'Occasions:' },
+    /** The slider of party pages at the top of the home's occasions. */
+    occasionsSlider: { it: 'Le occasioni', en: 'Occasions' },
+    previousOccasion: { it: 'Occasione precedente', en: 'Previous occasion' },
+    nextOccasion: { it: 'Occasione successiva', en: 'Next occasion' },
     menu: { it: 'Apri il menu', en: 'Open menu' },
     close: { it: 'Chiudi il menu', en: 'Close menu' },
     quickActions: { it: 'Azioni rapide', en: 'Quick actions' },
@@ -164,24 +168,6 @@ export const dictionary = {
     consentLink: { it: 'informativa privacy', en: 'privacy notice' },
     summary: { it: 'Riepilogo', en: 'Summary' },
   },
-  /**
-   * The short start of the request at the foot of the home page: the first
-   * four answers of the form, carried into it, where the rest is asked.
-   */
-  quickStart: {
-    legend: { it: 'Inizia da qui', en: 'Start here' },
-    eventType: { it: 'Che festa è?', en: 'What kind of party?' },
-    date: { it: 'Quando?', en: 'When?' },
-    area: { it: 'Dove?', en: 'Where?' },
-    guests: { it: 'Quanti ospiti?', en: 'How many guests?' },
-    choose: { it: 'Scegli', en: 'Choose' },
-    // What happens on the other side of the button: the form, with these
-    // answers already chosen, then a name and a number.
-    note: {
-      it: 'Nel modulo ritrovi queste risposte: aggiungi nome e numero, e ti rispondo io. Il preventivo è gratuito e non impegna.',
-      en: 'The form opens with these answers: add your name and number, and I reply myself. The quote is free and commits you to nothing.',
-    },
-  },
   errors: {
     name_short: { it: 'Serve almeno un nome.', en: 'I need at least a name.' },
     name_long: { it: 'Nome troppo lungo.', en: 'That name is too long.' },
@@ -313,7 +299,6 @@ export function d(locale: Locale) {
     packages: resolve(dictionary.packages),
     cocktails: resolve(dictionary.cocktails),
     form: resolve(dictionary.form),
-    quickStart: resolve(dictionary.quickStart),
     errors: resolve(dictionary.errors),
     misc: resolve(dictionary.misc),
     promises: resolve(dictionary.promises),

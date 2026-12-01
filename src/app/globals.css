@@ -1067,64 +1067,138 @@
     }
   }
 
-  /* --- Ribbon ----------------------------------------------------------- */
-  /* The parties he works, set large in the italic and drifting sideways as
-     the page scrolls past — moved by the reader's own scroll, never on a
-     timer, so nothing moves on its own (WCAG 2.2.2) and it stops when the
-     reader stops. Without scroll-driven animations, or with reduced motion,
-     it is a still line, cut by the edge of the screen like a headline that
-     runs off the page. Decorative: the same pages are in the phone menu
-     and the footer. */
-  /* The drift follows a timeline named on the ribbon itself (--ribbon), not
-     the track's own view(): a view timeline belongs to the nearest scroll
-     container above its subject, and an element with overflow hidden is one
-     (a container that never scrolls). With view() on the track that was the
-     ribbon, and the line sat frozen half-way through its drift. Named on the
-     ribbon, the timeline belongs to the page's scroll — the section round
-     it clips with `overflow: clip` (HomePage), which makes no container —
-     while the ribbon keeps cutting the line at the screen's edge. */
-  .ribbon { overflow: hidden; white-space: nowrap; }
-  .ribbon-track {
-    display: flex;
-    width: max-content;
-    align-items: center;
-    gap: clamp(1.5rem, 3vw, 3rem);
-    padding-inline: clamp(1.5rem, 3vw, 3rem);
+  /* --- Occasions slider ------------------------------------------------- */
+  /* The parties, at the top of the occasions band (OccasionSlider.tsx), in
+     the large italic of the ribbon they replace — which ran the names off
+     both edges of the screen and could not be held still. A slide is a whole
+     share of the content width, one on a phone and two from 640px: every
+     name is whole on screen, a long one goes over two lines inside its
+     slide, and the strip always comes to rest on a slide's edge. It moves
+     with the browser's own scrolling — a swipe, a trackpad, the arrows, Tab —
+     and never by itself. A hairline stands in the gap between two slides. */
+  .occasion-slider {
+    --slides: 1;
+    --slide-gap: 2.5rem;
+    --slide-pad: clamp(1.5rem, 1.1rem + 1.6vw, 2.5rem);
+    /* Room round the strip for the focus ring, which a scroller clips: the
+       strip is that much larger on every side and pulled back by as much,
+       so the slides keep to the column's edges. */
+    --focus-room: 0.375rem;
   }
-  .ribbon-word {
+  @media (min-width: 640px) {
+    .occasion-slider { --slides: 2; --slide-gap: clamp(3rem, 1rem + 5vw, 5rem); }
+  }
+  .slider-viewport {
+    display: flex;
+    gap: var(--slide-gap);
+    margin: calc(var(--focus-room) * -1);
+    padding: var(--focus-room);
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--focus-room);
+    scrollbar-width: none;
+  }
+  .slider-viewport::-webkit-scrollbar { display: none; }
+  .slider-slide {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex: 0 0 calc((100% - (var(--slides) - 1) * var(--slide-gap)) / var(--slides));
+    scroll-snap-align: start;
+  }
+  .slider-slide + .slider-slide::before {
+    content: '';
+    position: absolute;
+    top: var(--slide-pad);
+    bottom: var(--slide-pad);
+    left: calc(var(--slide-gap) / -2);
+    width: 1px;
+    background: var(--hairline-strong);
+  }
+  /* The number and the star over the name, the arrow at the far end. The
+     name hangs from the top, so two names side by side start on the same
+     line; a name on two lines (in English, «Graduation parties» on a tablet)
+     makes every slide as tall as itself, and the room it leaves falls under
+     the shorter names, above the line. */
+  .slider-link {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: clamp(1.25rem, 1rem + 1vw, 2rem);
+    padding-block: var(--slide-pad);
+    border-radius: var(--radius-sm);
+  }
+  .slider-meta { display: flex; align-items: center; gap: 0.75rem; }
+  .slider-star { width: 0.8rem; height: 0.8rem; flex-shrink: 0; color: var(--color-brass); }
+  .slider-arrow {
+    margin-left: auto;
+    font-size: 1.125rem;
+    line-height: 1;
+    color: var(--color-ink-3);
+    transition: transform 0.35s var(--ease-out-soft), color 0.25s;
+  }
+  .slider-word {
     font-family: var(--font-display);
     font-style: italic;
     font-weight: 400;
-    font-size: clamp(2.6rem, 1.6rem + 4.6vw, 6.4rem);
-    line-height: 1.05;
+    font-size: clamp(2.625rem, 1.9rem + 3vw, 5rem);
+    line-height: 1.02;
     letter-spacing: -0.015em;
     color: var(--color-ink);
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    transition: color 0.25s;
   }
-  .ribbon-word:nth-child(4n + 3) {
-    color: transparent;
-    -webkit-text-stroke: 1px var(--color-accent);
+  .slider-slide:nth-child(even) .slider-word { color: var(--color-accent); }
+  .slider-link:hover .slider-word { color: var(--color-accent-strong); }
+  .slider-link:hover .slider-arrow,
+  .slider-link:focus-visible .slider-arrow { transform: translateX(4px); color: var(--color-ink); }
+  /* Under the strip, a line that shows how much of it is on screen and
+     where, and the two arrows: the same circles as the cards' arrows. */
+  .slider-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-bottom: clamp(1.25rem, 1rem + 1vw, 1.75rem);
   }
-  .ribbon-star { width: clamp(0.9rem, 0.6rem + 1vw, 1.5rem); color: var(--color-brass); flex-shrink: 0; }
-  @supports (animation-timeline: view()) {
-    @media (prefers-reduced-motion: no-preference) {
-      .ribbon { view-timeline-name: --ribbon; }
-      .ribbon-track {
-        animation: ribbon-drift linear both;
-        animation-timeline: --ribbon;
-        animation-range: cover;
-      }
-    }
+  .slider-progress {
+    position: relative;
+    flex: 1;
+    height: 1px;
+    margin-right: clamp(0.75rem, 0.5rem + 1vw, 1.5rem);
+    background: var(--hairline-strong);
   }
-  /* A slow, atmospheric drift: 3% of the line while the band crosses the
-     screen — measured, 0.16px sideways for every pixel scrolled on a
-     laptop (158px in all), 0.09 on a phone. It was set to 28%, over a pixel
-     and a half sideways for every pixel down — a ticker — though the frozen
-     timeline (above) never let it play. The line is written twice, so it
-     still runs to the edge. */
-  @keyframes ribbon-drift {
-    from { transform: translateX(0); }
-    to { transform: translateX(-3%); }
+  .slider-progress-thumb {
+    position: absolute;
+    top: -0.5px;
+    left: calc(var(--start, 0) * 100%);
+    width: calc(var(--size, calc(var(--slides) / var(--count))) * 100%);
+    height: 2px;
+    background: var(--color-ink);
   }
+  .slider-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    color: var(--color-ink);
+    transition: background-color 0.3s, border-color 0.3s, color 0.3s, opacity 0.3s;
+  }
+  .slider-button:not(:disabled):hover {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .slider-button:disabled { opacity: 0.35; cursor: default; }
+  /* Every slide on screen at once (fewer parties than slots): nothing to
+     move, so no line and no arrows. */
+  .occasion-slider[data-scrollable='false'] .slider-controls { display: none; }
 
   /* --- Seal --------------------------------------------------------------
      A round stamp — the coupe in the middle, a line of text round the edge —
@@ -1234,23 +1308,31 @@
   .toc a:hover { color: var(--color-ink); }
   .toc a .bar-no { font-size: 0.9rem; }
 
-  /* --- Footer wordmark -------------------------------------------------- */
-  /* The name as large as the page is wide: the last thing on every page,
-     set like the masthead of a magazine read from the back. */
-  .wordmark-wrap { container-type: inline-size; }
-  .wordmark-mega {
-    display: block;
+  /* --- Footer ----------------------------------------------------------- */
+  /* The name at the foot of every page, small: a signature, not a second
+     masthead. It used to run as wide as the page — 316px tall at 1440 —
+     under the brand line and the claim set large. */
+  .footer-mark {
     font-family: var(--font-display);
     font-weight: 500;
-    /* Sized to the column, so the name meets both margins at any width:
-       "Cordiale" measures 3.04 ems in Cormorant at this spacing, about 0.38
-       of an em a letter. --chars (Footer.tsx) carries the name's length, so
-       a different name from the panel is sized the same way. */
-    font-size: calc(100cqi / (var(--chars, 8) * 0.385));
-    line-height: 0.78;
-    letter-spacing: -0.045em;
+    font-size: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
     color: var(--color-ink);
-    white-space: nowrap;
+  }
+  /* The footer's links: 36px tall to a finger rather than the 44 of
+     .tap-target, so the columns stay short on a phone and the targets still
+     clear WCAG's 24px with room; 28px under a mouse, as before. The drawn
+     underline follows the shorter box. */
+  .footer-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+  }
+  .footer-link.link-line { background-position: 0 calc(100% - 0.3rem); }
+  @media (pointer: fine) {
+    .footer-link { min-height: 1.75rem; }
+    .footer-link.link-line { background-position: 0 100%; }
   }
 
   /* --- Home sections -------------------------------------------------- */
@@ -1264,9 +1346,37 @@
      1.12 line-height), so a title on one line and a title on two carry their
      circle at the same height. */
   .occasion .arrow-circle { margin-top: calc(var(--fs-display-3) * 0.56 - 1.375rem); }
+  /* Between two occasions, a hairline. On a phone and a tablet, across,
+     between the rows, as far from each as the rows used to stand apart (48
+     and 40px). From a laptop up, down the middle of the 40px gutter beside
+     the words of the three columns — a column rule, as on a printed page,
+     from the title to the foot of the line, never across a picture. */
+  .occasion-grid > li { position: relative; }
+  @media (width < 64rem) {
+    .occasion-grid > li + li {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--hairline);
+    }
+  }
+  @media (48rem <= width < 64rem) {
+    .occasion-grid > li + li { margin-top: 1.25rem; padding-top: 1.25rem; }
+  }
+  @media (width >= 64rem) {
+    .occasion-grid > li + li::before {
+      content: '';
+      position: absolute;
+      grid-row: 2 / 4;
+      top: 1.5rem;
+      bottom: 0;
+      left: -1.25rem;
+      width: 1px;
+      background: var(--hairline-strong);
+    }
+  }
 
-  /* A box beside or inside a page: the quick start, «In breve» beside a party
-     page, the professional's note on Collaboriamo. One surface, one edge, one
+  /* A box beside or inside a page: «In breve» beside a party page, the
+     professional's note on Collaboriamo. One surface, one edge, one
      radius, one padding, wherever it appears: 28px on a phone, 40 on a
      laptop (it was 24 → 32, and a box full of fields and buttons felt
      packed to its edge). */
@@ -1288,31 +1398,7 @@
      line at 14px (they broke over two lines at 320px). */
   @media (max-width: 379px) {
     .panel { --panel-pad-x: 1rem; }
-    .panel:not(.quick-start) .btn { font-size: 0.875rem; padding-inline: 1rem; gap: 0.5rem; }
-  }
-
-  /* The first questions of the request, on the home's closing band: a panel
-     from 640px up, a shade lighter than the band. On a phone they sit on the
-     band itself, with the whole width for the fields and the button. The
-     fields go two by two when the panel itself is wide enough (a container
-     query): at 1024px it is a narrow column, and two dates side by side were
-     cut to «mm/dd/yy». */
-  .quick-start { container-type: inline-size; }
-  .qs-grid { display: grid; gap: 1.375rem 1.125rem; }
-  @container (min-width: 22rem) {
-    .qs-grid { grid-template-columns: 1fr 1fr; }
-  }
-  @media (max-width: 639px) {
-    .quick-start.panel {
-      --panel-pad: 0px;
-      --panel-pad-x: 0px;
-      border: 0;
-      border-radius: 0;
-      background: none;
-    }
-  }
-  @media (min-width: 640px) {
-    .quick-start .field { background: var(--color-paper); }
+    .panel .btn { font-size: 0.875rem; padding-inline: 1rem; gap: 0.5rem; }
   }
 
   /* A numbered list read in order: the number in its own column, a title, a
@@ -1379,7 +1465,6 @@
     color: var(--color-paper);
   }
   .occasion:hover .arrow-circle svg { transform: translateX(2px); }
-  .quick-start fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
 
   /* --- Questions -------------------------------------------------------- */
   /* Native <details>: the answer opens with a short ease where the browser

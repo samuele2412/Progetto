@@ -463,6 +463,14 @@ home). I log elencano ogni campo toccato, una riga per modifica
 (`docker compose logs app | grep content`). Dettagli, verifica e ritorno
 indietro in [`docs/15-seo-audit-e-report.md`](docs/15-seo-audit-e-report.md).
 
+**La home del 1° dicembre 2026** aggiunge un quarto passaggio,
+`content.update.v5`, che tocca due campi soli: la prima foto del servizio
+(*Testi e contatti → Home · Fotografie*) passa dal limone spremuto al bar
+spoon nel mixing glass, con la sua descrizione — e solo se il campo contiene
+ancora la foto di prova di prima. Una foto caricata da te resta dov'è. Si
+annulla con `--restore` come gli altri. Dettagli in
+[`docs/19-home-slider-footer.md`](docs/19-home-slider-footer.md).
+
 A mano, se si preferisce:
 
 ```bash
@@ -737,6 +745,7 @@ Le decisioni di prodotto e di mercato sono documentate, non improvvisate:
 | [`docs/16-redesign-novembre-2026.md`](docs/16-redesign-novembre-2026.md) | Redesign del 30 novembre: menu del telefono, fasce, pagine interne, misure, test, cosa resta |
 | [`docs/17-restyling-home.md`](docs/17-restyling-home.md) | Restyling della home, scala unica delle spaziature, Galleria eliminata: prima/dopo, misure, test |
 | [`docs/18-revisione-design-system.md`](docs/18-revisione-design-system.md) | Revisione del design system: più respiro, pulsanti in una famiglia, home ripulita, barra del telefono, encoding; prima/dopo, misure, test |
+| [`docs/19-home-slider-footer.md`](docs/19-home-slider-footer.md) | Home più pulita: nuova foto del servizio, slider delle occasioni, filetti tra le occasioni, carta senza foto, fine della home, footer compatto; prima/dopo, misure, test |
 | [`docs/photo-sources.md`](docs/photo-sources.md) | Le fotografie temporanee: da dove vengono, con che licenza, come sostituirle |
 
 ---

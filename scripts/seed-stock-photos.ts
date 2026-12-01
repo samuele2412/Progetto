@@ -73,8 +73,10 @@ async function main() {
     const publicPath = `${PUBLIC_PREFIX}/${r.name}.webp`;
     pathOf.set(r.name, publicPath);
     // Where the file came from and under which licence, as the media library
-    // shows it: "rawpixel · CC0-1.0", "unsplash · Unsplash License".
-    const license = r.source.license === 'unsplash' ? 'Unsplash License' : r.source.license.toUpperCase();
+    // shows it: "rawpixel · CC0-1.0", "unsplash · Unsplash License",
+    // "pexels · Pexels License".
+    const namedLicenses: Record<string, string> = { unsplash: 'Unsplash License', pexels: 'Pexels License' };
+    const license = namedLicenses[r.source.license] ?? r.source.license.toUpperCase();
     const note = `${r.source.provider} · ${license}`;
     await db
       .insert(mediaAssets)

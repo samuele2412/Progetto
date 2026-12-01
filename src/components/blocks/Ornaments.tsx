@@ -1,42 +1,19 @@
-import { Fragment } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
  * The few drawn marks that are the brand's own, as inline SVG in
- * currentColor: no image, no request, and they follow the theme.
- * Their motion lives in globals.css ("Ribbon", "Seal") and is tied to the
- * reader's scroll, never to a timer.
+ * currentColor: no image, no request, and they follow the theme. The seal's
+ * motion lives in globals.css ("Seal") and is tied to the reader's scroll,
+ * never to a timer. (The ribbon of party names that used to live here is now
+ * a real slider: OccasionSlider.)
  */
 
-/** A four-pointed star, the separator of the ribbon. */
+/** A four-pointed star: the mark beside each party in the occasions slider. */
 export function Spark({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
       <path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z" />
     </svg>
-  );
-}
-
-/**
- * The parties, set large in the italic and drifting with the scroll.
- * Decorative only (aria-hidden): the same pages are real links next to it.
- * The list is written twice so the line still runs to the edge once it has
- * drifted a quarter of its length.
- */
-export function Ribbon({ words, className }: { words: string[]; className?: string }) {
-  if (!words.length) return null;
-  const run = [...words, ...words];
-  return (
-    <div aria-hidden className={cn('ribbon select-none', className)}>
-      <div className="ribbon-track">
-        {run.map((word, index) => (
-          <Fragment key={index}>
-            <span className="ribbon-word">{word}</span>
-            <Spark className="ribbon-star" />
-          </Fragment>
-        ))}
-      </div>
-    </div>
   );
 }
 

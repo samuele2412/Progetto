@@ -3,7 +3,11 @@
  * — the key is prettified — so adding a setting never breaks the panel.
  */
 export const settingsGroupMeta: Record<string, { title: string; description: string }> = {
-  brand: { title: 'Brand', description: 'Nome, descrittore e claim. Compaiono in header, footer e metadati.' },
+  brand: {
+    title: 'Brand',
+    description:
+      'Il nome compare in header, footer e metadati; il descrittore nel sigillo dell’apertura e come sopratitolo delle pagine interne.',
+  },
   contact: {
     title: 'Contatti',
     description: 'Numeri, email, messaggio precompilato di WhatsApp e i periodi in cui sei a Roma.',
@@ -17,12 +21,12 @@ export const settingsGroupMeta: Record<string, { title: string; description: str
   service: {
     title: 'Home · I. Il servizio (e la pagina del servizio)',
     description:
-      'La sezione I della home (titolo, frase e tre punti) e la pagina del servizio (/pacchetti): cosa porti, cosa serve a chi ti chiama, prezzo e passaggi. I passaggi compaiono anche nel contatto in fondo alla home.',
+      'La sezione I della home (titolo, frase e tre punti) e la pagina del servizio (/pacchetti): cosa porti, cosa serve a chi ti chiama, prezzo e passaggi. I passaggi compaiono anche nella pagina della richiesta di preventivo.',
   },
   method: {
     title: 'Home · III. La carta',
     description:
-      'La frase che ti distingue, con le tue parole, e il link alla carta. Sotto compaiono i primi tre cocktail «in evidenza»; le tre foto sono in «Home · Fotografie».',
+      'La frase che ti distingue, con le tue parole, e il link alla carta. Sotto compaiono i primi tre cocktail «in evidenza».',
   },
   intro: {
     title: 'Home · IV. Chi sono, in breve',
@@ -31,12 +35,12 @@ export const settingsGroupMeta: Record<string, { title: string; description: str
   homePhotos: {
     title: 'Home · Fotografie',
     description:
-      'Le due foto del servizio, le tre delle occasioni (nell’ordine: feste private, matrimoni, eventi aziendali) e le tre della carta. Sono temporanee: carica le tue in Media, copia il percorso e incollalo qui, aggiornando la descrizione di cosa si vede.',
+      'Le due foto del servizio e le tre delle occasioni (nell’ordine: feste private, matrimoni, eventi aziendali). Sono temporanee: carica le tue in Media, copia il percorso e incollalo qui, aggiornando la descrizione di cosa si vede.',
   },
   home: {
     title: 'Home · II. Le occasioni, V. Domande e titoli delle pagine',
     description:
-      'Le tre occasioni della home (ognuna apre la sua pagina: feste private, matrimoni, eventi aziendali, in quest’ordine), i titoli di cocktail e domande frequenti (in home compaiono le prime cinque domande generali) e il blocco di contatto in fondo a ogni pagina.',
+      'Le tre occasioni della home (ognuna apre la sua pagina: feste private, matrimoni, eventi aziendali, in quest’ordine), i titoli di cocktail e domande frequenti (in home compaiono le prime cinque domande generali) e il blocco di contatto in fondo alle pagine interne (la home finisce con le domande).',
   },
   about: {
     title: 'Chi sono',
@@ -52,14 +56,12 @@ export const settingsGroupMeta: Record<string, { title: string; description: str
 export const settingsFieldLabels: Record<string, string> = {
   name: 'Nome',
   descriptor: 'Descrittore',
-  claim: 'Claim',
   legalName: 'Ragione sociale',
   vatNumber: 'Partita IVA (se ce l’hai)',
   phone: 'Telefono (formato +39…)',
   whatsapp: 'WhatsApp (solo cifre, es. 39…)',
   whatsappMessage: 'Messaggio precompilato WhatsApp',
   email: 'Email',
-  serviceArea: 'Zona servita',
   availability: 'Frase sulla disponibilità (footer)',
   periods: 'Periodi in cui sei a Roma (es. «A Roma dal 10 dicembre al 20 gennaio»). Vuoto = non compare',
   defaultCountryCode: 'Prefisso internazionale predefinito (senza +, es. 39)',
@@ -91,12 +93,6 @@ export const settingsFieldLabels: Record<string, string> = {
   occasion2Alt: 'Occasioni — cosa si vede nella foto dei matrimoni',
   occasion3: 'Occasioni — foto degli eventi aziendali',
   occasion3Alt: 'Occasioni — cosa si vede nella foto degli eventi aziendali',
-  mood1: 'La carta — foto 1 (la più grande)',
-  mood1Alt: 'La carta — cosa si vede nella foto 1',
-  mood2: 'La carta — foto 2',
-  mood2Alt: 'La carta — cosa si vede nella foto 2',
-  mood3: 'La carta — foto 3',
-  mood3Alt: 'La carta — cosa si vede nella foto 3',
   pageTitle: 'Titolo della pagina',
   pageIntro: 'Introduzione della pagina',
   bringTitle: 'Titolo — cosa porti',
