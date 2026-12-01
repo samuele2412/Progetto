@@ -7,11 +7,11 @@ import { Spark } from '@/components/blocks/Ornaments';
 export type OccasionSlide = { label: string; href: string };
 
 /**
- * How long the strip rests on each position before it moves on by itself:
- * long enough to read a name and decide. The one number to change for a
- * faster or slower slider.
+ * How long the strip rests on each position before it moves on by itself
+ * (3.5 s since 1 December 2026, on request; it was 5). The one number to
+ * change for a faster or slower slider.
  */
-const AUTOPLAY_MS = 5000;
+const AUTOPLAY_MS = 3500;
 
 /**
  * The parties, as a slider at the top of the home's occasions band — the
@@ -26,22 +26,21 @@ const AUTOPLAY_MS = 5000;
  * works before JavaScript arrives. Each name opens its party page.
  *
  * It also moves on by itself (since 1 December 2026, on request): one slide
- * every five seconds, and from the last back to the first. Content that moves
- * by itself must be possible to stop (WCAG 2.2.2) and must not move under the
- * reader, so the strip holds still while the pointer is over it, while a
- * finger is on it, while keyboard focus is in it, while it is off screen or
- * the tab is in the background — and never moves by itself with the system's
- * "reduce motion" on (the stylesheet hides the pause button there too). The
- * pause button stops it until it is pressed again. Any movement — a swipe, an
- * arrow, a link reached with Tab — starts the five seconds again.
+ * every 3.5 seconds, and from the last back to the first — always on: there
+ * is no button to stop it, by the owner's choice (it had one, which is what
+ * WCAG 2.2.2 asks of content that moves by itself for more than five
+ * seconds). It never moves under the reader: it holds still while the
+ * pointer is over it, while a finger is on it, while keyboard focus is in it,
+ * while it is off screen or the tab is in the background, and starts again
+ * on its own as soon as they are gone; with the system's "reduce motion" on
+ * it does not move by itself at all. Any movement — a swipe, an arrow, a link
+ * reached with Tab — starts the count again.
  */
 export function OccasionSlider({
   slides,
   label,
   previousLabel,
   nextLabel,
-  pauseLabel,
-  playLabel,
   className,
 }: {
   slides: OccasionSlide[];
@@ -49,9 +48,6 @@ export function OccasionSlider({
   label: string;
   previousLabel: string;
   nextLabel: string;
-  /** The rotation button's name while the strip moves by itself, and while it is stopped. */
-  pauseLabel: string;
-  playLabel: string;
   className?: string;
 }) {
   const root = useRef<HTMLElement>(null);
@@ -66,8 +62,6 @@ export function OccasionSlider({
     scrollable: boolean;
   } | null>(null);
 
-  // The visitor's choice, from the button: on until they stop it.
-  const [playing, setPlaying] = useState(true);
   // The reasons to hold still for now. `reduced` starts true, so nothing moves
   // before the script has read the system's setting.
   const [reduced, setReduced] = useState(true);
@@ -145,10 +139,9 @@ export function OccasionSlider({
     element.scrollBy({ left: direction * step, behavior: reduce ? 'auto' : 'smooth' });
   }, []);
 
-  const moving =
-    playing && !reduced && !hovered && !focused && !touched && onScreen && pageVisible && Boolean(position?.scrollable);
+  const moving = !reduced && !hovered && !focused && !touched && onScreen && pageVisible && Boolean(position?.scrollable);
 
-  // The next step, five seconds after the strip last came to rest: every
+  // The next step, 3.5 seconds after the strip last came to rest: every
   // frame of a movement (a swipe, an arrow, this timer's own step) changes
   // `position.start` and starts the count again. From the last position it
   // goes back to the first.
@@ -218,25 +211,6 @@ export function OccasionSlider({
               style={position ? ({ '--start': position.start, '--size': position.size } as CSSProperties) : undefined}
             />
           </span>
-          {/* Stop and start the movement: the same circle as the arrows, its
-              name saying what a press will do (as in the WAI carousel
-              pattern). */}
-          <button
-            type="button"
-            className="slider-button slider-autoplay"
-            onClick={() => setPlaying((value) => !value)}
-            aria-label={playing ? pauseLabel : playLabel}
-          >
-            {playing ? (
-              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-                <path d="M5.5 3.5v9M10.5 3.5v9" strokeLinecap="round" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-                <path d="M5 3.2v9.6L12.5 8 5 3.2Z" strokeLinejoin="round" />
-              </svg>
-            )}
-          </button>
           <button
             type="button"
             className="slider-button"

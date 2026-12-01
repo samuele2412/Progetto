@@ -130,8 +130,8 @@ modo di fermarlo né di usarlo (era decorativo, `aria-hidden`).
   Sotto, una linea mostra quanta parte dello slider è sullo schermo e dove.
   **Nessun autoplay**: si muove solo quando lo si sposta. Uno swipe
   verticale fa scorrere la pagina, non lo slider. *(Aggiornamento, stesso
-  giorno, su richiesta: ora avanza anche da solo ogni 5 secondi, con un
-  pulsante per fermarlo e le pause descritte in
+  giorno, su richiesta: ora avanza anche da solo ogni 3,5 secondi, sempre
+  attivo e senza pulsante di pausa, con le pause temporanee descritte in
   [`04-design-system.md`](04-design-system.md), § 4.5.)*
 - **Accessibile**: è una navigazione (`<nav aria-label="Le occasioni">`, in
   inglese «Occasions»), ogni nome apre la pagina della sua festa; le frecce

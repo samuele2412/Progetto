@@ -35,9 +35,6 @@ export const dictionary = {
     occasionsSlider: { it: 'Le occasioni', en: 'Occasions' },
     previousOccasion: { it: 'Occasione precedente', en: 'Previous occasion' },
     nextOccasion: { it: 'Occasione successiva', en: 'Next occasion' },
-    /** The slider's rotation button: what a press will do. */
-    pauseOccasions: { it: 'Ferma lo scorrimento automatico', en: 'Stop automatic scrolling' },
-    playOccasions: { it: 'Avvia lo scorrimento automatico', en: 'Start automatic scrolling' },
     menu: { it: 'Apri il menu', en: 'Open menu' },
     close: { it: 'Chiudi il menu', en: 'Close menu' },
     quickActions: { it: 'Azioni rapide', en: 'Quick actions' },
