@@ -6,9 +6,11 @@
 > meno peso in fondo alla pagina. La prima foto del servizio è un **bar
 > spoon che mescola in un mixing glass** (era un limone spremuto). Il nastro
 > delle occasioni è diventato uno **slider** (`OccasionSlider`, § 4.5): ogni
-> nome intero sullo schermo, swipe, frecce e tastiera, mai in movimento da
-> solo. Tra le schede delle occasioni un **filetto** (verticale accanto ai
-> testi da 1024 px, orizzontale tra le righe sotto). La carta è **senza le
+> nome intero sullo schermo, swipe, frecce e tastiera; scorre anche da solo
+> ogni 5 secondi, con un pulsante per fermarlo, fermo sotto il puntatore, il
+> dito o il focus e con «riduci movimento». Tra le schede delle occasioni
+> un **filetto** (verticale accanto ai testi da 1024 px, orizzontale tra le
+> righe sotto). La carta è **senza le
 > tre foto**. La home **finisce con le domande**: niente contatto finale e
 > niente modulo rapido (le pagine interne tengono il loro contatto finale).
 > Il **footer è compatto** su tutte le pagine: il nome piccolo, tre colonne,
@@ -584,10 +586,20 @@ Classi CSS in `@layer components`, non componenti React.
   sempre sul bordo di una slide (`scroll-snap-type: x mandatory`); uno
   swipe verticale fa scorrere la pagina. Sotto, una linea mostra quanta
   parte è sullo schermo e dove; le frecce sono i cerchi da 44 px della
-  famiglia di `.arrow-circle`, spente alle due estremità. **Mai in
-  movimento da solo**, niente autoplay. È una navigazione vera (`<nav
-  aria-label="Le occasioni">`, ogni nome apre la sua pagina); il JavaScript
-  serve solo alle frecce e alla linea. L'elenco è lui stesso il contenitore
+  famiglia di `.arrow-circle`, spente alle due estremità. **Scorre anche da
+  solo** (dal 1° dicembre 2026, su richiesta): una slide ogni 5 secondi
+  (`AUTOPLAY_MS` in `OccasionSlider.tsx`), e dall'ultima torna alla prima.
+  Perché un contenuto che si muove da solo resti accessibile (WCAG 2.2.2) e
+  non scappi sotto gli occhi di chi legge, si ferma con il puntatore sopra,
+  con un dito sopra, con il focus da tastiera dentro, fuori dallo schermo
+  (meno di metà visibile) e con la scheda in secondo piano; con «riduci
+  movimento» non si muove mai da solo e il pulsante non c'è. Un quarto
+  cerchio, prima delle frecce, lo ferma e lo riavvia («Ferma / Avvia lo
+  scorrimento automatico»: il nome dice cosa farà la pressione, come nel
+  modello di carosello del W3C). Ogni movimento — uno swipe, una freccia, un
+  link raggiunto con Tab — fa ripartire i 5 secondi. È una navigazione vera
+  (`<nav aria-label="Le occasioni">`, ogni nome apre la sua pagina); senza
+  JavaScript scorre a mano come prima. L'elenco è lui stesso il contenitore
   che scorre, con 6 px attorno per l'anello del focus (`--focus-room`):
   con un contenitore esterno l'ultima slide si fermava 6 px fuori dalla
   colonna.
@@ -716,8 +728,10 @@ Leggero e fatto in casa: CSS e un piccolo componente
    l'apertura è sullo schermo. Il nastro delle occasioni, che derivava di
    lato con lo scorrimento (il 3% della sua riga, dopo essere rimasto fermo
    a metà corsa per una timeline `view()` agganciata al contenitore
-   sbagliato), è sostituito dal 1° dicembre 2026 dallo slider (§ 4.5), che
-   si muove solo quando lo si sposta.
+   sbagliato), è sostituito dal 1° dicembre 2026 dallo slider (§ 4.5). Lo
+   slider è l'eccezione voluta a questa regola: avanza da solo ogni 5 secondi,
+   ma si ferma sotto il puntatore, il dito o il focus, ha un pulsante per
+   fermarlo e con «riduci movimento» resta fermo.
 6. **Il cambio di tema** dissolve un tema nell'altro in 0,35 s (era 0,2: sulle
    fasce che passano da avorio a carbone sembrava un taglio).
 7. **Mai** — scorrimento dirottato, parallasse, cursori personalizzati,
@@ -809,7 +823,16 @@ Requisiti trattati come vincoli di build, non come rifiniture.
   con anello; scorrimento orizzontale 0 su 324 combinazioni; 1556 pulsanti,
   nessuno su due righe; `seo:check` in ordine. Richiesta di preventivo
   inviata davvero dal modulo (tre passaggi, telefono), ritrovata nel
-  pannello. Dettagli in `19-home-slider-footer.md`.
+  pannello. Dettagli in `19-home-slider-footer.md`. **Scorrimento
+  automatico** (stesso giorno): 17 controlli misurati nel browser — una
+  slide dopo 5 s (ferma a 3,5 s) e un'altra 5 s dopo, al telefono e al
+  laptop; dall'ultima torna alla prima; ferma fuori schermo e riparte
+  quando entra; ferma con un dito sopra, sotto il puntatore e con il focus
+  da tastiera, e riparte quando li si toglie; il pulsante la ferma (nome
+  «Avvia lo scorrimento automatico») e la riavvia; con «riduci movimento»
+  ferma e senza pulsante. Frecce, swipe, axe (0 violazioni), tastiera (69
+  fermate con anello) e scorrimento orizzontale (0 su 324) di nuovo in
+  ordine.
 
 ## 4.9 Performance
 

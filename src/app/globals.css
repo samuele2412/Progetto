@@ -1075,7 +1075,9 @@
      name is whole on screen, a long one goes over two lines inside its
      slide, and the strip always comes to rest on a slide's edge. It moves
      with the browser's own scrolling — a swipe, a trackpad, the arrows, Tab —
-     and never by itself. A hairline stands in the gap between two slides. */
+     and, since 1 December 2026, by itself every five seconds, holding still
+     under the pointer, a finger or keyboard focus (OccasionSlider.tsx). A
+     hairline stands in the gap between two slides. */
   .occasion-slider {
     --slides: 1;
     --slide-gap: 2.5rem;
@@ -1211,6 +1213,14 @@
     color: var(--color-paper);
   }
   .slider-button:disabled { opacity: 0.35; cursor: default; }
+  /* The rotation button: its place is kept but it is not shown until the
+     script has measured the strip (before that it could not stop anything),
+     and it goes altogether with "reduce motion", where the strip never moves
+     by itself. */
+  .occasion-slider:not([data-scrollable]) .slider-autoplay { visibility: hidden; }
+  @media (prefers-reduced-motion: reduce) {
+    .slider-autoplay { display: none; }
+  }
   /* Every slide on screen at once (fewer parties than slots): nothing to
      move, so no line and no arrows. */
   .occasion-slider[data-scrollable='false'] .slider-controls { display: none; }
