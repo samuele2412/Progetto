@@ -384,8 +384,6 @@ export async function HomePage({ locale }: { locale: Locale }) {
           label={copy.nav.occasionsSlider}
           previousLabel={copy.nav.previousOccasion}
           nextLabel={copy.nav.nextOccasion}
-          pauseLabel={copy.nav.pauseOccasions}
-          playLabel={copy.nav.playOccasions}
           className="occasion-slider border-y border-[var(--hairline)]"
         />
 
