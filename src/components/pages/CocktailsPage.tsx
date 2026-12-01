@@ -1,11 +1,23 @@
 import { FinalCta } from '@/components/blocks/FinalCta';
+import { LinkRow } from '@/components/blocks/LinkRow';
 import { PageHero } from '@/components/blocks/PageHero';
 import { d } from '@/lib/dictionary';
 import { t, type Locale } from '@/lib/i18n';
-import { getCocktails } from '@/lib/queries';
+import { getCocktails, getPostBySlug } from '@/lib/queries';
+import { journalPath } from '@/lib/routes';
 import { getSettings } from '@/lib/settings';
 
 const order = ['signature', 'classics', 'fresh', 'zero'] as const;
+
+/**
+ * The two articles on planning the bar, named short for the row under the
+ * list: whoever is choosing the drinks is about to count them (docs/20, I4).
+ * An article unpublished in the panel simply drops out of the row.
+ */
+const PLANNING = [
+  { slug: 'quanti-cocktail-servono-per-una-festa', it: 'Quanti cocktail servono', en: 'How many cocktails you need' },
+  { slug: 'organizzare-open-bar-in-casa', it: 'Un open bar in casa', en: 'An open bar at home' },
+];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
 /**
@@ -18,8 +30,16 @@ const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
  * home page, and the page builder's cocktail block (CocktailCard).
  */
 export async function CocktailsPage({ locale }: { locale: Locale }) {
-  const [settings, cocktails] = await Promise.all([getSettings(), getCocktails()]);
+  const [settings, cocktails, ...articles] = await Promise.all([
+    getSettings(),
+    getCocktails(),
+    ...PLANNING.map((article) => getPostBySlug(article.slug)),
+  ]);
   const copy = d(locale);
+  const planning = PLANNING.flatMap((article, index) => {
+    const post = articles[index];
+    return post ? [{ label: article[locale], href: journalPath(locale === 'en' ? post.slugEn : post.slugIt, locale) }] : [];
+  });
 
   const grouped = order
     .map((category) => ({ category, items: cocktails.filter((c) => c.category === category) }))
@@ -65,25 +85,34 @@ export async function CocktailsPage({ locale }: { locale: Locale }) {
                   </p>
                 </div>
               </div>
-              <ol className="bar-list border-t border-[var(--hairline-strong)] lg:col-span-9">
-                {group.items.map((cocktail, index) => (
-                  <li key={cocktail.id} className="py-1">
-                    <div className="bar-row !pb-1">
-                      <h3 className="flex items-baseline gap-3 font-[family-name:var(--font-display)] text-[1.7rem] leading-tight">
-                        <span aria-hidden className="bar-no">
-                          N° {String(index + 1).padStart(2, '0')}
-                        </span>
-                        {cocktail.name}
-                      </h3>
-                      <span aria-hidden className="bar-leader" />
-                      <p className="bar-ingr text-sm text-accent">{t(cocktail.ingredients, locale)}</p>
-                    </div>
-                    <p className="max-w-2xl pb-4 pl-[3.1rem] text-[0.95rem] leading-relaxed text-ink-2">
-                      {t(cocktail.description, locale)}
-                    </p>
-                  </li>
-                ))}
-              </ol>
+              <div className="lg:col-span-9">
+                <ol className="bar-list border-t border-[var(--hairline-strong)]">
+                  {group.items.map((cocktail, index) => (
+                    <li key={cocktail.id} className="py-1">
+                      <div className="bar-row !pb-1">
+                        {/* The number beside the heading, not in it: the
+                            heading is the drink's name alone («Negroni», not
+                            «N° 01Negroni»). */}
+                        <div className="flex items-baseline gap-3">
+                          <span aria-hidden className="bar-no">
+                            N° {String(index + 1).padStart(2, '0')}
+                          </span>
+                          <h3 className="font-[family-name:var(--font-display)] text-[1.7rem] leading-tight">{cocktail.name}</h3>
+                        </div>
+                        <span aria-hidden className="bar-leader" />
+                        <p className="bar-ingr text-sm text-accent">{t(cocktail.ingredients, locale)}</p>
+                      </div>
+                      <p className="max-w-2xl pb-4 pl-[3.1rem] text-[0.95rem] leading-relaxed text-ink-2">
+                        {t(cocktail.description, locale)}
+                      </p>
+                    </li>
+                  ))}
+                </ol>
+                {/* Under the last family, in the column of the drinks. */}
+                {groupIndex === grouped.length - 1 && (
+                  <LinkRow label={copy.nav.beforeTheParty} links={planning} className="mt-block" />
+                )}
+              </div>
             </div>
           ))}
         </div>

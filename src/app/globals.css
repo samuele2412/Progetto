@@ -1131,14 +1131,29 @@
     border-radius: var(--radius-sm);
   }
   .slider-meta { display: flex; align-items: center; gap: 0.75rem; }
-  .slider-star { width: 0.8rem; height: 0.8rem; flex-shrink: 0; color: var(--color-brass); }
-  .slider-arrow {
+  /* The number (a counter, in the type of .bar-no) and the arrow are drawn
+     here rather than written in the markup, so the link's text is the
+     party's name alone. */
+  .slider-viewport { counter-reset: slide; }
+  .slider-slide { counter-increment: slide; }
+  .slider-meta::before {
+    content: 'N° ' counter(slide, decimal-leading-zero);
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    color: var(--color-accent);
+    font-feature-settings: 'lnum';
+  }
+  .slider-meta::after {
+    content: '→';
     margin-left: auto;
     font-size: 1.125rem;
     line-height: 1;
     color: var(--color-ink-3);
     transition: transform 0.35s var(--ease-out-soft), color 0.25s;
   }
+  .slider-star { width: 0.8rem; height: 0.8rem; flex-shrink: 0; color: var(--color-brass); }
   .slider-word {
     font-family: var(--font-display);
     font-style: italic;
@@ -1153,8 +1168,8 @@
   }
   .slider-slide:nth-child(even) .slider-word { color: var(--color-accent); }
   .slider-link:hover .slider-word { color: var(--color-accent-strong); }
-  .slider-link:hover .slider-arrow,
-  .slider-link:focus-visible .slider-arrow { transform: translateX(4px); color: var(--color-ink); }
+  .slider-link:hover .slider-meta::after,
+  .slider-link:focus-visible .slider-meta::after { transform: translateX(4px); color: var(--color-ink); }
   /* Under the strip, a line that shows how much of it is on screen and
      where, and the two arrows: the same circles as the cards' arrows. */
   .slider-controls {

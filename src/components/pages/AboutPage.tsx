@@ -1,8 +1,11 @@
 import { FinalCta } from '@/components/blocks/FinalCta';
+import { LinkRow } from '@/components/blocks/LinkRow';
 import { PageHero } from '@/components/blocks/PageHero';
 import { JsonLd } from '@/components/JsonLd';
+import { d } from '@/lib/dictionary';
 import { t, tList, type Locale } from '@/lib/i18n';
-import { path } from '@/lib/routes';
+import { getNavigationLandings } from '@/lib/queries';
+import { landingNavLabel, landingPath, path } from '@/lib/routes';
 import { aboutPageJsonLd, absoluteUrl } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { isPlaceholder, typeset } from '@/lib/utils';
@@ -17,8 +20,20 @@ function paragraphs(text: string): string[] {
  * facts he confirmed — docs/13-brand-voice.md says where each one may appear.
  */
 export async function AboutPage({ locale }: { locale: Locale }) {
-  const settings = await getSettings();
+  const [settings, landings] = await Promise.all([getSettings(), getNavigationLandings()]);
   const about = settings.about;
+  // From who he is to what he does: the parties he works, each a link to its
+  // page (docs/20, I4). Under «Come lavoro», or under the story without it.
+  const parties = (
+    <LinkRow
+      label={d(locale).nav.partiesIServe}
+      links={landings.map((landing) => ({
+        label: landingNavLabel(t(landing.heroTitle, locale), locale),
+        href: landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale),
+      }))}
+      className="mt-cta"
+    />
+  );
   const facts = tList(about.facts, locale);
   const approach = paragraphs(t(about.approachBody, locale));
 
@@ -85,6 +100,7 @@ export async function AboutPage({ locale }: { locale: Locale }) {
             {!isPlaceholder(about.signature) && (
               <p className="mt-cta font-[family-name:var(--font-display)] text-2xl italic text-accent">{about.signature}</p>
             )}
+            {approach.length === 0 && parties}
           </div>
         </div>
       </section>
@@ -93,10 +109,13 @@ export async function AboutPage({ locale }: { locale: Locale }) {
         <section className="tone-day section bg-paper-2">
           <div className="container-page grid gap-y-title lg:grid-cols-12 lg:gap-x-gutter">
             <h2 className="display-2 lg:col-span-5">{t(about.approachTitle, locale)}</h2>
-            <div className="copy space-y-5 lg:col-span-6 lg:col-start-7 lg:pt-2">
-              {approach.map((paragraph, index) => (
-                <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
-              ))}
+            <div className="lg:col-span-6 lg:col-start-7 lg:pt-2">
+              <div className="copy space-y-5">
+                {approach.map((paragraph, index) => (
+                  <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
+                ))}
+              </div>
+              {parties}
             </div>
           </div>
         </section>

@@ -103,13 +103,15 @@ export function OccasionSlider({
             in every browser, and the last slide comes to rest on the column's
             edge like the others. */}
         <ul ref={viewport} className="slider-viewport">
-          {slides.map((slide, index) => (
+          {slides.map((slide) => (
             <li key={slide.href} className="slider-slide" data-slide>
               <Link href={slide.href} className="slider-link group">
+                {/* The number and the arrow are drawn by the stylesheet
+                    (globals.css, "Occasions slider"): written here they were
+                    part of the link's text, and every party page was linked
+                    from the home as «N° 01→Feste private» (docs/20, I3). */}
                 <span aria-hidden className="slider-meta">
-                  <span className="bar-no">N° {String(index + 1).padStart(2, '0')}</span>
                   <Spark className="slider-star" />
-                  <span className="slider-arrow">→</span>
                 </span>
                 <span className="slider-word">{slide.label}</span>
               </Link>

@@ -572,7 +572,9 @@ Classi CSS in `@layer components`, non componenti React.
   bordi dello schermo e non si poteva fermare. In cima alla fascia delle
   occasioni, i nomi delle pagine feste nello stesso corsivo grande (42 px al
   telefono → 80), ognuno con «N° 01», la stella a quattro punte (`Spark`) e
-  una freccia; un nome in inchiostro e uno champagne, alternati. Ogni slide
+  una freccia — numero e freccia disegnati dal CSS (un contatore e due
+  pseudo-elementi), così il testo del link verso ogni festa è il suo nome e
+  basta ([`20`](20-audit-seo-dicembre-2026.md), I3); un nome in inchiostro e uno champagne, alternati. Ogni slide
   è una parte intera della colonna — una al telefono, due da 640 px — e
   nessuna resta a metà sullo schermo: ogni nome è sempre intero. Un nome
   lungo va su due righe dentro la sua slide (in inglese «Graduation
@@ -598,7 +600,9 @@ Classi CSS in `@layer components`, non componenti React.
   ingredienti vanno sotto il nome e i puntini spariscono. 18 → 24 px sopra e
   sotto ogni drink (erano 16). La usano «La carta» in home e la pagina
   Cocktail (con i capitoli I, II, III a sinistra, fissi mentre si scorre).
-  `.bar-no` è anche il numero di indici, capitoli, fatti e voci del menu.
+  Il numero sta accanto al titolo del drink, non dentro: il titolo `h3` è il
+  nome e basta («Negroni», non «N° 01Negroni»). `.bar-no` è anche il numero
+  di indici, capitoli, fatti e voci del menu.
 - **Prosa** — `.prose-cordiale` (pagine feste, articoli, pagine legali):
   misura propria, `--container-measure` = 34 rem (`max-w-measure`), al
   massimo 74 battute misurate: era la colonna a deciderla, fino a 42 rem, e su un

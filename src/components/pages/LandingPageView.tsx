@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { FaqList } from '@/components/blocks/FaqList';
 import { FinalCta } from '@/components/blocks/FinalCta';
+import { LinkRow } from '@/components/blocks/LinkRow';
 import { PackageCard } from '@/components/blocks/PackageCard';
 import { PageHero } from '@/components/blocks/PageHero';
 import { JsonLd } from '@/components/JsonLd';
@@ -11,7 +12,7 @@ import { t, tList, type Locale } from '@/lib/i18n';
 import { markdownHeadings, renderMarkdown } from '@/lib/markdown';
 import { getEventTypeBySlug, getFaqs, getLandingPages, getMediaAlt, getNavigationLandings, getPackages } from '@/lib/queries';
 import { landingNavLabel, landingPath, path } from '@/lib/routes';
-import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, serviceJsonLd } from '@/lib/seo';
+import { absoluteUrl, breadcrumbJsonLd, faqJsonLd, serviceJsonLd, webPageJsonLd } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 import { typeset, whatsappLink } from '@/lib/utils';
 import { mediaExists } from '@/components/Media';
@@ -140,17 +141,8 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
           <div className="lg:col-span-7">
             <article className="prose-cordiale">{renderMarkdown(body, undefined, { headingIds: true })}</article>
 
-            {/* The same row as the home's other occasions. */}
-            {related.length > 0 && (
-              <p className="mt-block flex max-w-measure flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
-                <span>{copy.nav.otherOccasions}</span>
-                {related.map((link) => (
-                  <Link key={link.href} href={link.href} className="tap-target link-line text-ink-2 transition-colors hover:text-ink">
-                    {link.label}
-                  </Link>
-                ))}
-              </p>
-            )}
+            {/* The same row as the service page's occasions. */}
+            <LinkRow label={copy.nav.otherOccasions} links={related} className="mt-block max-w-measure" />
           </div>
 
           {/* Beside the text, travelling with it: where each part is, the
@@ -273,6 +265,17 @@ export async function LandingPageView({ locale, landing }: { locale: Locale; lan
           { name: settings.brand.name, path: path('home', locale) },
           { name: t(landing.heroTitle, locale), path: landingPath(slug, locale) },
         ])}
+      />
+      {/* The page, about the party's service declared above. */}
+      <JsonLd
+        data={webPageJsonLd({
+          url,
+          name: t(landing.seoTitle, locale) || t(landing.heroTitle, locale),
+          description: t(landing.seoDescription, locale),
+          locale,
+          mainEntity: `${url}#service`,
+          breadcrumb: true,
+        })}
       />
     </>
   );

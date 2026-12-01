@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { EmailOff } from '@/components/EmailOff';
 import type { Locale } from '@/lib/i18n';
 import { isPlaceholder } from '@/lib/utils';
 
@@ -107,9 +108,13 @@ export function Footer(props: FooterProps) {
                 )}
                 {!isPlaceholder(props.email) && (
                   <li>
-                    <a href={`mailto:${props.email}`} className={`${linkClass} break-all`} data-track-location="footer">
-                      {props.email}
-                    </a>
+                    {/* Out of Cloudflare's reach (EmailOff): rewritten, the
+                        address broke the hydration of every page. */}
+                    <EmailOff>
+                      <a href={`mailto:${props.email}`} className={`${linkClass} break-all`} data-track-location="footer">
+                        {props.email}
+                      </a>
+                    </EmailOff>
                   </li>
                 )}
               </ul>

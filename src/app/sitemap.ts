@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { getBuiltInPages, getPublishedPages } from '@/lib/cms';
 import { locales, type Locale } from '@/lib/i18n';
 import { getLandingPages, getPosts, getSettingsTimestamps } from '@/lib/queries';
+import { codeRevision } from '@/lib/revisions';
 import { path, routeSlugs, type RouteKey } from '@/lib/routes';
 import { absoluteUrl, languageAlternates } from '@/lib/seo';
 
@@ -65,8 +66,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (excluded.includes(key)) continue;
     const row = builtIn.get(key);
     if (row?.noIndex || row?.canonicalUrl.trim()) continue;
+    // The later of the last save in the panel and the last change made in
+    // the code (src/lib/revisions.ts), for the pages that have either.
     const lastModified =
-      key === 'journal' ? newestPost : latest((feeds[key] ?? []).map((group) => settingsDates.get(group)));
+      key === 'journal'
+        ? newestPost
+        : latest([...(feeds[key] ?? []).map((group) => settingsDates.get(group)), codeRevision(key)]);
     add({ it: path(key, 'it'), en: path(key, 'en') }, lastModified);
   }
 

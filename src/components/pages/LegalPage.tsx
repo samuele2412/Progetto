@@ -1,3 +1,4 @@
+import { EmailOff } from '@/components/EmailOff';
 import { PageHero } from '@/components/blocks/PageHero';
 import { defaultCookieBody, defaultPrivacyBody } from '@/content/legal';
 import { formatDate, t, type Locale } from '@/lib/i18n';
@@ -66,7 +67,11 @@ export async function LegalPage({ locale, kind }: { locale: Locale; kind: 'priva
               </div>
             )}
 
-            <div className="prose-cordiale">{renderMarkdown(filled)}</div>
+            {/* The controller's address is in the text: rewritten by
+                Cloudflare it could not be read (EmailOff). */}
+            <EmailOff>
+              <div className="prose-cordiale">{renderMarkdown(filled)}</div>
+            </EmailOff>
 
             <p className="mt-block border-t border-[var(--hairline)] pt-6 text-xs text-ink-3">
               {locale === 'en' ? 'Last updated' : 'Ultimo aggiornamento'}:{' '}
