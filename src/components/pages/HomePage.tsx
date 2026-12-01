@@ -490,12 +490,14 @@ export async function HomePage({ locale }: { locale: Locale }) {
               >
                 {featured.map((cocktail, index) => (
                   <li key={cocktail.id} className="bar-row">
-                    <h3 className="flex items-baseline gap-3 text-[1.6rem] leading-tight">
+                    {/* The number beside the heading, not in it: the heading
+                        is the drink's name alone (docs/20, I3). */}
+                    <div className="flex items-baseline gap-3">
                       <span aria-hidden className="bar-no">
                         N° {String(index + 1).padStart(2, '0')}
                       </span>
-                      {cocktail.name}
-                    </h3>
+                      <h3 className="text-[1.6rem] leading-tight">{cocktail.name}</h3>
+                    </div>
                     <span aria-hidden className="bar-leader" />
                     <p className="bar-ingr text-sm text-ink-3">{t(cocktail.ingredients, locale)}</p>
                   </li>
@@ -593,12 +595,18 @@ export async function HomePage({ locale }: { locale: Locale }) {
         </section>
       )}
 
+      {/* The service, made of the parties the slider opens: each one is the
+          Service of its own page, under the same @id (docs/20, I5). */}
       <JsonLd
         data={serviceJsonLd({
           name: serviceName[locale],
           description: t(settings.seo.defaultDescription, locale),
           url: absoluteUrl(path('home', locale)),
           locale,
+          occasions: landings.map((landing) => ({
+            name: t(landing.heroTitle, locale),
+            url: absoluteUrl(landingPath(locale === 'en' ? landing.slugEn : landing.slugIt, locale)),
+          })),
         })}
       />
     </>

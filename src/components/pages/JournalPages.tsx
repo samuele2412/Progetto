@@ -9,7 +9,7 @@ import { formatDate, t, type Locale } from '@/lib/i18n';
 import { markdownHeadings, markdownToPlainText, renderMarkdown } from '@/lib/markdown';
 import { getMediaAlt, getPosts } from '@/lib/queries';
 import { journalPath, path } from '@/lib/routes';
-import { absoluteUrl, articleJsonLd, breadcrumbJsonLd } from '@/lib/seo';
+import { absoluteUrl, articleJsonLd, breadcrumbJsonLd, socialCard } from '@/lib/seo';
 import { getSettings } from '@/lib/settings';
 
 function readingMinutes(body: string): number {
@@ -238,7 +238,7 @@ export async function JournalPostPage({ locale, post }: { locale: Locale; post: 
           url: absoluteUrl(journalPath(slug, locale)),
           // Never a cover that is not there yet: the structured data would
           // name a 404 as the article's image.
-          imagePath: mediaExists(post.coverImagePath) ? post.coverImagePath : settings.seo.ogImagePath,
+          imagePath: mediaExists(post.coverImagePath) ? post.coverImagePath : socialCard(settings, locale),
           publishedTime: published.toISOString(),
           modifiedTime: modified.toISOString(),
           locale,

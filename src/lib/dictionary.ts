@@ -24,6 +24,13 @@ export const dictionary = {
     otherOccasions: { it: 'Altre occasioni:', en: 'Other occasions:' },
     /** On the service page, before the party pages. */
     occasions: { it: 'Le occasioni:', en: 'Occasions:' },
+    /** «Chi sono»: the parties he works, before the links to their pages. */
+    partiesIServe: { it: 'Le feste che seguo:', en: 'Parties I cover:' },
+    /** «Collaboriamo»: before the links to the service and the two parties planners book. */
+    findOutMore: { it: 'Per saperne di più:', en: 'Find out more:' },
+    howItWorks: { it: 'Come funziona il servizio', en: 'How the service works' },
+    /** The cocktail list: before the two articles on planning the bar. */
+    beforeTheParty: { it: 'Prima della festa:', en: 'Before the party:' },
     /** The slider of party pages at the top of the home's occasions. */
     occasionsSlider: { it: 'Le occasioni', en: 'Occasions' },
     previousOccasion: { it: 'Occasione precedente', en: 'Previous occasion' },

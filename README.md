@@ -380,9 +380,10 @@ cambiano in *Testi e contatti → Home · Fotografie* (servizio, occasioni, la
 carta), più l'apertura e «Chi sono».
 
 **L'anteprima social** (quella che appare incollando un link su WhatsApp o
-Instagram) è `public/images/og/og-default.jpg`: non è una foto ma una
-composizione con marchio e frase del sito, e si rigenera con
-`scripts/make-brand-images.mjs` — vedi lo stesso documento.
+Instagram) è `public/images/og/og-default.jpg` per le pagine italiane e
+`public/images/og/og-default-en.jpg` per quelle inglesi (dal 1° dicembre
+2026): non sono foto ma composizioni con marchio e frase del sito, e si
+rigenerano con `scripts/make-brand-images.mjs` — vedi lo stesso documento.
 
 ---
 
@@ -746,6 +747,7 @@ Le decisioni di prodotto e di mercato sono documentate, non improvvisate:
 | [`docs/17-restyling-home.md`](docs/17-restyling-home.md) | Restyling della home, scala unica delle spaziature, Galleria eliminata: prima/dopo, misure, test |
 | [`docs/18-revisione-design-system.md`](docs/18-revisione-design-system.md) | Revisione del design system: più respiro, pulsanti in una famiglia, home ripulita, barra del telefono, encoding; prima/dopo, misure, test |
 | [`docs/19-home-slider-footer.md`](docs/19-home-slider-footer.md) | Home più pulita: nuova foto del servizio, slider delle occasioni, filetti tra le occasioni, carta senza foto, fine della home, footer compatto; prima/dopo, misure, test |
+| [`docs/20-audit-seo-dicembre-2026.md`](docs/20-audit-seo-dicembre-2026.md) | Secondo audit SEO (1° dicembre 2026): stato del sito online, problemi per gravità, correzioni, dati strutturati, Lighthouse, test, azioni su Search Console e Cloudflare |
 | [`docs/photo-sources.md`](docs/photo-sources.md) | Le fotografie temporanee: da dove vengono, con che licenza, come sostituirle |
 
 ---

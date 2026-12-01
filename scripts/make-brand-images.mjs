@@ -1,19 +1,23 @@
 /**
- * Renders the two brand images that cannot be written by hand: the Open Graph
- * card (1200x630) and the Apple touch icon (180x180).
+ * Renders the brand images that cannot be written by hand: the Open Graph
+ * cards (1200x630, one per language) and the Apple touch icon (180x180).
  *
- * Both are committed to the repository, so this script is a one-off tool rather
+ * All are committed to the repository, so this script is a one-off tool rather
  * than part of the build — run it only when the wordmark, the claim or the hero
  * photograph change:
  *
  *   npm i -D playwright && npx playwright install chromium   (once)
  *   npm run dev                                              (serves the fonts)
- *   node scripts/make-brand-images.mjs http://127.0.0.1:3000
+ *   node scripts/make-brand-images.mjs http://127.0.0.1:3000 [og-it] [og-en] [icon]
  *
- * Any static server over public/ will do instead of `npm run dev`, as long as
- * it sends CORS headers (`npx http-server public -p 3200 --cors`): the card is
- * rendered from about:blank, and a font from another origin without them
- * silently falls back to Times — the image looks finished and is wrong.
+ * With no names after the address it renders all three; with names, only
+ * those (an English card added later need not re-render the Italian one).
+ *
+ * Any server of the site will do (`npm run dev`, `next start`). Each image is
+ * rendered from a page of that server, so the site's fonts load from the same
+ * origin: rendered from about:blank, a font from another origin needed CORS
+ * headers, and without them it silently fell back to Times — the image looked
+ * finished and was wrong.
  *
  * Playwright is deliberately not a project dependency: it is only used here,
  * and it would pull a browser download into every `npm install`.
@@ -33,24 +37,41 @@ const BASE = process.argv[2] || 'http://127.0.0.1:3000';
 const PUBLIC = path.join(ROOT, 'public');
 
 const BRAND = 'Cordiale';
-const DESCRIPTOR = 'Bartender privato · Roma e provincia';
-// The hero headline, so a shared link says the same thing the home page does.
-const CLAIM = 'Il cocktail bar, a casa tua.';
+/**
+ * The words of each card: the descriptor, the hero headline — so a shared link
+ * says what the home page says — and the line at the foot. The English card is
+ * the one the English pages share (src/lib/seo.ts, socialCard): before it, a
+ * link shared in English opened on Italian words (docs/20, I1).
+ */
+const COPY = {
+  it: {
+    descriptor: 'Bartender privato · Roma e provincia',
+    claim: 'Il cocktail bar, a casa tua.',
+    foot: 'Cocktail su misura, preparati sul momento · <b>preventivo gratuito</b>',
+  },
+  en: {
+    descriptor: 'Private bartender · Rome and province',
+    claim: 'The cocktail bar, at your place.',
+    foot: 'Made-to-measure cocktails, mixed on the spot · <b>free quote</b>',
+  },
+};
 // Broken where the page breaks it: at each sentence, or at the comma of a
 // headline that is one sentence. The last line in italic, as on the page.
-const sentences = CLAIM.split(/(?<=[.!?])\s+/);
-const CLAIM_LINES = (sentences.length > 1 ? sentences : CLAIM.split(/(?<=,)\s+/))
-  .map((line, index, lines) => (index === lines.length - 1 && lines.length > 1 ? `<i>${line}</i>` : line))
-  .join('<br>');
+function claimLines(claim) {
+  const sentences = claim.split(/(?<=[.!?])\s+/);
+  return (sentences.length > 1 ? sentences : claim.split(/(?<=,)\s+/))
+    .map((line, index, lines) => (index === lines.length - 1 && lines.length > 1 ? `<i>${line}</i>` : line))
+    .join('<br>');
+}
 
 // Charcoal, ivory and champagne (#151411, #f3eee4, #c8b58f), the site's own
 // palette, like its default theme and its home page:
 // the photograph under the whole card, darkened on the left where the words
 // are, the last sentence of the claim in italic as on the page — so a shared
 // link looks like the page it opens.
-const card = /* html */ `
+const card = (lang) => /* html */ `
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8">
+<html lang="${lang}"><head><meta charset="utf-8">
 <style>
   @font-face { font-family: 'Cormorant Garamond'; src: url('${BASE}/fonts/cormorant-latin.woff2') format('woff2'); font-weight: 300 700; }
   @font-face { font-family: 'Cormorant Garamond'; font-style: italic; src: url('${BASE}/fonts/cormorant-italic-latin.woff2') format('woff2'); font-weight: 300 700; }
@@ -79,9 +100,9 @@ const card = /* html */ `
   <div class="photo"><img src="${BASE}/images/stock/hero-bancone.webp" alt=""></div>
   <div class="veil"></div>
   <div class="copy">
-    <div><div class="word">${BRAND}</div><div class="desc">${DESCRIPTOR}</div></div>
-    <div><div class="rule"></div><div class="claim">${CLAIM_LINES}</div></div>
-    <div class="foot">Cocktail su misura, preparati sul momento · <b>preventivo gratuito</b></div>
+    <div><div class="word">${BRAND}</div><div class="desc">${COPY[lang].descriptor}</div></div>
+    <div><div class="rule"></div><div class="claim">${claimLines(COPY[lang].claim)}</div></div>
+    <div class="foot">${COPY[lang].foot}</div>
   </div>
 </div></body></html>`;
 
@@ -102,6 +123,8 @@ const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_C
 
 async function shoot(html, width, height, target, options) {
   const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: 1 });
+  // A page of the site first, so the card's fonts come from the same origin.
+  await page.goto(`${BASE}/robots.txt`);
   await page.setContent(html, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
   await page.evaluate(() => Promise.all([...document.images].map((i) => (i.complete ? null : i.decode().catch(() => {})))));
@@ -116,7 +139,15 @@ async function shoot(html, width, height, target, options) {
 // JPEG, not WebP: an OG card is read by scrapers (X, LinkedIn, older clients)
 // that still do not all handle WebP, and this is the one image whose job is to
 // render somewhere we do not control.
-await shoot(card, 1200, 630, path.join(PUBLIC, 'images/og/og-default.jpg'), { type: 'jpeg', quality: 86 });
-await shoot(icon, 180, 180, path.join(ROOT, 'src/app/apple-icon.png'), { type: 'png' });
+const jobs = {
+  'og-it': () => shoot(card('it'), 1200, 630, path.join(PUBLIC, 'images/og/og-default.jpg'), { type: 'jpeg', quality: 86 }),
+  'og-en': () => shoot(card('en'), 1200, 630, path.join(PUBLIC, 'images/og/og-default-en.jpg'), { type: 'jpeg', quality: 86 }),
+  icon: () => shoot(icon, 180, 180, path.join(ROOT, 'src/app/apple-icon.png'), { type: 'png' }),
+};
+const wanted = process.argv.slice(3);
+for (const name of wanted.length ? wanted : Object.keys(jobs)) {
+  if (!jobs[name]) throw new Error(`unknown image "${name}" — one of: ${Object.keys(jobs).join(', ')}`);
+  await jobs[name]();
+}
 
 await browser.close();

@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { FaqList } from '@/components/blocks/FaqList';
 import { FinalCta } from '@/components/blocks/FinalCta';
+import { LinkRow } from '@/components/blocks/LinkRow';
 import { PackageCard } from '@/components/blocks/PackageCard';
 import { PageHero } from '@/components/blocks/PageHero';
 import { SectionHeader } from '@/components/blocks/SectionHeader';
@@ -156,20 +157,7 @@ export async function PackagesPage({ locale }: { locale: Locale }) {
             <h2 className="display-2">{t(service.areaTitle, locale)}</h2>
             <div className="lg:pt-2">
               {areaBody && <p className="lede">{areaBody}</p>}
-              {occasions.length > 0 && (
-                <p className="mt-cta flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-[var(--hairline)] pt-6 text-sm text-ink-3">
-                  <span>{copy.nav.occasions}</span>
-                  {occasions.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="tap-target link-line text-ink-2 transition-colors hover:text-ink"
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
-                </p>
-              )}
+              <LinkRow label={copy.nav.occasions} links={occasions} className="mt-cta" />
             </div>
           </div>
         </section>

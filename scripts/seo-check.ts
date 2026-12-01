@@ -24,7 +24,9 @@
  *     («Ã¨» for «è», «â€™» for «’», «Â·» for «·», «â†’» for «→») — the trace of
  *     a text pasted or saved from a program that got the encoding wrong;
  *   - no address rewritten by Cloudflare's Email Address Obfuscation, whose
- *     decoding script the CSP blocks;
+ *     decoding script the CSP blocks (every address the site prints sits in
+ *     <EmailOff>, which Cloudflare skips — one found rewritten is a new one
+ *     printed without it);
  *   - internal links that answer 200 (no redirect, no 404);
  *   - images with an alt attribute (empty is fine for decoration).
  *
@@ -435,11 +437,13 @@ async function main() {
   // injects to decode the addresses it obfuscated: a crawler or a visitor
   // without JavaScript reads «[email protected]», and React finds HTML that
   // differs from what the server rendered (error #418) and renders the page
-  // again on the client. The fix is a switch in the Cloudflare dashboard.
+  // again on the client. The site keeps its addresses out of reach with
+  // <EmailOff> (docs/20, C1); switching the feature off in the Cloudflare
+  // dashboard fixes it for good.
   if (obfuscatedEmail.length) {
     fail(
       'Cloudflare',
-      `email offuscata da Scrape Shield → Email Address Obfuscation su ${obfuscatedEmail.length} pagine: va disattivata (lo script che la decodifica è bloccato dalla CSP e la pagina va in errore React #418)`,
+      `email offuscata da Scrape Shield → Email Address Obfuscation su ${obfuscatedEmail.length} pagine (lo script che la decodifica è bloccato dalla CSP e la pagina va in errore React #418): un indirizzo stampato fuori da <EmailOff> (src/components/EmailOff.tsx), oppure l'opzione da disattivare su Cloudflare`,
     );
   }
 

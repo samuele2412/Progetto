@@ -36,6 +36,26 @@ export function languageAlternates(pathsByLocale: Record<Locale, string>): Recor
   return languages;
 }
 
+/** The shipped social card (scripts/make-brand-images.mjs), and its English twin. */
+const DEFAULT_SOCIAL_CARD = '/images/og/og-default.jpg';
+const ENGLISH_SOCIAL_CARD = '/images/og/og-default-en.jpg';
+
+/**
+ * The social card of a page that has no image of its own: the one set in the
+ * panel (Testi e contatti → SEO) — or, on an English page while that is still
+ * the shipped card, its English version. The card carries words («Il cocktail
+ * bar, a casa tua.»), and an English link shared on WhatsApp opened on Italian
+ * ones (docs/20, I1). A card chosen in the panel is used as it is, in both
+ * languages.
+ */
+export function socialCard(settings: SiteSettings, locale: Locale): string {
+  const configured = settings.seo.ogImagePath;
+  if (locale === 'en' && configured === DEFAULT_SOCIAL_CARD && mediaExists(ENGLISH_SOCIAL_CARD)) {
+    return ENGLISH_SOCIAL_CARD;
+  }
+  return configured;
+}
+
 /** Media type of an image URL, by extension. Undefined when it is not obvious. */
 function mimeForImage(url: string): string | undefined {
   const extension = url.split('?')[0].split('.').pop()?.toLowerCase();
@@ -77,7 +97,7 @@ export function buildMetadata(options: {
   // covers are stored before the photographs are, and a card pointing at a
   // 404 shows no picture at all where it is shared.
   const own = options.imagePath && mediaExists(options.imagePath) ? options.imagePath : '';
-  const imagePath = own || options.settings.seo.ogImagePath;
+  const imagePath = own || socialCard(options.settings, options.locale);
   const image = absoluteUrl(imagePath);
   // Declared only when read from the file itself: see imageDimensions.
   const size = imageDimensions(imagePath);
@@ -265,10 +285,17 @@ export function serviceJsonLd(options: {
   url: string;
   locale: Locale;
   offers?: { name: string; price: number; description: string }[];
+  /**
+   * The home page: the service for each party, by the page that describes it
+   * (that page declares the same `@id` with the rest of its details). Used
+   * only when there are no priced formats to list.
+   */
+  occasions?: { name: string; url: string }[];
 }): Json {
   // Only formats with a real price: an offer without one says nothing, and a
   // made-up figure in structured data is a public claim like any other.
   const priced = (options.offers ?? []).filter((offer) => offer.price > 0);
+  const occasions = priced.length ? [] : (options.occasions ?? []);
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -299,6 +326,67 @@ export function serviceJsonLd(options: {
           },
         }
       : {}),
+    // The parties as the services this one is made of: no price, no claim the
+    // page does not make — the name and the page, each the `Service` of its
+    // own party page (LandingPageView), so the business, the home and the five
+    // parties read as one offer.
+    ...(occasions.length
+      ? {
+          hasOfferCatalog: {
+            '@type': 'OfferCatalog',
+            name: options.name,
+            itemListElement: occasions.map((occasion) => ({
+              '@type': 'Offer',
+              itemOffered: {
+                '@type': 'Service',
+                '@id': `${occasion.url}#service`,
+                name: occasion.name,
+                url: occasion.url,
+                provider: { '@id': ids.business() },
+              },
+            })),
+          },
+        }
+      : {}),
+  };
+}
+
+/**
+ * The page itself, as a node of the site graph: what kind of page it is, the
+ * site it belongs to, what it is about (the business), its main subject when
+ * there is one (the `Service` the page describes) and its breadcrumb. The
+ * entities were each declared, but nothing said which page they were on or
+ * how the page related to them (docs/20, I5).
+ *
+ * Every reference must resolve in the same page: `mainEntity` and
+ * `breadcrumb` are passed only by pages that render that node (seo:check
+ * verifies it). The «Chi sono» page has its own (AboutPage), the FAQ page is
+ * a FAQPage, the articles a BlogPosting: none of them takes this one.
+ */
+export function webPageJsonLd(options: {
+  url: string;
+  name: string;
+  description: string;
+  locale: Locale;
+  /** ContactPage for the quote form, CollectionPage for the journal index. */
+  type?: 'WebPage' | 'ContactPage' | 'CollectionPage';
+  /** The `@id` of the page's main subject, declared in the same page. */
+  mainEntity?: string;
+  /** Whether the page declares its BreadcrumbList (`${url}#breadcrumb`). */
+  breadcrumb?: boolean;
+}): Json {
+  return {
+    '@context': 'https://schema.org',
+    '@type': options.type ?? 'WebPage',
+    '@id': `${options.url}#webpage`,
+    url: options.url,
+    name: options.name,
+    description: options.description,
+    inLanguage: hreflang[options.locale],
+    isPartOf: { '@id': ids.website() },
+    about: { '@id': ids.business() },
+    ...(options.mainEntity ? { mainEntity: { '@id': options.mainEntity } } : {}),
+    ...(options.breadcrumb ? { breadcrumb: { '@id': `${options.url}#breadcrumb` } } : {}),
   };
 }
 
